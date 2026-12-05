@@ -16,13 +16,30 @@ jobs:
       - name: Установить Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
 
       - name: Установить зависимости Electron
         run: npm install
 
+      - name: Создать иконку icon.png (256x256)
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Drawing
+          $bmp = New-Object System.Drawing.Bitmap 256, 256
+          $g = [System.Drawing.Graphics]::FromImage($bmp)
+          $brush = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(79, 70, 229))
+          $g.FillRectangle($brush, 0, 0, 256, 256)
+          $font = New-Object System.Drawing.Font("Arial", 140, [System.Drawing.FontStyle]::Bold)
+          $sf = New-Object System.Drawing.StringFormat
+          $sf.Alignment = 'Center'
+          $sf.LineAlignment = 'Center'
+          $g.DrawString("H", $font, [System.Drawing.Brushes]::White, (New-Object System.Drawing.RectangleF(0, 0, 256, 256)), $sf)
+          $bmp.Save("icon.png", [System.Drawing.Imaging.ImageFormat]::Png)
+
       - name: Собрать .exe (установщик и portable)
-        run: npm run build
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+        run: npx electron-builder --win --x64 --config.win.icon=icon.png --config.win.signAndEditExecutable=false
 
       - name: Загрузить готовые .exe файлы
         uses: actions/upload-artifact@v4

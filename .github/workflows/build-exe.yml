@@ -1,0 +1,31 @@
+name: Build HYPERCHAT Windows EXE
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Скачать код репозитория
+        uses: actions/checkout@v4
+
+      - name: Установить Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Установить зависимости Electron
+        run: npm install
+
+      - name: Собрать .exe (установщик и portable)
+        run: npm run build
+
+      - name: Загрузить готовые .exe файлы
+        uses: actions/upload-artifact@v4
+        with:
+          name: HYPERCHAT-Windows-EXE
+          path: dist/*.exe

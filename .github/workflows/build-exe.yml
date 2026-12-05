@@ -39,7 +39,7 @@ jobs:
       - name: Собрать .exe (установщик и portable)
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: false
-        run: npx electron-builder --win --x64 --publish never --config.win.icon=icon.png --config.portable.artifactName="HYPERCHAT-Portable-${version}.${ext}"
+        run: npx electron-builder --win --x64 --publish never --config.win.icon=icon.png --config.portable.artifactName="HYPERCHAT-Portable-1.0.0.exe"
 
       - name: Загрузить готовые .exe файлы
         uses: actions/upload-artifact@v4

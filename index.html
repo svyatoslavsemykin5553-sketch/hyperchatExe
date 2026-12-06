@@ -545,13 +545,15 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
         if (l) { l.classList.add('hidden'); l.style.setProperty('display', 'none', 'important'); }
         if (a) { a.classList.remove('hidden'); a.style.setProperty('display', 'flex', 'important'); }
       };
+      var __hasSess = false;
+      try { var __s0 = JSON.parse(localStorage.getItem('hyperchat_session_v1') || 'null'); __hasSess = !!(__s0 && __s0.userId); } catch (e) {}
       setTimeout(function () {
         var appEl = document.getElementById('app');
         if (window.__hgLoggedIn) return;
         if (!appEl || appEl.classList.contains('hidden')) {
           window.__forceOpenAuthFromLoader();
         }
-      }, 2500);
+      }, __hasSess ? 20000 : 2500);
     })();
   </script>
   <script>
@@ -3332,7 +3334,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
             syncTypingSeen(next);
             tryRestoreSession(!snap.metadata.fromCache);
             renderIfLoggedIn();
-          }, (err) => reportSyncError('Users', err));
+          }, (err) => { reportSyncError('Users', err); tryRestoreSession(true); });
 
           onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'hg_chats'), (snap) => {
             const next = {};
@@ -3380,6 +3382,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
             renderIfLoggedIn();
           }, (err) => console.warn('Posts sync warning:', err));
 
+          setTimeout(() => { if (!currentUserId && !sessionRestoreDone) tryRestoreSession(true); }, 4000);
           await ensureSeedData();
           return;
         }
@@ -8058,12 +8061,15 @@ window.__hgSeekVoice = function(e, msgId) {
         if (mc && activeChatId) mc.scrollTop = mc.scrollHeight;
       });
     }
+    // Если есть сохранённая сессия — ждём восстановления дольше и НЕ блокируем повторные попытки
+    const __savedSess = readJson(SESSION_KEY, null);
+    const __hasSavedSession = !!(__savedSess && __savedSess.userId);
     setTimeout(() => {
       if (!currentUserId) {
-        sessionRestoreDone = true;
+        if (!__hasSavedSession) sessionRestoreDone = true;
         hideSessionLoader(true);
       }
-    }, 2200);
+    }, __hasSavedSession ? 20000 : 2200);
     initBackend();
   </script>
 

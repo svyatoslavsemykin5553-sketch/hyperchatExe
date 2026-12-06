@@ -6,7 +6,9 @@ const { autoUpdater } = require('electron-updater');
 let mainWindow = null;
 let tray = null;
 let isQuitting = false;
+let cachedPngIconPath = null;
 
+// Защита от запуска дубликатов программы
 const gotTheLock = app.requestSingleInstanceLock();
 if (!gotTheLock) {
   app.quit();
@@ -18,6 +20,29 @@ if (!gotTheLock) {
       mainWindow.focus();
     }
   });
+}
+
+function getAppPngIconPath() {
+  if (cachedPngIconPath && fs.existsSync(cachedPngIconPath)) return cachedPngIconPath;
+  const repoPng = path.join(__dirname, 'icon.png');
+  if (fs.existsSync(repoPng)) {
+    cachedPngIconPath = repoPng;
+    return repoPng;
+  }
+  // Fallback: create a valid 64x64 PNG via nativeImage from SVG and write to userData
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+    <rect x="8" y="8" width="112" height="112" rx="32" fill="#4f46e5"/>
+    <text x="64" y="86" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="68" fill="#ffffff">H</text>
+  </svg>`;
+  const img = nativeImage.createFromDataURL('data:image/svg+xml;base64,' + Buffer.from(svg).toString('base64')).resize({ width: 128, height: 128 });
+  const outPath = path.join(app.getPath('userData'), 'hyperchat-notif-icon.png');
+  try {
+    fs.writeFileSync(outPath, img.toPNG());
+    cachedPngIconPath = outPath;
+    return outPath;
+  } catch (e) {
+    return undefined;
+  }
 }
 
 function createAppIcon(unreadCount = 0) {
@@ -89,20 +114,34 @@ function createWindow() {
     minHeight: 560,
     title: 'HYPERCHAT',
     backgroundColor: '#121110',
-    icon: createAppIcon(0),
+    icon: getAppPngIconPath() || createAppIcon(0),
     autoHideMenuBar: true,
     show: false,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
       nodeIntegration: false,
+      webSecurity: true,
+      allowRunningInsecureContent: false,
       spellcheck: true
     }
   });
 
-  session.defaultSession.setPermissionRequestHandler((_wc, permission, callback) => {
+  // Безопасность: запрещаем переход главного окна на посторонние сайты
+  mainWindow.webContents.on('will-navigate', (event, navUrl) => {
+    if (!navUrl.startsWith('file://')) {
+      event.preventDefault();
+      if (navUrl.startsWith('https://') || navUrl.startsWith('http://')) {
+        shell.openExternal(navUrl);
+      }
+    }
+  });
+
+  // Безопасные разрешения только для доверенного локального окна
+  session.defaultSession.setPermissionRequestHandler((webContents, permission, callback) => {
+    const isLocal = (webContents.getURL() || '').startsWith('file://');
     const allowed = ['media', 'audioCapture', 'videoCapture', 'notifications', 'clipboard-read', 'clipboard-sanitized-write', 'display-capture'];
-    callback(allowed.includes(permission));
+    callback(isLocal && allowed.includes(permission));
   });
 
   session.defaultSession.setDisplayMediaRequestHandler((_request, callback) => {
@@ -118,7 +157,8 @@ function createWindow() {
   session.defaultSession.on('will-download', (_event, item) => {
     const saveDir = path.join(app.getPath('downloads'), 'HYPERCHAT');
     try { fs.mkdirSync(saveDir, { recursive: true }); } catch (e) {}
-    item.setSavePath(path.join(saveDir, item.getFilename()));
+    const safeFileName = path.basename(item.getFilename() || 'file');
+    item.setSavePath(path.join(saveDir, safeFileName));
   });
 
   mainWindow.loadFile('index.html');
@@ -129,12 +169,15 @@ function createWindow() {
     }
   });
 
+  mainWindow.on('focus', () => {
+    mainWindow.flashFrame(false);
+  });
+
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
-    if (url.startsWith('http://') || url.startsWith('https://')) {
+    if (url.startsWith('https://') || url.startsWith('http://')) {
       shell.openExternal(url);
-      return { action: 'deny' };
     }
-    return { action: 'allow' };
+    return { action: 'deny' };
   });
 
   mainWindow.on('close', (event) => {
@@ -162,6 +205,10 @@ function createTray() {
     {
       label: 'Вкл/Выкл микрофон (Ctrl+Shift+M)',
       click: () => sendToRenderer('hg:toggle-mute', {})
+    },
+    {
+      label: 'Заблокировать PIN-кодом',
+      click: () => sendToRenderer('hg:system-lock', {})
     },
     {
       label: 'Открыть папку загрузок',
@@ -226,33 +273,41 @@ ipcMain.on('hg:set-unread', (_event, count) => {
   }
 });
 
-ipcMain.on('hg:always-on-top', (_event, flag) => {
-  if (mainWindow && !mainWindow.isDestroyed()) {
-    mainWindow.setAlwaysOnTop(!!flag);
-  }
-});
-
+// Нативные системные уведомления Windows с переходом в чат по клику и подсветкой в панели задач
 ipcMain.on('hg:notify', (_event, data) => {
-  if (!data || !Notification.isSupported()) return;
-  const notif = new Notification({
-    title: data.title || 'HYPERCHAT',
-    body: data.body || 'Новое сообщение',
-    icon: createAppIcon(0),
-    hasReply: true,
-    replyPlaceholder: 'Быстрый ответ...'
-  });
-  notif.on('click', () => {
-    if (mainWindow) {
-      if (mainWindow.isMinimized()) mainWindow.restore();
-      mainWindow.show();
-      mainWindow.focus();
+  if (!data) return;
+  try {
+    if (mainWindow && (!mainWindow.isVisible() || !mainWindow.isFocused())) {
+      mainWindow.flashFrame(true);
     }
-    sendToRenderer('hg:notif-reply', { chatId: data.chatId, replyText: '' });
-  });
-  notif.on('reply', (_ev, replyText) => {
-    sendToRenderer('hg:notif-reply', { chatId: data.chatId, replyText: replyText || '' });
-  });
-  notif.show();
+    if (!Notification.isSupported()) return;
+    const iconPath = getAppPngIconPath();
+    const notifOpts = {
+      title: String(data.title || 'HYPERCHAT').slice(0, 80),
+      body: String(data.body || 'Новое сообщение').slice(0, 240),
+      silent: false
+    };
+    if (iconPath) notifOpts.icon = iconPath;
+    if (process.platform === 'darwin') {
+      notifOpts.hasReply = true;
+      notifOpts.replyPlaceholder = 'Быстрый ответ...';
+    }
+    const notif = new Notification(notifOpts);
+    notif.on('click', () => {
+      if (mainWindow) {
+        if (mainWindow.isMinimized()) mainWindow.restore();
+        mainWindow.show();
+        mainWindow.focus();
+      }
+      sendToRenderer('hg:notif-reply', { chatId: data.chatId, replyText: '' });
+    });
+    notif.on('reply', (_ev, replyText) => {
+      sendToRenderer('hg:notif-reply', { chatId: data.chatId, replyText: replyText || '' });
+    });
+    notif.show();
+  } catch (err) {
+    console.warn('Windows Notification error:', err);
+  }
 });
 
 ipcMain.on('hg:install-update', () => {
@@ -266,6 +321,7 @@ app.whenReady().then(() => {
   if (process.platform === 'win32') {
     app.setAppUserModelId('com.hyperchat.desktop');
   }
+  getAppPngIconPath();
   createWindow();
   createTray();
   setupAutoUpdater();
@@ -277,12 +333,20 @@ app.whenReady().then(() => {
     sendToRenderer('hg:toggle-mute', {});
   });
 
+  // Автоблокировка PIN-экраном при блокировке Windows (Win+L), уходе в сон или простое > 5 минут
   powerMonitor.on('lock-screen', () => {
     sendToRenderer('hg:system-lock', {});
   });
   powerMonitor.on('suspend', () => {
     sendToRenderer('hg:system-lock', {});
   });
+  setInterval(() => {
+    try {
+      if (powerMonitor.getSystemIdleTime() >= 300) {
+        sendToRenderer('hg:system-lock', {});
+      }
+    } catch (e) {}
+  }, 30000);
 });
 
 app.on('will-quit', () => {

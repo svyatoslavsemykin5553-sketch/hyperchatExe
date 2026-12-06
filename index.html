@@ -669,28 +669,27 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
               </div>
             </div>
           </div>
-          <div class="flex items-center gap-1 flex-shrink-0">
+          <div id="hgChatHeaderActions" class="flex items-center gap-1 p-1 rounded-2xl bg-slate-100/80 dark:bg-[#262421] border border-slate-200/70 dark:border-white/10 flex-shrink-0">
             <div id="callMenuWrap" class="relative hidden">
-              <button id="btnCall" type="button" onclick="toggleCallMiniMenu(event)" title="Позвонить" class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-[#35373c] text-[#949ba4] hover:text-white transition flex items-center gap-0.5">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <button id="btnCall" type="button" onclick="toggleCallMiniMenu(event)" title="Позвонить" class="h-8 px-2.5 rounded-xl hover:bg-white/10 text-emerald-400 transition flex items-center gap-1">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
                 </svg>
                 <svg class="w-3 h-3 opacity-75" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
               </button>
-
             </div>
-            <button onclick="window.openChatGallery && window.openChatGallery('media')" title="Галерея чата: Медиа, Файлы, Ссылки, Голосовые" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-[#2a2724] text-slate-500 dark:text-slate-300 transition">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <button type="button" onclick="window.openChatGallery && window.openChatGallery('media')" title="Галерея и файлы чата" class="w-8 h-8 rounded-xl hover:bg-white/10 text-slate-600 dark:text-[#dbdee1] flex items-center justify-center transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
               </svg>
             </button>
-            <button onclick="toggleChatSearch()" title="Поиск по сообщениям" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-[#2a2724] text-slate-500 dark:text-slate-300 transition">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <button type="button" onclick="toggleChatSearch()" title="Поиск по сообщениям" class="w-8 h-8 rounded-xl hover:bg-white/10 text-slate-600 dark:text-[#dbdee1] flex items-center justify-center transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
               </svg>
             </button>
-            <button onclick="openChatInfoPanel()" title="Информация" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-[#2a2724] text-slate-500 dark:text-slate-300 transition">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <button type="button" onclick="openChatInfoPanel()" title="Профиль и настройки чата" class="w-8 h-8 rounded-xl hover:bg-white/10 text-slate-600 dark:text-[#dbdee1] flex items-center justify-center transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
               </svg>
             </button>
@@ -6577,6 +6576,7 @@ window.__hgSeekVoice = function(e, msgId) {
 
     window.closeInfoPanel = function() {
       infoTarget = null;
+      __lastInfoPanelSig = '';
       const p = document.getElementById('rightInfoPanel');
       p.classList.add('hidden');
       p.classList.remove('flex');
@@ -6603,6 +6603,14 @@ window.__hgSeekVoice = function(e, msgId) {
       if (infoTarget.type === 'user') {
         const u = usersMap[infoTarget.id];
         if (!u) return;
+        const userSig = JSON.stringify({
+          id: u.id, dn: u.displayName, un: u.username, bio: u.bio, st: u.status,
+          cst: u.customStatusText, ct: u.customTitle, av: u.avatarUrl, ac: u.avatarColor,
+          bn: u.bannerUrl, bc: u.bannerColor, b: u.badges, ps: u.premiumStyle,
+          ban: u.banned, blk: settings.blockedUsers.includes(u.id), on: isUserActuallyOnline(u)
+        });
+        if (__lastInfoPanelSig === 'u:' + userSig) return;
+        __lastInfoPanelSig = 'u:' + userSig;
         const b = u.badges || {};
         const isPrem = hgIsPremium(b);
         const pStyle = isPrem ? (u.premiumStyle || {}) : {};
@@ -6684,9 +6692,18 @@ window.__hgSeekVoice = function(e, msgId) {
           ` : ''}
         `;
       } else {
-        c.className = 'flex-1 overflow-y-auto custom-scroll p-4 space-y-4';
         const chat = chatsMap[infoTarget.id];
         if (!chat) return;
+        const chatSig = JSON.stringify({
+          id: chat.id, t: chat.title, h: chat.handle, d: chat.description,
+          av: chat.avatarUrl, m: chat.members, a: chat.admins, mu: chat.muted,
+          pub: chat.isPublic, ao: chat.adminsOnly, sp: chat.signPosts, sm: chat.slowModeSec,
+          ic: chat.inviteCode, mode: infoPanelMode, mut: isChatMutedByUser(chat.id)
+        });
+        if (__lastInfoPanelSig === 'c:' + chatSig && c.querySelector('input:focus, textarea:focus')) return;
+        if (__lastInfoPanelSig === 'c:' + chatSig) return;
+        __lastInfoPanelSig = 'c:' + chatSig;
+        c.className = 'flex-1 overflow-y-auto custom-scroll p-4 space-y-4';
         const canManage = isChatAdmin(chat);
         const owner = isChatOwner(chat);
         const isSys = isSystemChat(chat);
@@ -6868,19 +6885,19 @@ window.__hgSeekVoice = function(e, msgId) {
 
     window.setSettingsTab = function(tab) {
       settingsTab = tab;
-      renderSettingsModal();
+      renderSettingsModal(true);
     };
 
     window.toggleSetting = function(key) {
       settings[key] = !settings[key];
       saveSettings();
-      renderSettingsModal();
+      renderSettingsModal(true);
     };
 
     window.setSetting = function(key, val) {
       settings[key] = val;
       saveSettings();
-      renderSettingsModal();
+      renderSettingsModal(true);
     };
 
     function switchRow(key, title, desc) {
@@ -6896,7 +6913,33 @@ window.__hgSeekVoice = function(e, msgId) {
       `;
     }
 
-    function renderSettingsModal() {
+    let __lastSettingsRenderSig = '';
+    function renderSettingsModal(force = false) {
+      const u = getCurrentUser();
+      if (!u) return;
+      const body = document.getElementById('settingsBody');
+      if (!force && body && body.querySelector('input:focus, textarea:focus, select:focus')) {
+        return;
+      }
+      const snapSig = JSON.stringify({
+        tab: settingsTab,
+        u: {
+          dn: u.displayName, in: u.initials, bio: u.bio, st: u.status, cst: u.customStatusText,
+          av: u.avatarUrl, ac: u.avatarColor, bn: u.bannerUrl, bc: u.bannerColor, b: u.badges, ps: u.premiumStyle
+        },
+        s: {
+          th: settings.theme, ac: settings.accent, cm: settings.compactMode, rm: settings.reduceMotion,
+          se: settings.sendOnEnter, ae: settings.autoEmoticons, ts: settings.showTimestamps,
+          rr: settings.showReadReceipts, ga: settings.showGroupAvatars, qr: settings.quickReaction,
+          snd: settings.soundEnabled, vol: settings.soundVolume, tst: settings.toastEnabled,
+          dnd: settings.dndMode, hp: settings.hidePreviews, pin: !!settings.pinCode, pt: settings.pinTimeoutSec,
+          blk: settings.blockedUsers, hid: settings.hiddenChats
+        },
+        selRest: Array.from(selectedRestoreChats)
+      });
+      if (!force && __lastSettingsRenderSig === snapSig) return;
+      __lastSettingsRenderSig = snapSig;
+
       const tabsEl = document.getElementById('settingsTabs');
       tabsEl.innerHTML = SETTINGS_TABS.map(t => {
         const active = t.id === settingsTab;
@@ -9346,6 +9389,32 @@ setInterval(drawer, 1500);
   ::-webkit-scrollbar-thumb { background: rgba(148, 155, 164, 0.25); border-radius: 999px; }
   ::-webkit-scrollbar-thumb:hover { background: rgba(148, 155, 164, 0.45); }
 
+  /* Fix sidebar overflow when resizing panel */
+  #leftSidebar {
+    overflow: hidden !important;
+    contain: layout paint;
+  }
+  #chatList {
+    overflow-x: hidden !important;
+  }
+  .hg-chat-row {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+  }
+  .hg-chat-row > div.min-w-0 {
+    min-width: 0 !important;
+    overflow: hidden !important;
+  }
+  #chatFilterTabs {
+    overflow-x: auto !important;
+    scrollbar-width: none !important;
+  }
+  #chatFilterTabs::-webkit-scrollbar {
+    display: none !important;
+  }
+
   @media (min-width: 768px) {
     #btnMobileBack { display: none !important; }
     #leftSidebar {
@@ -9362,8 +9431,8 @@ setInterval(drawer, 1500);
   #hgSidebarResizer {
     position: absolute;
     top: 0;
-    right: -3px;
-    width: 7px;
+    right: -2px;
+    width: 6px;
     height: 100%;
     cursor: col-resize;
     z-index: 40;
@@ -9377,7 +9446,7 @@ setInterval(drawer, 1500);
     position: absolute;
     top: 0;
     bottom: 0;
-    left: 3px;
+    left: 2px;
     width: 2px;
     background: transparent;
     transition: background-color 0.15s ease;
@@ -9387,7 +9456,7 @@ setInterval(drawer, 1500);
     background: var(--hg-accent, #4f46e5);
   }
 
-  /* Compact mini-sidebar mode (when dragged < 190px or narrow window) */
+  /* Compact mini-sidebar mode (when dragged < 185px) */
   body.hg-desktop-mini #leftSidebar {
     width: 78px !important;
     min-width: 78px !important;
@@ -9418,6 +9487,75 @@ setInterval(drawer, 1500);
   body.hg-desktop-mini #leftSidebar #bottomProfileBar {
     justify-content: center !important;
     padding: 8px 4px !important;
+  }
+
+  /* Fix Emoji / Stickers / GIF popover tabs so they never wrap into tall ovals */
+  #emojiPopover {
+    width: 336px !important;
+    max-width: calc(100vw - 24px) !important;
+    padding: 12px !important;
+    border-radius: 20px !important;
+  }
+  #emojiPopover .grid-cols-3 {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 4px !important;
+    padding: 4px !important;
+    border-radius: 14px !important;
+  }
+  #epTabEmoji, #epTabStickers, #epTabGif {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    white-space: nowrap !important;
+    height: 32px !important;
+    min-height: 32px !important;
+    padding: 0 8px !important;
+    border-radius: 10px !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    line-height: 1 !important;
+    transition: background-color 0.18s ease, color 0.18s ease, transform 0.15s ease !important;
+  }
+  #epTabEmoji:active, #epTabStickers:active, #epTabGif:active {
+    transform: scale(0.96);
+  }
+  #epPaneEmoji, #epPaneStickers, #epPaneGif {
+    animation: hgFadeScaleIn 0.18s cubic-bezier(0.2, 0, 0, 1) both;
+  }
+  #emojiGrid button, #epPaneStickers button, #hgGifGrid > div {
+    transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.15s ease !important;
+  }
+  #emojiGrid button:hover, #epPaneStickers button:hover {
+    transform: scale(1.16);
+  }
+
+  /* Smooth animations across modals, panels, and toasts */
+  @keyframes hgFadeScaleIn {
+    0% { opacity: 0; transform: translateY(6px) scale(0.97); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes hgToastSlideIn {
+    0% { opacity: 0; transform: translateX(24px) scale(0.96); }
+    100% { opacity: 1; transform: translateX(0) scale(1); }
+  }
+  body:not(.hg-no-anim) #settingsModal:not(.hidden) > div,
+  body:not(.hg-no-anim) #createChatModal:not(.hidden) > div,
+  body:not(.hg-no-anim) #adminModal:not(.hidden) > div,
+  body:not(.hg-no-anim) #hgChatGalleryModal:not(.hidden) > div,
+  body:not(.hg-no-anim) #hgQuickSwitcher.open > div,
+  body:not(.hg-no-anim) #forwardModal:not(.hidden) > div,
+  body:not(.hg-no-anim) #pollModal:not(.hidden) > div,
+  body:not(.hg-no-anim) #confirmChatModal:not(.hidden) > div {
+    animation: hgFadeScaleIn 0.2s cubic-bezier(0.2, 0, 0, 1) both !important;
+  }
+  body:not(.hg-no-anim) #hgWinQuickReplyToast:not(.hidden),
+  body:not(.hg-no-anim) #hgUpdateBanner.show {
+    animation: hgToastSlideIn 0.24s cubic-bezier(0.2, 0, 0, 1) both !important;
+  }
+  body:not(.hg-no-anim) #rightInfoPanel:not(.hidden) {
+    animation: hgToastSlideIn 0.2s cubic-bezier(0.2, 0, 0, 1) both !important;
   }
 
   /* Drag & Drop overlay */
@@ -9593,28 +9731,7 @@ setInterval(drawer, 1500);
     initSidebarResizer();
   }
 
-  // 2. Always-on-Top (Pin window) button in chat header
-  function injectPinWindowBtn() {
-    if (!isDesk || !window.hgDesktop.toggleAlwaysOnTop) return;
-    const chatHeaderRight = document.querySelector('#activeChatContainer > header > div:last-child');
-    if (!chatHeaderRight || document.getElementById('btnDesktopPinTop')) return;
-    const btn = document.createElement('button');
-    btn.id = 'btnDesktopPinTop';
-    btn.type = 'button';
-    btn.title = 'Закрепить окно поверх всех окон';
-    btn.className = 'p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-[#2a2724] text-slate-500 dark:text-slate-300 transition text-xs font-bold';
-    btn.textContent = '📌';
-    let pinned = false;
-    btn.onclick = () => {
-      pinned = !pinned;
-      window.hgDesktop.toggleAlwaysOnTop(pinned);
-      btn.classList.toggle('hg-accent-bg', pinned);
-      btn.classList.toggle('text-white', pinned);
-      if (window.showToast) window.showToast(pinned ? 'Окно закреплено поверх всех окон' : 'Окно откреплено');
-    };
-    chatHeaderRight.prepend(btn);
-  }
-  setTimeout(injectPinWindowBtn, 600);
+  // Always-on-top pin button removed as requested
 
   // 3. Ctrl+K Quick Switcher
   window.openHgQuickSwitcher = function () {
@@ -10148,13 +10265,18 @@ setInterval(drawer, 1500);
     const isOtherChat = info.chatId !== window.activeChatId;
     if (!isWindowUnfocused && !isOtherChat) return;
 
-    // 1. Trigger native Windows Notification via Electron if window is hidden/unfocused
-    if (isWindowUnfocused && window.hgDesktop && window.hgDesktop.showNativeNotification) {
+    // 1. Trigger native Windows Notification via Electron (and Web Notification fallback)
+    if (window.hgDesktop && window.hgDesktop.showNativeNotification) {
       window.hgDesktop.showNativeNotification({
         chatId: info.chatId,
         title: info.senderName || 'HYPERCHAT',
         body: info.text || 'Новое сообщение'
       });
+    } else if (isWindowUnfocused && 'Notification' in window && Notification.permission === 'granted') {
+      try {
+        const n = new Notification(info.senderName || 'HYPERCHAT', { body: info.text || 'Новое сообщение' });
+        n.onclick = () => { window.focus(); if (window.selectChat) window.selectChat(info.chatId); };
+      } catch (e) {}
     }
 
     // 2. Show interactive Quick-Reply floating toast inside app

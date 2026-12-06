@@ -719,23 +719,27 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
               </div>
             </div>
           </div>
-          <div class="flex items-center gap-1 flex-shrink-0">
+          <div id="hgChatHeaderActions" class="flex items-center gap-1 p-1 rounded-2xl bg-slate-100/80 dark:bg-[#262421] border border-slate-200/70 dark:border-white/10 flex-shrink-0">
             <div id="callMenuWrap" class="relative hidden">
-              <button id="btnCall" type="button" onclick="toggleCallMiniMenu(event)" title="Позвонить" class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-[#35373c] text-[#949ba4] hover:text-white transition flex items-center gap-0.5">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <button id="btnCall" type="button" onclick="toggleCallMiniMenu(event)" title="Позвонить" class="h-8 px-2.5 rounded-xl hover:bg-white/10 text-emerald-400 transition flex items-center gap-1">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
                 </svg>
                 <svg class="w-3 h-3 opacity-75" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
               </button>
-
             </div>
-            <button onclick="toggleChatSearch()" title="Поиск по сообщениям" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-[#2a2724] text-slate-500 dark:text-slate-300 transition">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <button type="button" onclick="window.openChatGallery && window.openChatGallery('media')" title="Галерея и файлы чата" class="w-8 h-8 rounded-xl hover:bg-white/10 text-slate-600 dark:text-[#dbdee1] flex items-center justify-center transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+              </svg>
+            </button>
+            <button type="button" onclick="toggleChatSearch()" title="Поиск по сообщениям" class="w-8 h-8 rounded-xl hover:bg-white/10 text-slate-600 dark:text-[#dbdee1] flex items-center justify-center transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
               </svg>
             </button>
-            <button onclick="openChatInfoPanel()" title="Информация" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-[#2a2724] text-slate-500 dark:text-slate-300 transition">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <button type="button" onclick="openChatInfoPanel()" title="Профиль и настройки чата" class="w-8 h-8 rounded-xl hover:bg-white/10 text-slate-600 dark:text-[#dbdee1] flex items-center justify-center transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
               </svg>
             </button>
@@ -750,12 +754,20 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
           <button onclick="toggleChatSearch(false)" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-[#2a2724] text-xs text-slate-400">✕</button>
         </div>
 
-        <div id="pinnedBanner" class="hidden px-3 sm:px-4 py-2 bg-white/95 dark:bg-[#1a1917]/95 border-b border-slate-200 dark:border-[#2e2b28] flex items-center justify-between gap-2 flex-shrink-0">
+        <div id="pinnedBanner" class="hidden relative px-3 sm:px-4 py-2 bg-white/95 dark:bg-[#1a1917]/95 border-b border-slate-200 dark:border-[#2e2b28] flex items-center justify-between gap-2 flex-shrink-0">
           <div onclick="jumpToPinned()" class="border-l-2 hg-accent-border pl-2.5 min-w-0 flex-1 cursor-pointer hover:opacity-85 transition">
-            <div class="text-[10px] font-bold uppercase tracking-wider hg-accent-text">Закреплённое сообщение</div>
+            <div class="text-[10px] font-bold uppercase tracking-wider hg-accent-text flex items-center gap-1.5">
+              <span id="pinnedBannerLabel">Закреплённое сообщение</span>
+              <span id="pinnedSlotsBadge" class="hidden px-1.5 py-0.2 rounded-full hg-accent-soft hg-accent-text text-[10px]">1/1</span>
+            </div>
             <div id="pinnedBannerText" class="text-xs text-slate-700 dark:text-slate-200 truncate"></div>
           </div>
-          <button id="btnUnpinBanner" onclick="unpinCurrentChatMessage()" title="Открепить" class="hidden p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-[#2a2724] text-xs text-slate-400">✕</button>
+          <div class="flex items-center gap-1 flex-shrink-0">
+            <button id="btnCyclePin" type="button" onclick="window.cyclePinnedSlot && window.cyclePinnedSlot()" title="Следующий закреп" class="hidden px-2 py-1 rounded-lg hover:bg-slate-100 dark:hover:bg-[#2a2724] text-xs font-bold hg-accent-text">⇅</button>
+            <button id="btnAllPinsList" type="button" onclick="window.toggleAllPinsDropdown && window.toggleAllPinsDropdown()" title="Все закреплённые" class="hidden px-2 py-1 rounded-lg hover:bg-slate-100 dark:hover:bg-[#2a2724] text-xs font-semibold text-slate-400">📌 Все</button>
+            <button id="btnUnpinBanner" onclick="unpinCurrentChatMessage()" title="Открепить текущее" class="hidden p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-[#2a2724] text-xs text-slate-400">✕</button>
+          </div>
+          <div id="allPinsDropdown" class="hidden absolute top-full left-3 right-3 mt-1 rounded-2xl bg-[#1e1f22] border border-white/15 shadow-2xl p-2 z-30 space-y-1 max-h-60 overflow-y-auto custom-scroll"></div>
         </div>
 
         <div id="messagesContainer" class="flex-1 overflow-y-auto custom-scroll px-3 sm:px-6 py-4 space-y-2 chat-wallpaper-dark wp-lines select-text"></div>
@@ -879,18 +891,50 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
                 <button id="btnEmoji" type="button" onclick="toggleEmojiPopover(event)" title="Эмодзи и стикеры" class="w-8 h-8 rounded-xl hover:bg-slate-200/70 dark:hover:bg-[#2b2d31] text-slate-500 dark:text-[#b5bac1] flex items-center justify-center transition"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M8.5 14.5s1.5 2 3.5 2 3.5-2 3.5-2"/><circle cx="9.5" cy="10" r="1" fill="currentColor"/><circle cx="14.5" cy="10" r="1" fill="currentColor"/></svg></button>
                 <button id="btnVoiceRecord" type="button" onclick="toggleVoiceRecording()" title="Голосовое сообщение" class="w-8 h-8 rounded-xl hover:bg-slate-200/70 dark:hover:bg-[#2b2d31] text-slate-500 dark:text-[#b5bac1] flex items-center justify-center transition"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3a3 3 0 00-3 3v6a3 3 0 006 0V6a3 3 0 00-3-3z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 01-14 0v-2M12 19v3"/></svg></button>
 
-                <div id="emojiPopover" class="hidden absolute bottom-11 right-0 w-72 rounded-2xl bg-white dark:bg-[#1e1f22] border border-slate-200 dark:border-white/10 shadow-2xl p-3 z-30 space-y-2.5">
-                  <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Эмодзи</div>
-                  <div id="emojiGrid" class="grid grid-cols-7 gap-1 text-lg"></div>
-                  <div class="pt-2 border-t border-slate-200 dark:border-white/10">
-                    <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Большие стикеры</div>
+                <div id="emojiPopover" class="hidden absolute bottom-11 right-0 w-80 rounded-2xl bg-white dark:bg-[#1e1f22] border border-slate-200 dark:border-white/10 shadow-2xl p-3 z-30 space-y-2.5">
+                  <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-[#141517] text-[11px] font-bold">
+                    <button type="button" id="epTabEmoji" onclick="window.switchEmojiTab && window.switchEmojiTab('emoji')" class="py-1 rounded-lg hg-accent-bg text-white transition">😀 Эмодзи</button>
+                    <button type="button" id="epTabStickers" onclick="window.switchEmojiTab && window.switchEmojiTab('stickers')" class="py-1 rounded-lg text-slate-400 transition">🎨 Стикеры</button>
+                    <button type="button" id="epTabGif" onclick="window.switchEmojiTab && window.switchEmojiTab('gif')" class="py-1 rounded-lg text-slate-400 transition">🎬 GIF</button>
+                  </div>
+
+                  <div id="epPaneEmoji" class="space-y-2">
+                    <div id="emojiGrid" class="grid grid-cols-7 gap-1 text-lg max-h-44 overflow-y-auto custom-scroll"></div>
+                    <div class="pt-1.5 border-t border-slate-200 dark:border-white/10">
+                      <div class="flex items-center justify-between mb-1">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Свои эмодзи</span>
+                        <button type="button" onclick="window.addCustomEmojiPrompt && window.addCustomEmojiPrompt()" class="text-[10px] font-bold hg-accent-text hover:underline">+ Добавить</button>
+                      </div>
+                      <div id="customEmojiGrid" class="flex flex-wrap gap-1 text-lg"></div>
+                    </div>
+                  </div>
+
+                  <div id="epPaneStickers" class="hidden space-y-2">
+                    <div class="flex items-center justify-between">
+                      <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Стикерпак HYPERCHAT</span>
+                      <button type="button" onclick="window.triggerCustomStickerUpload && window.triggerCustomStickerUpload()" class="px-2 py-0.5 rounded-lg hg-accent-bg text-white text-[10px] font-bold">+ Свой стикер</button>
+                      <input id="customStickerInput" type="file" accept="image/*" class="hidden" onchange="window.handleCustomStickerUpload && window.handleCustomStickerUpload(event)" />
+                    </div>
                     <div class="grid grid-cols-5 gap-1.5 text-2xl">
                       <button type="button" onclick="sendStickerMsg('🚀')" class="p-1.5 rounded-xl hover:bg-white/10 transition">🚀</button>
                       <button type="button" onclick="sendStickerMsg('🔥')" class="p-1.5 rounded-xl hover:bg-white/10 transition">🔥</button>
                       <button type="button" onclick="sendStickerMsg('👑')" class="p-1.5 rounded-xl hover:bg-white/10 transition">👑</button>
                       <button type="button" onclick="sendStickerMsg('💎')" class="p-1.5 rounded-xl hover:bg-white/10 transition">💎</button>
                       <button type="button" onclick="sendStickerMsg('🎉')" class="p-1.5 rounded-xl hover:bg-white/10 transition">🎉</button>
+                      <button type="button" onclick="sendStickerMsg('😎')" class="p-1.5 rounded-xl hover:bg-white/10 transition">😎</button>
+                      <button type="button" onclick="sendStickerMsg('❤️‍🔥')" class="p-1.5 rounded-xl hover:bg-white/10 transition">❤️‍🔥</button>
+                      <button type="button" onclick="sendStickerMsg('👾')" class="p-1.5 rounded-xl hover:bg-white/10 transition">👾</button>
+                      <button type="button" onclick="sendStickerMsg('⚡')" class="p-1.5 rounded-xl hover:bg-white/10 transition">⚡</button>
+                      <button type="button" onclick="sendStickerMsg('🏆')" class="p-1.5 rounded-xl hover:bg-white/10 transition">🏆</button>
                     </div>
+                    <div id="customStickersList" class="grid grid-cols-4 gap-1.5 max-h-36 overflow-y-auto custom-scroll pt-1 border-t border-white/10"></div>
+                  </div>
+
+                  <div id="epPaneGif" class="hidden space-y-2">
+                    <div class="flex gap-1.5">
+                      <input id="hgGifSearchInput" type="text" placeholder="Поиск GIF (кот, привет, мем, огонь)..." oninput="window.searchHgGifs && window.searchHgGifs(this.value)" class="flex-1 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-[#141517] text-xs focus:outline-none" />
+                    </div>
+                    <div id="hgGifGrid" class="grid grid-cols-2 gap-1.5 max-h-48 overflow-y-auto custom-scroll"></div>
                   </div>
                 </div>
               </div>
@@ -1095,6 +1139,14 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       <div id="mediaLightboxStage" class="w-full flex items-center justify-center">
         <img id="mediaLightboxImg" src="" alt="" class="hidden max-w-full max-h-[82vh] rounded-2xl object-contain" />
         <video id="mediaLightboxVideo" src="" controls playsinline class="hidden max-w-full max-h-[82vh] rounded-2xl bg-black"></video>
+        <iframe id="mediaLightboxPdf" src="" class="hidden w-full h-[80vh] rounded-2xl bg-white border border-white/15"></iframe>
+        <div id="mediaLightboxCodeWrap" class="hidden w-full max-h-[80vh] rounded-2xl bg-[#18191c] border border-white/15 flex flex-col overflow-hidden">
+          <div class="px-4 py-2 bg-[#232428] border-b border-white/10 flex items-center justify-between text-xs">
+            <span id="mediaLightboxCodeLang" class="font-mono text-emerald-400 font-bold">CODE / TEXT</span>
+            <button type="button" id="mediaLightboxCodeCopy" class="px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white font-semibold transition">📋 Копировать код</button>
+          </div>
+          <pre id="mediaLightboxCodePre" class="p-4 overflow-auto custom-scroll text-xs font-mono text-slate-100 leading-relaxed whitespace-pre-wrap break-words"></pre>
+        </div>
       </div>
       <div id="mediaLightboxCaption" class="text-xs text-white/85 text-center max-w-2xl"></div>
     </div>
@@ -1807,28 +1859,90 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       }
     };
 
-    window.openMediaLightbox = function(url, caption = '', mediaType = 'image', fileName = '') {
+    function decodeDataUrlUtf8(dataUrl) {
+      try {
+        const comma = dataUrl.indexOf(',');
+        if (comma === -1) return '';
+        const meta = dataUrl.slice(0, comma);
+        const body = dataUrl.slice(comma + 1);
+        if (meta.includes(';base64')) {
+          const bin = atob(body);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          return new TextDecoder('utf-8', { fatal: false }).decode(bytes);
+        }
+        return decodeURIComponent(body);
+      } catch (e) {
+        return 'Не удалось декодировать содержимое файла.';
+      }
+    }
+
+    window.openMediaLightbox = async function(url, caption = '', mediaType = 'image', fileName = '') {
       if (!url) return;
-      const isVid = mediaType === 'video' || /^data:video\//i.test(url) || /\.(mp4|webm|mov|mkv)(\?|$)/i.test(url);
+      const lowerName = String(fileName || '').toLowerCase();
+      const isVid = mediaType === 'video' || /^data:video\//i.test(url) || /\.(mp4|webm|mov|mkv)(\?|$)/i.test(lowerName) || /\.(mp4|webm|mov|mkv)(\?|$)/i.test(url);
+      const isPdf = mediaType === 'pdf' || /^data:application\/pdf/i.test(url) || lowerName.endsWith('.pdf') || /\.pdf(\?|$)/i.test(url);
+      const codeExts = ['.js','.ts','.jsx','.tsx','.py','.html','.css','.json','.yml','.yaml','.xml','.sql','.sh','.bat','.ps1','.md','.txt','.log','.java','.cpp','.c','.h','.cs','.go','.rs','.php','.rb','.kt','.swift','.ini','.env','.csv'];
+      const isCode = mediaType === 'code' || /^data:text\//i.test(url) || /^data:application\/(json|javascript|xml)/i.test(url) || codeExts.some(ext => lowerName.endsWith(ext));
+
       const imgEl = document.getElementById('mediaLightboxImg');
       const vidEl = document.getElementById('mediaLightboxVideo');
+      const pdfEl = document.getElementById('mediaLightboxPdf');
+      const codeWrap = document.getElementById('mediaLightboxCodeWrap');
+      const codePre = document.getElementById('mediaLightboxCodePre');
+      const codeLang = document.getElementById('mediaLightboxCodeLang');
+      const codeCopy = document.getElementById('mediaLightboxCodeCopy');
       const dlBtn = document.getElementById('mediaLightboxDownload');
       const titleEl = document.getElementById('mediaLightboxTitle');
-      const defaultName = fileName || (isVid ? 'hyperchat-video.mp4' : 'hyperchat-photo.jpg');
+      const defaultName = fileName || (isVid ? 'hyperchat-video.mp4' : (isPdf ? 'document.pdf' : 'hyperchat-photo.jpg'));
+
+      imgEl.classList.add('hidden'); imgEl.src = '';
+      vidEl.pause(); vidEl.classList.add('hidden'); vidEl.src = '';
+      if (pdfEl) { pdfEl.classList.add('hidden'); pdfEl.src = ''; }
+      if (codeWrap) { codeWrap.classList.add('hidden'); }
 
       if (isVid) {
-        imgEl.classList.add('hidden');
-        imgEl.src = '';
         vidEl.src = url;
         vidEl.classList.remove('hidden');
         vidEl.play().catch(() => {});
+      } else if (isPdf && pdfEl) {
+        let pdfSrc = url;
+        if (url.startsWith('data:')) {
+          try {
+            const resp = await fetch(url);
+            const blob = await resp.blob();
+            pdfSrc = URL.createObjectURL(blob);
+            pdfEl.dataset.blobUrl = pdfSrc;
+          } catch (e) {}
+        }
+        pdfEl.src = pdfSrc;
+        pdfEl.classList.remove('hidden');
+      } else if (isCode && codeWrap && codePre) {
+        let codeText = '';
+        if (url.startsWith('data:')) {
+          codeText = decodeDataUrlUtf8(url);
+        } else {
+          try {
+            const r = await fetch(url);
+            codeText = await r.text();
+          } catch (e) {
+            codeText = 'Предпросмотр недоступен. Нажмите «Скачать».';
+          }
+        }
+        const extLabel = (lowerName.split('.').pop() || 'TEXT').toUpperCase();
+        if (codeLang) codeLang.textContent = extLabel;
+        codePre.textContent = codeText;
+        if (codeCopy) {
+          codeCopy.onclick = () => {
+            navigator.clipboard?.writeText(codeText).then(() => showToast('Код скопирован в буфер!', 'success'));
+          };
+        }
+        codeWrap.classList.remove('hidden');
       } else {
-        vidEl.pause();
-        vidEl.classList.add('hidden');
-        vidEl.src = '';
         imgEl.src = url;
         imgEl.classList.remove('hidden');
       }
+
       if (titleEl) titleEl.textContent = defaultName;
       if (dlBtn) dlBtn.onclick = () => window.downloadAnyFile(url, defaultName);
       document.getElementById('mediaLightboxCaption').textContent = caption || '';
@@ -1843,6 +1957,13 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       document.getElementById('mediaLightboxImg').src = '';
       const vidEl = document.getElementById('mediaLightboxVideo');
       if (vidEl) { vidEl.pause(); vidEl.src = ''; }
+      const pdfEl = document.getElementById('mediaLightboxPdf');
+      if (pdfEl) {
+        if (pdfEl.dataset.blobUrl) { try { URL.revokeObjectURL(pdfEl.dataset.blobUrl); } catch (e) {} delete pdfEl.dataset.blobUrl; }
+        pdfEl.src = '';
+        pdfEl.classList.add('hidden');
+      }
+      document.getElementById('mediaLightboxCodeWrap')?.classList.add('hidden');
     };
 
     const SYSTEM_CHAT_IDS = ['global_chat', 'news_channel'];
@@ -2399,43 +2520,138 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       showToast(sec ? `Медленный режим: ${sec} сек` : 'Медленный режим выключен', 'success');
     };
 
+    let activePinSlotIdx = 0;
+
+    function getChatPinnedIds(chat) {
+      if (!chat) return [];
+      const arr = Array.isArray(chat.pinnedMessageIds) ? [...chat.pinnedMessageIds] : [];
+      if (chat.pinnedMessageId && !arr.includes(chat.pinnedMessageId)) {
+        arr.unshift(chat.pinnedMessageId);
+      }
+      return arr.filter(Boolean);
+    }
+
     window.ctxTogglePin = async function() {
       const id = ctxMsgId;
       document.getElementById('msgContextMenu').classList.add('hidden');
       const chat = chatsMap[activeChatId];
       if (!chat || !id || !isChatAdmin(chat)) return;
-      const nextPin = chat.pinnedMessageId === id ? '' : id;
-      await dbUpdate('hg_chats', chat.id, { pinnedMessageId: nextPin });
-      showToast(nextPin ? 'Сообщение закреплено' : 'Сообщение откреплено', 'success');
+      const pins = getChatPinnedIds(chat);
+      const existsIdx = pins.indexOf(id);
+      let added = false;
+      if (existsIdx > -1) {
+        pins.splice(existsIdx, 1);
+      } else {
+        if (pins.length >= 5) {
+          pins.pop();
+        }
+        pins.unshift(id);
+        added = true;
+      }
+      activePinSlotIdx = 0;
+      await dbUpdate('hg_chats', chat.id, {
+        pinnedMessageIds: pins,
+        pinnedMessageId: pins[0] || ''
+      });
+      showToast(added ? `Закреплено (слотов: ${pins.length}/5)` : 'Сообщение откреплено', 'success');
+    };
+
+    window.unpinSpecificMessage = async function(msgId) {
+      const chat = chatsMap[activeChatId];
+      if (!chat || !isChatAdmin(chat)) return;
+      const pins = getChatPinnedIds(chat).filter(x => x !== msgId);
+      activePinSlotIdx = 0;
+      await dbUpdate('hg_chats', chat.id, {
+        pinnedMessageIds: pins,
+        pinnedMessageId: pins[0] || ''
+      });
+      document.getElementById('allPinsDropdown')?.classList.add('hidden');
+      showToast('Сообщение откреплено');
     };
 
     window.unpinCurrentChatMessage = async function() {
       const chat = chatsMap[activeChatId];
       if (!chat || !isChatAdmin(chat)) return;
-      await dbUpdate('hg_chats', chat.id, { pinnedMessageId: '' });
-      showToast('Сообщение откреплено');
+      const msgs = messagesList.filter(m => m.chatId === chat.id);
+      const validPins = getChatPinnedIds(chat).filter(pid => msgs.some(m => m.id === pid));
+      const curId = validPins[activePinSlotIdx % Math.max(1, validPins.length)] || validPins[0];
+      if (curId) await window.unpinSpecificMessage(curId);
+    };
+
+    window.cyclePinnedSlot = function() {
+      const chat = chatsMap[activeChatId];
+      if (!chat) return;
+      const msgs = messagesList.filter(m => m.chatId === chat.id);
+      const validPins = getChatPinnedIds(chat).filter(pid => msgs.some(m => m.id === pid));
+      if (validPins.length <= 1) return;
+      activePinSlotIdx = (activePinSlotIdx + 1) % validPins.length;
+      renderPinnedBanner(chat, msgs);
+      scrollToMsg(validPins[activePinSlotIdx]);
+    };
+
+    window.toggleAllPinsDropdown = function() {
+      const dd = document.getElementById('allPinsDropdown');
+      if (!dd) return;
+      dd.classList.toggle('hidden');
     };
 
     window.jumpToPinned = function() {
       const chat = chatsMap[activeChatId];
-      if (chat?.pinnedMessageId) scrollToMsg(chat.pinnedMessageId);
+      if (!chat) return;
+      const msgs = messagesList.filter(m => m.chatId === chat.id);
+      const validPins = getChatPinnedIds(chat).filter(pid => msgs.some(m => m.id === pid));
+      const targetId = validPins[activePinSlotIdx % Math.max(1, validPins.length)] || validPins[0];
+      if (targetId) scrollToMsg(targetId);
     };
 
     function renderPinnedBanner(chat, msgs) {
       const banner = document.getElementById('pinnedBanner');
       const textEl = document.getElementById('pinnedBannerText');
       const unpinBtn = document.getElementById('btnUnpinBanner');
-      if (!banner || !chat || !chat.pinnedMessageId) {
+      const badgeEl = document.getElementById('pinnedSlotsBadge');
+      const cycleBtn = document.getElementById('btnCyclePin');
+      const allBtn = document.getElementById('btnAllPinsList');
+      const ddEl = document.getElementById('allPinsDropdown');
+
+      if (!banner || !chat) {
         if (banner) banner.classList.add('hidden');
         return;
       }
-      const pinned = msgs.find(m => m.id === chat.pinnedMessageId);
-      if (!pinned) {
+      const validPins = getChatPinnedIds(chat)
+        .map(pid => msgs.find(m => m.id === pid))
+        .filter(Boolean);
+
+      if (!validPins.length) {
         banner.classList.add('hidden');
+        if (ddEl) ddEl.classList.add('hidden');
         return;
       }
+      if (activePinSlotIdx >= validPins.length) activePinSlotIdx = 0;
+      const pinned = validPins[activePinSlotIdx];
       textEl.textContent = getMessagePreviewText(pinned);
-      unpinBtn.classList.toggle('hidden', !isChatAdmin(chat));
+
+      const multi = validPins.length > 1;
+      if (badgeEl) {
+        badgeEl.textContent = `${activePinSlotIdx + 1}/${validPins.length}`;
+        badgeEl.classList.toggle('hidden', !multi);
+      }
+      if (cycleBtn) cycleBtn.classList.toggle('hidden', !multi);
+      if (allBtn) allBtn.classList.toggle('hidden', !multi);
+      if (unpinBtn) unpinBtn.classList.toggle('hidden', !isChatAdmin(chat));
+
+      if (ddEl) {
+        const canAdm = isChatAdmin(chat);
+        ddEl.innerHTML = validPins.map((pm, idx) => `
+          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl hover:bg-white/10 text-xs">
+            <div onclick="activePinSlotIdx=${idx}; scrollToMsg('${pm.id}'); document.getElementById('allPinsDropdown').classList.add('hidden');" class="min-w-0 flex-1 cursor-pointer">
+              <span class="font-bold hg-accent-text mr-1.5">#${idx + 1}</span>
+              <span class="text-slate-200 truncate">${escapeHtml(getMessagePreviewText(pm))}</span>
+            </div>
+            ${canAdm ? `<button type="button" onclick="event.stopPropagation(); window.unpinSpecificMessage('${pm.id}')" class="text-red-400 hover:text-red-300 px-1.5">✕</button>` : ''}
+          </div>
+        `).join('');
+      }
+
       banner.classList.remove('hidden');
     }
 
@@ -2726,8 +2942,17 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
 
     function hideSessionLoader(showAuth) {
       const l = document.getElementById('sessionLoader');
-      if (l) l.classList.add('hidden');
-      if (showAuth && !currentUserId) document.getElementById('authScreen').classList.remove('hidden');
+      if (l) {
+        l.classList.add('hidden');
+        l.style.display = 'none';
+      }
+      if (showAuth && !currentUserId) {
+        const authEl = document.getElementById('authScreen');
+        if (authEl) {
+          authEl.classList.remove('hidden');
+          authEl.style.display = '';
+        }
+      }
     }
 
     function saveSession(uid, restored = false) {
@@ -3128,9 +3353,18 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
             }
             if (hadMore && latest && !latest.quiet && !(latest.deliverAt && latest.deliverAt > Date.now()) && latest.senderId !== currentUserId && !settings.blockedUsers.includes(latest.senderId) && !isChatMutedByUser(latest.chatId)) {
               playSound('receive');
+              const sName = usersMap[latest.senderId]?.displayName || latest.senderId;
+              const previewTxt = getMessagePreviewText(latest) || 'Новое сообщение';
+              if (window.triggerDesktopQuickReplyToast) {
+                window.triggerDesktopQuickReplyToast({
+                  chatId: latest.chatId,
+                  senderId: latest.senderId,
+                  senderName: sName,
+                  text: previewTxt
+                });
+              }
               if ((latest.chatId !== activeChatId || document.hidden) && !(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())) {
-                const sName = usersMap[latest.senderId]?.displayName || latest.senderId;
-                showToast(`${sName}: ${getMessagePreviewText(latest) || 'Новое сообщение'}`, 'info');
+                showToast(`${sName}: ${previewTxt}`, 'info');
               }
             }
             renderIfLoggedIn();
@@ -3667,6 +3901,11 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       saveSession(uid, restored);
       if (!restored && localStorage.getItem('dc_pending_add') === '1') { localStorage.removeItem('dc_pending_add'); }
       hideSessionLoader(false);
+      const appEl = document.getElementById('app');
+      if (appEl) {
+        appEl.classList.remove('hidden');
+        appEl.style.display = 'flex';
+      }
       const cachedFcm = store.get('hyperchat_fcm_token_v1');
       if (cachedFcm) window.saveAndroidFcmToken(cachedFcm);
       if (pendingPushChatId && chatsMap[pendingPushChatId]) {
@@ -4558,6 +4797,8 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       document.getElementById('msgContextMenu')?.classList.add('hidden');
       const titleEl = document.getElementById('chatCtxTitle');
       if (titleEl) titleEl.textContent = getChatMeta(chat).title;
+      const archLbl = document.getElementById('ctxChatArchiveLabel');
+      if (archLbl) archLbl.textContent = (window.isChatArchived && window.isChatArchived(chatId)) ? 'Вернуть из архива' : 'В архив';
       const menu = document.getElementById('chatContextMenu');
       if (!menu) return;
       menu.classList.remove('hidden');
@@ -4731,12 +4972,26 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
 
       const savedChatObj = ensureSavedMessagesChat();
       const allCandidateChats = savedChatObj ? [savedChatObj, ...Object.values(chatsMap).filter(c => c.id !== savedChatObj.id)] : Object.values(chatsMap);
-      const myChats = allCandidateChats.filter(c => {
+      const archivedSet = new Set(window.getArchivedChatIds ? window.getArchivedChatIds() : []);
+      const viewingArchive = !!window.__hgViewingArchive;
+
+      const allAccessible = allCandidateChats.filter(c => {
         if (c.isSavedChat || c.privateSaved || String(c.id || '').startsWith('saved_only_')) {
-          return isSavedChatForUser(c) && !hiddenSet.has(c.id) && (chatFilter === 'all' || chatFilter === 'dm');
+          return isSavedChatForUser(c) && !hiddenSet.has(c.id);
         }
         if (!isChatMember(c)) return false;
         if (hiddenSet.has(c.id)) return false;
+        return true;
+      });
+
+      const archivedCount = allAccessible.filter(c => archivedSet.has(c.id)).length;
+
+      const myChats = allAccessible.filter(c => {
+        const isArch = archivedSet.has(c.id);
+        if (!q) {
+          if (viewingArchive && !isArch) return false;
+          if (!viewingArchive && isArch) return false;
+        }
         if (chatFilter !== 'all' && c.type !== chatFilter) return false;
         return true;
       });
@@ -4753,7 +5008,26 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
         return lastB - lastA;
       });
 
-      let html = filteredChats.map(c => {
+      let archiveHeaderHtml = '';
+      if (!q && viewingArchive) {
+        archiveHeaderHtml = `
+          <div onclick="window.toggleArchiveView && window.toggleArchiveView(false)" class="flex items-center gap-2.5 px-3 py-2 mb-1 rounded-xl hg-accent-soft hg-accent-text cursor-pointer font-bold text-xs transition">
+            <span>← Назад ко всем чатам</span>
+          </div>
+        `;
+      } else if (!q && archivedCount > 0) {
+        archiveHeaderHtml = `
+          <div onclick="window.toggleArchiveView && window.toggleArchiveView(true)" class="flex items-center justify-between gap-2.5 px-3 py-2 mb-1 rounded-xl bg-slate-100 dark:bg-[#262421] hover:bg-slate-200/70 dark:hover:bg-[#322f2b] cursor-pointer transition">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-8 h-8 rounded-full bg-slate-500/20 text-slate-300 flex items-center justify-center text-sm">📦</span>
+              <span class="text-xs font-bold truncate">Архив чатов</span>
+            </div>
+            <span class="px-2 py-0.5 rounded-full bg-slate-500/25 text-xs font-bold">${archivedCount}</span>
+          </div>
+        `;
+      }
+
+      let html = archiveHeaderHtml + filteredChats.map(c => {
         const meta = getChatMeta(c);
         const active = c.id === activeChatId;
         const lastMsg = messagesList.filter(m => m.chatId === c.id).slice(-1)[0];
@@ -5443,18 +5717,20 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
             `;
           })() : ''}
           ${msg.fileAttachment?.url ? `
-            <div onclick="event.stopPropagation(); downloadMsgMediaById('${escapeHtml(msg.id)}')" class="inline-flex items-center gap-3 p-3 my-1 rounded-xl bg-slate-200/70 dark:bg-[#2b2d31] hover:bg-slate-300/70 dark:hover:bg-[#35373c] border border-slate-300/50 dark:border-white/5 cursor-pointer transition max-w-sm">
+            <div onclick="event.stopPropagation(); openMsgMediaById('${escapeHtml(msg.id)}')" class="inline-flex items-center gap-3 p-3 my-1 rounded-xl bg-slate-200/70 dark:bg-[#2b2d31] hover:bg-slate-300/70 dark:hover:bg-[#35373c] border border-slate-300/50 dark:border-white/5 cursor-pointer transition max-w-sm">
               <span class="w-10 h-10 rounded-lg hg-accent-bg text-white flex items-center justify-center text-base flex-shrink-0">📄</span>
               <div class="min-w-0 flex-1">
                 <div class="text-xs font-bold text-sky-500 dark:text-sky-400 hover:underline truncate">${escapeHtml(msg.fileAttachment.name || 'Документ')}</div>
-                <div class="text-[11px] text-slate-500 dark:text-[#949ba4]">${escapeHtml(msg.fileAttachment.sizeLabel || 'Документ')} • Нажмите, чтобы скачать</div>
+                <div class="text-[11px] text-slate-500 dark:text-[#949ba4]">${escapeHtml(msg.fileAttachment.sizeLabel || 'Документ')} • Нажмите для предпросмотра</div>
               </div>
-              <span class="px-2.5 py-1.5 rounded-lg hg-accent-bg text-white text-xs font-bold flex-shrink-0">⬇</span>
+              <button type="button" onclick="event.stopPropagation(); downloadMsgMediaById('${escapeHtml(msg.id)}')" title="Скачать файл" class="px-2.5 py-1.5 rounded-lg hg-accent-bg text-white text-xs font-bold flex-shrink-0">⬇</button>
             </div>
           ` : ''}
-          ${msg.sticker ? `
-            <div class="text-6xl leading-none py-1.5 select-none">${escapeHtml(msg.sticker)}</div>
-          ` : ''}
+          ${msg.sticker ? (
+            /^(data:image\/|https?:\/\/)/i.test(msg.sticker)
+              ? `<div class="py-1 select-none"><img src="${escapeHtml(msg.sticker)}" alt="Sticker" loading="lazy" onclick="openMediaLightbox('${escapeHtml(msg.sticker)}', '', 'image', 'sticker.gif')" class="max-w-[180px] max-h-[180px] rounded-2xl object-contain cursor-pointer" /></div>`
+              : `<div class="text-6xl leading-none py-1.5 select-none">${escapeHtml(msg.sticker)}</div>`
+          ) : ''}
           ${msg.codeBlock ? `
             <pre class="p-3 rounded-lg bg-[#1e1f22] text-emerald-300 text-xs font-mono overflow-x-auto custom-scroll my-1 border border-white/10 max-w-2xl"><code>${escapeHtml(msg.codeBlock)}</code></pre>
           ` : ''}
@@ -6257,7 +6533,7 @@ window.__hgSeekVoice = function(e, msgId) {
       if (pinBtn) {
         const showPin = canManage && chat && chat.type !== 'dm';
         pinBtn.classList.toggle('hidden', !showPin);
-        const pinLbl = document.getElementById('ctxBtnPinLabel'); if (pinLbl) pinLbl.textContent = chat?.pinnedMessageId === msg.id ? 'Открепить' : 'Закрепить';
+        const pinLbl = document.getElementById('ctxBtnPinLabel'); if (pinLbl) pinLbl.textContent = getChatPinnedIds(chat).includes(msg.id) ? 'Открепить' : 'Закрепить';
       }
       const menu = document.getElementById('msgContextMenu');
       menu.classList.remove('hidden');
@@ -6364,6 +6640,7 @@ window.__hgSeekVoice = function(e, msgId) {
 
     window.closeInfoPanel = function() {
       infoTarget = null;
+      __lastInfoPanelSig = '';
       const p = document.getElementById('rightInfoPanel');
       p.classList.add('hidden');
       p.classList.remove('flex');
@@ -6390,6 +6667,14 @@ window.__hgSeekVoice = function(e, msgId) {
       if (infoTarget.type === 'user') {
         const u = usersMap[infoTarget.id];
         if (!u) return;
+        const userSig = JSON.stringify({
+          id: u.id, dn: u.displayName, un: u.username, bio: u.bio, st: u.status,
+          cst: u.customStatusText, ct: u.customTitle, av: u.avatarUrl, ac: u.avatarColor,
+          bn: u.bannerUrl, bc: u.bannerColor, b: u.badges, ps: u.premiumStyle,
+          ban: u.banned, blk: settings.blockedUsers.includes(u.id), on: isUserActuallyOnline(u)
+        });
+        if (__lastInfoPanelSig === 'u:' + userSig) return;
+        __lastInfoPanelSig = 'u:' + userSig;
         const b = u.badges || {};
         const isPrem = hgIsPremium(b);
         const pStyle = isPrem ? (u.premiumStyle || {}) : {};
@@ -6471,9 +6756,18 @@ window.__hgSeekVoice = function(e, msgId) {
           ` : ''}
         `;
       } else {
-        c.className = 'flex-1 overflow-y-auto custom-scroll p-4 space-y-4';
         const chat = chatsMap[infoTarget.id];
         if (!chat) return;
+        const chatSig = JSON.stringify({
+          id: chat.id, t: chat.title, h: chat.handle, d: chat.description,
+          av: chat.avatarUrl, m: chat.members, a: chat.admins, mu: chat.muted,
+          pub: chat.isPublic, ao: chat.adminsOnly, sp: chat.signPosts, sm: chat.slowModeSec,
+          ic: chat.inviteCode, mode: infoPanelMode, mut: isChatMutedByUser(chat.id)
+        });
+        if (__lastInfoPanelSig === 'c:' + chatSig && c.querySelector('input:focus, textarea:focus')) return;
+        if (__lastInfoPanelSig === 'c:' + chatSig) return;
+        __lastInfoPanelSig = 'c:' + chatSig;
+        c.className = 'flex-1 overflow-y-auto custom-scroll p-4 space-y-4';
         const canManage = isChatAdmin(chat);
         const owner = isChatOwner(chat);
         const isSys = isSystemChat(chat);
@@ -6655,19 +6949,19 @@ window.__hgSeekVoice = function(e, msgId) {
 
     window.setSettingsTab = function(tab) {
       settingsTab = tab;
-      renderSettingsModal();
+      renderSettingsModal(true);
     };
 
     window.toggleSetting = function(key) {
       settings[key] = !settings[key];
       saveSettings();
-      renderSettingsModal();
+      renderSettingsModal(true);
     };
 
     window.setSetting = function(key, val) {
       settings[key] = val;
       saveSettings();
-      renderSettingsModal();
+      renderSettingsModal(true);
     };
 
     function switchRow(key, title, desc) {
@@ -6683,7 +6977,33 @@ window.__hgSeekVoice = function(e, msgId) {
       `;
     }
 
-    function renderSettingsModal() {
+    let __lastSettingsRenderSig = '';
+    function renderSettingsModal(force = false) {
+      const u = getCurrentUser();
+      if (!u) return;
+      const settingsBodyEl = document.getElementById('settingsBody');
+      if (!force && body && body.querySelector('input:focus, textarea:focus, select:focus')) {
+        return;
+      }
+      const snapSig = JSON.stringify({
+        tab: settingsTab,
+        u: {
+          dn: u.displayName, in: u.initials, bio: u.bio, st: u.status, cst: u.customStatusText,
+          av: u.avatarUrl, ac: u.avatarColor, bn: u.bannerUrl, bc: u.bannerColor, b: u.badges, ps: u.premiumStyle
+        },
+        s: {
+          th: settings.theme, ac: settings.accent, cm: settings.compactMode, rm: settings.reduceMotion,
+          se: settings.sendOnEnter, ae: settings.autoEmoticons, ts: settings.showTimestamps,
+          rr: settings.showReadReceipts, ga: settings.showGroupAvatars, qr: settings.quickReaction,
+          snd: settings.soundEnabled, vol: settings.soundVolume, tst: settings.toastEnabled,
+          dnd: settings.dndMode, hp: settings.hidePreviews, pin: !!settings.pinCode, pt: settings.pinTimeoutSec,
+          blk: settings.blockedUsers, hid: settings.hiddenChats
+        },
+        selRest: Array.from(selectedRestoreChats)
+      });
+      if (!force && __lastSettingsRenderSig === snapSig) return;
+      __lastSettingsRenderSig = snapSig;
+
       const tabsEl = document.getElementById('settingsTabs');
       tabsEl.innerHTML = SETTINGS_TABS.map(t => {
         const active = t.id === settingsTab;
@@ -7733,7 +8053,12 @@ window.__hgSeekVoice = function(e, msgId) {
         if (mc && activeChatId) mc.scrollTop = mc.scrollHeight;
       });
     }
-    setTimeout(() => { if (!currentUserId) hideSessionLoader(true); }, 12000);
+    setTimeout(() => {
+      if (!currentUserId) {
+        sessionRestoreDone = true;
+        hideSessionLoader(true);
+      }
+    }, 2200);
     initBackend();
   </script>
 
@@ -8539,6 +8864,10 @@ setInterval(drawer, 1500);
   <!-- КОНТЕКСТНЫЕ МЕНЮ (ПОДНЯТЫ НАД ВСЕМИ СЛОЯМИ) -->
   <div id="chatContextMenu" class="hidden fixed z-[9999] w-60 rounded-3xl p-2 shadow-2xl">
     <div id="chatCtxTitle" class="px-3.5 py-2 text-[11px] font-semibold truncate border-b mb-1"></div>
+    <button type="button" onclick="window.ctxChatToggleArchive && window.ctxChatToggleArchive()" class="hg-ctx-item">
+      <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/></svg>
+      <span id="ctxChatArchiveLabel">В архив</span>
+    </button>
     <button type="button" onclick="ctxChatDelete()" class="hg-ctx-item hg-ctx-danger">
       <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
       <span>Удалить чат</span>
@@ -9122,5 +9451,1136 @@ setInterval(drawer, 1500);
     }
   }
 </style>
+
+<style id="hgDesktopStyles">
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(148, 155, 164, 0.25); border-radius: 999px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(148, 155, 164, 0.45); }
+
+  /* Fix sidebar overflow when resizing panel */
+  #leftSidebar {
+    overflow: hidden !important;
+    contain: layout paint;
+  }
+  #chatList {
+    overflow-x: hidden !important;
+  }
+  .hg-chat-row {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+  }
+  .hg-chat-row > div.min-w-0 {
+    min-width: 0 !important;
+    overflow: hidden !important;
+  }
+  #chatFilterTabs {
+    overflow-x: auto !important;
+    scrollbar-width: none !important;
+  }
+  #chatFilterTabs::-webkit-scrollbar {
+    display: none !important;
+  }
+
+  @media (min-width: 768px) {
+    #btnMobileBack { display: none !important; }
+    #leftSidebar {
+      position: relative;
+      transition: width 0.08s ease-out;
+    }
+    #leftSidebar.hg-resizing {
+      transition: none !important;
+      user-select: none !important;
+    }
+  }
+
+  /* Smooth draggable resizer handle on right edge of #leftSidebar */
+  #hgSidebarResizer {
+    position: absolute;
+    top: 0;
+    right: -2px;
+    width: 6px;
+    height: 100%;
+    cursor: col-resize;
+    z-index: 40;
+    display: none;
+  }
+  @media (min-width: 768px) {
+    #hgSidebarResizer { display: block; }
+  }
+  #hgSidebarResizer::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 2px;
+    width: 2px;
+    background: transparent;
+    transition: background-color 0.15s ease;
+  }
+  #hgSidebarResizer:hover::after,
+  #leftSidebar.hg-resizing #hgSidebarResizer::after {
+    background: var(--hg-accent, #4f46e5);
+  }
+
+  /* Compact mini-sidebar mode (when dragged < 185px) */
+  body.hg-desktop-mini #leftSidebar {
+    width: 78px !important;
+    min-width: 78px !important;
+  }
+  body.hg-desktop-mini #leftSidebar #sidebarUserSubtitle,
+  body.hg-desktop-mini #leftSidebar #chatFilterTabs,
+  body.hg-desktop-mini #leftSidebar #searchInput,
+  body.hg-desktop-mini #leftSidebar .font-display,
+  body.hg-desktop-mini #leftSidebar #btnHeaderFeed span,
+  body.hg-desktop-mini #leftSidebar #btnHeaderAdmin,
+  body.hg-desktop-mini #leftSidebar .hg-chat-row > div.min-w-0,
+  body.hg-desktop-mini #leftSidebar #bottomUserName,
+  body.hg-desktop-mini #leftSidebar #bottomUserHandle,
+  body.hg-desktop-mini #leftSidebar #bottomProfileBar > button {
+    display: none !important;
+  }
+  body.hg-desktop-mini #leftSidebar .px-3.pt-3.pb-2 {
+    flex-direction: column;
+    gap: 6px;
+    padding-left: 6px !important;
+    padding-right: 6px !important;
+  }
+  body.hg-desktop-mini #leftSidebar .hg-chat-row {
+    justify-content: center !important;
+    padding-left: 4px !important;
+    padding-right: 4px !important;
+  }
+  body.hg-desktop-mini #leftSidebar #bottomProfileBar {
+    justify-content: center !important;
+    padding: 8px 4px !important;
+  }
+
+  /* Fix Emoji / Stickers / GIF popover tabs so they never wrap into tall ovals */
+  #emojiPopover {
+    width: 336px !important;
+    max-width: calc(100vw - 24px) !important;
+    padding: 12px !important;
+    border-radius: 20px !important;
+  }
+  #emojiPopover .grid-cols-3 {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 4px !important;
+    padding: 4px !important;
+    border-radius: 14px !important;
+  }
+  #epTabEmoji, #epTabStickers, #epTabGif {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    white-space: nowrap !important;
+    height: 32px !important;
+    min-height: 32px !important;
+    padding: 0 8px !important;
+    border-radius: 10px !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    line-height: 1 !important;
+    transition: background-color 0.18s ease, color 0.18s ease, transform 0.15s ease !important;
+  }
+  #epTabEmoji:active, #epTabStickers:active, #epTabGif:active {
+    transform: scale(0.96);
+  }
+  #epPaneEmoji, #epPaneStickers, #epPaneGif {
+    animation: hgFadeScaleIn 0.18s cubic-bezier(0.2, 0, 0, 1) both;
+  }
+  #emojiGrid button, #epPaneStickers button, #hgGifGrid > div {
+    transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.15s ease !important;
+  }
+  #emojiGrid button:hover, #epPaneStickers button:hover {
+    transform: scale(1.16);
+  }
+
+  /* Smooth animations across modals, panels, and toasts */
+  @keyframes hgFadeScaleIn {
+    0% { opacity: 0; transform: translateY(6px) scale(0.97); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes hgToastSlideIn {
+    0% { opacity: 0; transform: translateX(24px) scale(0.96); }
+    100% { opacity: 1; transform: translateX(0) scale(1); }
+  }
+  body:not(.hg-no-anim) #settingsModal:not(.hidden) > div,
+  body:not(.hg-no-anim) #createChatModal:not(.hidden) > div,
+  body:not(.hg-no-anim) #adminModal:not(.hidden) > div,
+  body:not(.hg-no-anim) #hgChatGalleryModal:not(.hidden) > div,
+  body:not(.hg-no-anim) #hgQuickSwitcher.open > div,
+  body:not(.hg-no-anim) #forwardModal:not(.hidden) > div,
+  body:not(.hg-no-anim) #pollModal:not(.hidden) > div,
+  body:not(.hg-no-anim) #confirmChatModal:not(.hidden) > div {
+    animation: hgFadeScaleIn 0.2s cubic-bezier(0.2, 0, 0, 1) both !important;
+  }
+  body:not(.hg-no-anim) #hgWinQuickReplyToast:not(.hidden),
+  body:not(.hg-no-anim) #hgUpdateBanner.show {
+    animation: hgToastSlideIn 0.24s cubic-bezier(0.2, 0, 0, 1) both !important;
+  }
+  body:not(.hg-no-anim) #rightInfoPanel:not(.hidden) {
+    animation: hgToastSlideIn 0.2s cubic-bezier(0.2, 0, 0, 1) both !important;
+  }
+
+  /* Drag & Drop overlay */
+  #hgDropOverlay {
+    position: fixed;
+    inset: 12px;
+    z-index: 9999;
+    border-radius: 24px;
+    border: 2.5px dashed var(--hg-accent, #4f46e5);
+    background: rgba(18, 17, 16, 0.88);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 8px;
+    color: #fff;
+    pointer-events: none;
+  }
+  #hgDropOverlay.active {
+    display: flex;
+  }
+
+  /* Ctrl+K Quick Switcher Modal */
+  #hgQuickSwitcher {
+    position: fixed;
+    inset: 0;
+    z-index: 9997;
+    background: rgba(0, 0, 0, 0.62);
+    display: none;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 12vh;
+  }
+  #hgQuickSwitcher.open {
+    display: flex;
+  }
+
+  /* Desktop update toast bar */
+  #hgUpdateBanner {
+    position: fixed;
+    bottom: 16px;
+    right: 16px;
+    z-index: 9998;
+    background: #1e1f22;
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 16px;
+    padding: 12px 16px;
+    color: #fff;
+    font-size: 12px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+    display: none;
+    align-items: center;
+    gap: 12px;
+    max-width: 340px;
+  }
+  #hgUpdateBanner.show {
+    display: flex;
+  }
+</style>
+
+<div id="hgDropOverlay">
+  <div style="font-size:36px;">📎</div>
+  <div style="font-weight:800;font-size:16px;">Отпустите файл, чтобы отправить в чат</div>
+  <div style="font-size:12px;color:#949ba4;">Поддерживаются фото, видео и документы</div>
+</div>
+
+<div id="hgQuickSwitcher" onclick="if(event.target===this) window.closeHgQuickSwitcher()">
+  <div class="w-full max-w-md mx-3 rounded-2xl bg-[#1e1f22] border border-white/15 shadow-2xl overflow-hidden text-white">
+    <div class="p-3 border-b border-white/10 flex items-center gap-2.5">
+      <span class="text-sm text-[#949ba4]">⌘</span>
+      <input id="hgQuickSwitchInput" type="text" placeholder="Быстрый переход: чат, @ник, лента, настройки..." class="flex-1 bg-transparent text-sm text-white placeholder-[#949ba4] focus:outline-none" oninput="window.renderHgQuickSwitcher(this.value)" />
+      <span class="text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-[#949ba4]">ESC</span>
+    </div>
+    <div id="hgQuickSwitchList" class="max-h-72 overflow-y-auto custom-scroll p-2 space-y-1"></div>
+  </div>
+</div>
+
+<div id="hgUpdateBanner">
+  <div style="flex:1;min-width:0;">
+    <div id="hgUpdateTitle" style="font-weight:700;">Доступно обновление HYPERCHAT</div>
+    <div id="hgUpdateDesc" style="font-size:11px;color:#949ba4;margin-top:2px;">Загрузка новой версии...</div>
+  </div>
+  <button type="button" id="hgUpdateActionBtn" class="hidden px-3 py-1.5 rounded-xl hg-accent-bg text-white text-xs font-bold">Обновить</button>
+</div>
+
+<script id="hgDesktopBridge">
+(function () {
+  const isDesk = !!(window.hgDesktop && window.hgDesktop.isDesktop);
+  const SIDEBAR_WIDTH_KEY = 'hg_desktop_sidebar_w_v1';
+
+  // 1. Smooth draggable sidebar resizer (works both on Desktop & Web)
+  function initSidebarResizer() {
+    const sidebar = document.getElementById('leftSidebar');
+    if (!sidebar || document.getElementById('hgSidebarResizer')) return;
+
+    const handle = document.createElement('div');
+    handle.id = 'hgSidebarResizer';
+    handle.title = 'Потяните, чтобы изменить ширину панели (двойной клик — сброс)';
+    sidebar.appendChild(handle);
+
+    function applySidebarWidth(px) {
+      if (window.innerWidth < 768) {
+        sidebar.style.width = '';
+        sidebar.style.minWidth = '';
+        document.body.classList.remove('hg-desktop-mini');
+        return;
+      }
+      if (px < 185) {
+        document.body.classList.add('hg-desktop-mini');
+        sidebar.style.width = '78px';
+        sidebar.style.minWidth = '78px';
+      } else {
+        document.body.classList.remove('hg-desktop-mini');
+        const clamped = Math.max(240, Math.min(540, Math.round(px)));
+        sidebar.style.width = clamped + 'px';
+        sidebar.style.minWidth = clamped + 'px';
+      }
+    }
+
+    const savedW = Number(localStorage.getItem(SIDEBAR_WIDTH_KEY) || 0);
+    if (savedW > 0 && window.innerWidth >= 768) {
+      applySidebarWidth(savedW);
+    }
+
+    let dragging = false;
+    handle.addEventListener('pointerdown', (e) => {
+      if (window.innerWidth < 768) return;
+      dragging = true;
+      sidebar.classList.add('hg-resizing');
+      handle.setPointerCapture(e.pointerId);
+      e.preventDefault();
+    });
+
+    handle.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const rect = sidebar.getBoundingClientRect();
+      const newW = e.clientX - rect.left;
+      applySidebarWidth(newW);
+    });
+
+    const stopDrag = (e) => {
+      if (!dragging) return;
+      dragging = false;
+      sidebar.classList.remove('hg-resizing');
+      const finalW = document.body.classList.contains('hg-desktop-mini') ? 78 : Math.round(sidebar.getBoundingClientRect().width);
+      try { localStorage.setItem(SIDEBAR_WIDTH_KEY, String(finalW)); } catch (err) {}
+    };
+    handle.addEventListener('pointerup', stopDrag);
+    handle.addEventListener('pointercancel', stopDrag);
+
+    handle.addEventListener('dblclick', () => {
+      document.body.classList.remove('hg-desktop-mini');
+      sidebar.style.width = '340px';
+      sidebar.style.minWidth = '340px';
+      try { localStorage.setItem(SIDEBAR_WIDTH_KEY, '340'); } catch (err) {}
+    });
+
+    window.addEventListener('resize', () => {
+      if (window.innerWidth < 768) {
+        sidebar.style.width = '';
+        sidebar.style.minWidth = '';
+        document.body.classList.remove('hg-desktop-mini');
+      } else {
+        const w = Number(localStorage.getItem(SIDEBAR_WIDTH_KEY) || 0);
+        if (w > 0) applySidebarWidth(w);
+      }
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initSidebarResizer);
+  } else {
+    initSidebarResizer();
+  }
+
+  // Always-on-top pin button removed as requested
+
+  // 3. Ctrl+K Quick Switcher
+  window.openHgQuickSwitcher = function () {
+    const modal = document.getElementById('hgQuickSwitcher');
+    const inp = document.getElementById('hgQuickSwitchInput');
+    if (!modal || !inp) return;
+    modal.classList.add('open');
+    inp.value = '';
+    window.renderHgQuickSwitcher('');
+    setTimeout(() => inp.focus(), 20);
+  };
+
+  window.closeHgQuickSwitcher = function () {
+    document.getElementById('hgQuickSwitcher')?.classList.remove('open');
+  };
+
+  window.renderHgQuickSwitcher = function (q) {
+    const list = document.getElementById('hgQuickSwitchList');
+    if (!list) return;
+    const query = (q || '').trim().toLowerCase();
+    const items = [
+      { label: '📰 Лента постов HYPERCHAT', sub: 'Открыть общую ленту', run: () => window.openFeedView && window.openFeedView() },
+      { label: '★ Избранное', sub: 'Личные заметки', run: () => window.openSavedMessagesChat && window.openSavedMessagesChat() },
+      { label: '⚙️ Настройки', sub: 'Профиль, оформление, приватность', run: () => window.openSettingsModal && window.openSettingsModal('profile') }
+    ];
+
+    document.querySelectorAll('#chatList .hg-chat-row').forEach(row => {
+      const title = row.querySelector('.font-semibold')?.textContent?.trim() || 'Чат';
+      const sub = row.querySelector('.text-\[12px\]')?.textContent?.trim() || '';
+      items.push({
+        label: '💬 ' + title,
+        sub,
+        run: () => row.click()
+      });
+    });
+
+    const filtered = items.filter(it => !query || it.label.toLowerCase().includes(query) || it.sub.toLowerCase().includes(query));
+    list.innerHTML = filtered.slice(0, 12).map((it, idx) => `
+      <button type="button" data-qs-idx="${idx}" class="w-full px-3 py-2 rounded-xl hover:bg-white/10 text-left flex items-center justify-between gap-2 transition">
+        <span class="text-xs font-semibold truncate">${it.label}</span>
+        <span class="text-[11px] text-[#949ba4] truncate max-w-[150px]">${it.sub}</span>
+      </button>
+    `).join('') || `<div class="text-center py-4 text-xs text-[#949ba4]">Ничего не найдено</div>`;
+
+    list.querySelectorAll('button[data-qs-idx]').forEach((btn, i) => {
+      btn.onclick = () => {
+        window.closeHgQuickSwitcher();
+        filtered[i].run();
+      };
+    });
+  };
+
+  // 4. Sync unread count to Windows tray & taskbar
+  let lastBadgeCount = -1;
+  function syncDesktopTrayBadge() {
+    if (!isDesk || !window.hgDesktop.setUnreadCount) return;
+    let total = 0;
+    document.querySelectorAll('#chatList .hg-accent-bg').forEach(el => {
+      const n = parseInt((el.textContent || '').replace('+', ''), 10);
+      if (!isNaN(n)) total += n;
+    });
+    if (total !== lastBadgeCount) {
+      lastBadgeCount = total;
+      window.hgDesktop.setUnreadCount(total);
+    }
+  }
+  setInterval(syncDesktopTrayBadge, 1500);
+
+  // 5. Clipboard screenshot paste (Ctrl+V) into chat
+  document.addEventListener('paste', (e) => {
+    const items = e.clipboardData && e.clipboardData.items;
+    if (!items) return;
+    for (let i = 0; i < items.length; i++) {
+      const item = items[i];
+      if (item.kind === 'file') {
+        const file = item.getAsFile();
+        if (!file) continue;
+        e.preventDefault();
+        if (file.type && (file.type.startsWith('image/') || file.type.startsWith('video/'))) {
+          if (window.handleChatMediaSelect) window.handleChatMediaSelect({ target: { files: [file] } });
+        } else {
+          if (window.handleChatDocSelect) window.handleChatDocSelect({ target: { files: [file] } });
+        }
+        break;
+      }
+    }
+  });
+
+  // 6. Drag & Drop files onto Desktop window
+  let dragCounter = 0;
+  const dropOverlay = document.getElementById('hgDropOverlay');
+  window.addEventListener('dragenter', (e) => {
+    if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files')) {
+      dragCounter++;
+      dropOverlay?.classList.add('active');
+    }
+  });
+  window.addEventListener('dragleave', () => {
+    dragCounter = Math.max(0, dragCounter - 1);
+    if (dragCounter === 0) dropOverlay?.classList.remove('active');
+  });
+  window.addEventListener('dragover', (e) => {
+    if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files')) {
+      e.preventDefault();
+    }
+  });
+  window.addEventListener('drop', (e) => {
+    dragCounter = 0;
+    dropOverlay?.classList.remove('active');
+    const files = e.dataTransfer && e.dataTransfer.files;
+    if (!files || !files.length) return;
+    e.preventDefault();
+    const file = files[0];
+    if (file.type && (file.type.startsWith('image/') || file.type.startsWith('video/'))) {
+      if (window.handleChatMediaSelect) window.handleChatMediaSelect({ target: { files: [file] } });
+    } else {
+      if (window.handleChatDocSelect) window.handleChatDocSelect({ target: { files: [file] } });
+    }
+  });
+
+  // 7. Desktop shortcuts: Ctrl+K Quick Switcher, Ctrl+L Lock PIN, Alt+Up/Down switch chats, Esc close switcher
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      const qs = document.getElementById('hgQuickSwitcher');
+      if (qs && qs.classList.contains('open')) window.closeHgQuickSwitcher();
+      else window.openHgQuickSwitcher();
+      return;
+    }
+    if (e.key === 'Escape') {
+      const qs = document.getElementById('hgQuickSwitcher');
+      if (qs && qs.classList.contains('open')) {
+        window.closeHgQuickSwitcher();
+        return;
+      }
+    }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'l') {
+      if (window.lockScreenNow) {
+        e.preventDefault();
+        window.lockScreenNow();
+      }
+      return;
+    }
+    if (e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+      const rows = Array.from(document.querySelectorAll('#chatList .hg-chat-row'));
+      if (!rows.length) return;
+      e.preventDefault();
+      const curIdx = rows.findIndex(r => r.classList.contains('hg-chat-active'));
+      const delta = e.key === 'ArrowDown' ? 1 : -1;
+      const nextIdx = curIdx === -1 ? 0 : (curIdx + delta + rows.length) % rows.length;
+      rows[nextIdx].click();
+    }
+  });
+
+  // 8. Electron IPC handlers: Global Mic Mute, System Lock auto-PIN, Auto-Updater
+  if (isDesk && window.hgDesktop.onEvent) {
+    window.hgDesktop.onEvent((channel, payload) => {
+      if (channel === 'hg:toggle-mute') {
+        if (window.toggleCallMute) window.toggleCallMute();
+      } else if (channel === 'hg:system-lock') {
+        if (window.lockScreenNow) window.lockScreenNow();
+      } else if (channel === 'hg:update-status') {
+        const banner = document.getElementById('hgUpdateBanner');
+        const titleEl = document.getElementById('hgUpdateTitle');
+        const descEl = document.getElementById('hgUpdateDesc');
+        const btn = document.getElementById('hgUpdateActionBtn');
+        if (!banner || !payload) return;
+        if (payload.state === 'available') {
+          titleEl.textContent = `Обновление v${payload.version || ''}`;
+          descEl.textContent = 'Скачивается в фоне...';
+          btn.classList.add('hidden');
+          banner.classList.add('show');
+        } else if (payload.state === 'progress') {
+          descEl.textContent = `Загружено ${Math.round(payload.percent || 0)}%...`;
+          banner.classList.add('show');
+        } else if (payload.state === 'downloaded') {
+          titleEl.textContent = `Обновление v${payload.version || ''} готово`;
+          descEl.textContent = 'Нажмите, чтобы перезапустить и установить';
+          btn.classList.remove('hidden');
+          btn.onclick = () => window.hgDesktop.installUpdate && window.hgDesktop.installUpdate();
+          banner.classList.add('show');
+        }
+      }
+    });
+  }
+
+  if ('Notification' in window && Notification.permission === 'default') {
+    setTimeout(() => { try { Notification.requestPermission(); } catch (e) {} }, 2000);
+  }
+})();
+</script>
+
+
+<!-- МОДАЛЬНОЕ ОКНО: ГАЛЕРЕЯ ЧАТА (Медиа / Файлы / Ссылки / Голосовые) -->
+<div id="hgChatGalleryModal" onclick="if(event.target===this) window.closeChatGallery()" class="hidden fixed inset-0 z-[80] bg-black/65 flex items-center justify-center p-3 sm:p-5">
+  <div onclick="event.stopPropagation()" class="w-full max-w-2xl h-[80vh] max-h-[640px] rounded-3xl bg-white dark:bg-[#1a1917] border border-slate-200 dark:border-[#36322e] shadow-2xl flex flex-col overflow-hidden text-slate-900 dark:text-white">
+    <div class="px-5 py-4 bg-slate-100 dark:bg-[#262421] border-b border-slate-200 dark:border-[#2e2b28] flex items-center justify-between flex-shrink-0">
+      <div>
+        <h3 class="font-display font-bold text-base">Галерея и вложения чата</h3>
+        <div id="hgGallerySub" class="text-[11px] text-slate-500 dark:text-[#8d887c]">Все материалы текущего диалога</div>
+      </div>
+      <button type="button" onclick="window.closeChatGallery()" class="p-2 rounded-xl hover:bg-slate-200/70 dark:hover:bg-[#2a2724] text-sm">✕</button>
+    </div>
+    <div class="px-4 pt-2.5 pb-2 border-b border-slate-200 dark:border-[#2e2b28] flex gap-1.5 flex-shrink-0 overflow-x-auto">
+      <button type="button" id="galTab_media" onclick="window.openChatGallery('media')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold hg-accent-bg text-white transition">🖼️ Медиа</button>
+      <button type="button" id="galTab_files" onclick="window.openChatGallery('files')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-400 transition">📄 Файлы</button>
+      <button type="button" id="galTab_links" onclick="window.openChatGallery('links')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-400 transition">🔗 Ссылки</button>
+      <button type="button" id="galTab_voice" onclick="window.openChatGallery('voice')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-400 transition">🎤 Голосовые</button>
+    </div>
+    <div id="hgChatGalleryBody" class="flex-1 overflow-y-auto custom-scroll p-4"></div>
+  </div>
+</div>
+
+<!-- ВСПЛЫВАЮЩЕЕ ОКНО WINDOWS-УВЕДОМЛЕНИЯ С БЫСТРЫМ ОТВЕТОМ -->
+<div id="hgWinQuickReplyToast" class="hidden fixed bottom-4 right-4 z-[99999] w-80 sm:w-96 rounded-2xl bg-[#1e1f22] border border-white/15 shadow-2xl p-3.5 text-white space-y-2.5">
+  <div class="flex items-start justify-between gap-2">
+    <div class="min-w-0">
+      <div class="text-[10px] font-bold uppercase tracking-wider hg-accent-text">Новое сообщение • Быстрый ответ</div>
+      <div id="hgWinQrSender" class="text-xs font-bold truncate mt-0.5"></div>
+      <div id="hgWinQrText" class="text-xs text-[#dbdee1] line-clamp-2 mt-0.5"></div>
+    </div>
+    <button type="button" onclick="window.closeWinQuickReplyToast()" class="text-xs text-[#949ba4] hover:text-white px-1.5">✕</button>
+  </div>
+  <form onsubmit="event.preventDefault(); window.submitWinQuickReply();" class="flex items-center gap-1.5">
+    <input id="hgWinQrInput" type="text" placeholder="Ответить прямо отсюда..." class="flex-1 px-3 py-1.5 rounded-xl bg-[#141517] border border-white/10 text-xs text-white placeholder-[#949ba4] focus:outline-none" />
+    <button type="submit" class="px-3 py-1.5 rounded-xl hg-accent-bg text-white text-xs font-bold">→</button>
+  </form>
+</div>
+
+<script id="hgDesktopProV3Features">
+(function () {
+  // === 1. ARCHIVE CHATS ===
+  const ARCHIVE_KEY = 'hg_archived_chats_v1';
+  window.__hgViewingArchive = false;
+
+  window.getArchivedChatIds = function () {
+    try { return JSON.parse(localStorage.getItem(ARCHIVE_KEY) || '[]'); } catch (e) { return []; }
+  };
+  window.isChatArchived = function (chatId) {
+    return window.getArchivedChatIds().includes(chatId);
+  };
+  window.toggleArchiveView = function (flag) {
+    window.__hgViewingArchive = typeof flag === 'boolean' ? flag : !window.__hgViewingArchive;
+    if (window.renderChatList) window.renderChatList();
+  };
+  window.ctxChatToggleArchive = function () {
+    document.getElementById('chatContextMenu')?.classList.add('hidden');
+    // Read title or find active hovered chat id from context menu
+    const titleText = document.getElementById('chatCtxTitle')?.textContent?.trim() || '';
+    const rows = Array.from(document.querySelectorAll('#chatList .hg-chat-row'));
+    const matchedRow = rows.find(r => (r.querySelector('.font-semibold')?.textContent || '').includes(titleText));
+    const onclickAttr = matchedRow ? (matchedRow.getAttribute('onclick') || '') : '';
+    const m = onclickAttr.match(/handleChatRowClick\(event,\s*'([^']+)'\)/);
+    const targetId = m ? m[1] : null;
+    if (!targetId) return;
+    const list = new Set(window.getArchivedChatIds());
+    if (list.has(targetId)) {
+      list.delete(targetId);
+      if (window.showToast) window.showToast('Чат возвращён из архива', 'success');
+    } else {
+      list.add(targetId);
+      if (window.showToast) window.showToast('Чат перемещён в архив 📦', 'info');
+    }
+    localStorage.setItem(ARCHIVE_KEY, JSON.stringify(Array.from(list)));
+    if (window.renderChatList) window.renderChatList();
+  };
+
+  // === 2. CHAT GALLERY (Медиа / Файлы / Ссылки / Голосовые) ===
+  window.openChatGallery = function (tab = 'media') {
+    const modal = document.getElementById('hgChatGalleryModal');
+    const body = document.getElementById('hgChatGalleryBody');
+    if (!modal || !body) return;
+    modal.classList.remove('hidden');
+
+    ['media', 'files', 'links', 'voice'].forEach(t => {
+      const btn = document.getElementById('galTab_' + t);
+      if (!btn) return;
+      btn.className = t === tab
+        ? 'px-3.5 py-1.5 rounded-xl text-xs font-bold hg-accent-bg text-white transition'
+        : 'px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-400 hover:bg-white/5 transition';
+    });
+
+    const curChatId = window.activeChatId;
+    const rawMsgs = Array.isArray(window.__rawMsgs) ? window.__rawMsgs : [];
+    const chatMsgs = rawMsgs.filter(m => m.chatId === curChatId);
+
+    if (tab === 'media') {
+      const mediaItems = chatMsgs.filter(m => m.media && m.media.url);
+      if (!mediaItems.length) {
+        body.innerHTML = `<div class="text-center py-12 text-xs text-slate-400">В этом чате пока нет фото и видео</div>`;
+        return;
+      }
+      body.innerHTML = `<div class="grid grid-cols-3 sm:grid-cols-4 gap-2">${mediaItems.map(m => {
+        const isVid = m.media.type === 'video';
+        return `
+          <div onclick="window.closeChatGallery(); window.openMsgMediaById('${m.id}')" class="aspect-square rounded-xl overflow-hidden bg-black/40 border border-white/10 relative cursor-pointer group">
+            ${isVid
+              ? `<video src="${m.media.url}" muted class="w-full h-full object-cover"></video><span class="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded bg-black/75 text-white text-[10px] font-bold">▶ Видео</span>`
+              : `<img src="${m.media.url}" alt="" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition" />`}
+          </div>
+        `;
+      }).join('')}</div>`;
+      return;
+    }
+
+    if (tab === 'files') {
+      const fileItems = chatMsgs.filter(m => (m.fileAttachment && m.fileAttachment.url) || m.codeBlock);
+      if (!fileItems.length) {
+        body.innerHTML = `<div class="text-center py-12 text-xs text-slate-400">В этом чате пока нет файлов и сниппетов кода</div>`;
+        return;
+      }
+      body.innerHTML = `<div class="space-y-2">${fileItems.map(m => {
+        const name = m.fileAttachment?.name || 'Фрагмент кода';
+        const size = m.fileAttachment?.sizeLabel || 'Код';
+        return `
+          <div onclick="window.closeChatGallery(); ${m.fileAttachment ? `window.openMsgMediaById('${m.id}')` : `window.scrollToMsg('${m.id}')`}" class="p-3 rounded-xl bg-slate-100 dark:bg-[#262421] hover:bg-slate-200 dark:hover:bg-[#322f2b] flex items-center justify-between gap-3 cursor-pointer transition">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-9 h-9 rounded-lg hg-accent-bg text-white flex items-center justify-center text-sm flex-shrink-0">📄</span>
+              <div class="min-w-0">
+                <div class="text-xs font-bold truncate">${name.replace(/</g,'&lt;')}</div>
+                <div class="text-[11px] text-slate-400">${size} • Нажмите для просмотра</div>
+              </div>
+            </div>
+            ${m.fileAttachment ? `<button type="button" onclick="event.stopPropagation(); window.downloadMsgMediaById('${m.id}')" class="px-2.5 py-1 rounded-lg hg-accent-bg text-white text-xs font-bold">⬇</button>` : ''}
+          </div>
+        `;
+      }).join('')}</div>`;
+      return;
+    }
+
+    if (tab === 'links') {
+      const urlRegex = /(https?:\/\/[^\s<>"']+)/gi;
+      const links = [];
+      chatMsgs.forEach(m => {
+        const matches = (m.text || '').match(urlRegex);
+        if (matches) {
+          matches.forEach(u => links.push({ url: u, msgId: m.id, ts: m.timestamp }));
+        }
+      });
+      if (!links.length) {
+        body.innerHTML = `<div class="text-center py-12 text-xs text-slate-400">Ссылок в этом чате пока не найдено</div>`;
+        return;
+      }
+      body.innerHTML = `<div class="space-y-2">${links.reverse().map(l => `
+        <div class="p-3 rounded-xl bg-slate-100 dark:bg-[#262421] flex items-center justify-between gap-2">
+          <a href="${l.url}" target="_blank" rel="noopener" class="text-xs font-semibold text-sky-400 hover:underline truncate flex-1">${l.url}</a>
+          <button type="button" onclick="window.closeChatGallery(); window.scrollToMsg('${l.msgId}')" class="px-2.5 py-1 rounded-lg bg-white/10 text-[11px] font-semibold flex-shrink-0">К сообщению</button>
+        </div>
+      `).join('')}</div>`;
+      return;
+    }
+
+    if (tab === 'voice') {
+      const voices = chatMsgs.filter(m => m.voice && m.voice.url);
+      if (!voices.length) {
+        body.innerHTML = `<div class="text-center py-12 text-xs text-slate-400">Голосовых сообщений в этом чате пока нет</div>`;
+        return;
+      }
+      body.innerHTML = `<div class="space-y-2">${voices.map(m => `
+        <div class="p-3 rounded-xl bg-slate-100 dark:bg-[#262421] flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <button type="button" onclick="window.__hgPlayVoice && window.__hgPlayVoice(this, '${m.id}')" class="w-8 h-8 rounded-full hg-accent-bg text-white text-xs font-bold flex items-center justify-center">▶</button>
+            <div class="text-xs font-semibold">Голосовое (${m.voice.durationSec || 1} сек.)</div>
+          </div>
+          <button type="button" onclick="window.closeChatGallery(); window.scrollToMsg('${m.id}')" class="px-2.5 py-1 rounded-lg bg-white/10 text-[11px] font-semibold">В чат</button>
+        </div>
+      `).join('')}</div>`;
+    }
+  };
+
+  window.closeChatGallery = function () {
+    document.getElementById('hgChatGalleryModal')?.classList.add('hidden');
+  };
+
+  // === 3. CUSTOM STICKERS & EMOJIS + GIF SEARCH ===
+  const CUSTOM_STICKERS_KEY = 'hg_custom_stickers_v1';
+  const CUSTOM_EMOJIS_KEY = 'hg_custom_emojis_v1';
+
+  window.switchEmojiTab = function (tab) {
+    ['emoji', 'stickers', 'gif'].forEach(t => {
+      const btn = document.getElementById('epTab' + t.charAt(0).toUpperCase() + t.slice(1));
+      const pane = document.getElementById('epPane' + t.charAt(0).toUpperCase() + t.slice(1));
+      if (btn) {
+        btn.className = t === tab
+          ? 'py-1 rounded-lg hg-accent-bg text-white transition'
+          : 'py-1 rounded-lg text-slate-400 transition';
+      }
+      if (pane) pane.classList.toggle('hidden', t !== tab);
+    });
+    if (tab === 'stickers') window.renderCustomStickers();
+    if (tab === 'gif') window.searchHgGifs('');
+  };
+
+  window.renderCustomEmojis = function () {
+    const grid = document.getElementById('customEmojiGrid');
+    if (!grid) return;
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem(CUSTOM_EMOJIS_KEY) || '[]'); } catch (e) {}
+    if (!list.length) {
+      grid.innerHTML = `<span class="text-[11px] text-slate-400">Добавьте любимые эмодзи кнопкой «+ Добавить»</span>`;
+      return;
+    }
+    grid.innerHTML = list.map(em => `
+      <button type="button" onclick="const i=document.getElementById('messageInput'); if(i){i.value+='${em}'; i.focus();}" class="p-1 rounded-lg hover:bg-white/10 transition">${em}</button>
+    `).join('');
+  };
+
+  window.addCustomEmojiPrompt = function () {
+    const val = prompt('Вставьте один или несколько эмодзи (например: 🦊, 🍕, 🎸):');
+    if (!val || !val.trim()) return;
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem(CUSTOM_EMOJIS_KEY) || '[]'); } catch (e) {}
+    const chars = Array.from(val.trim()).filter(c => c.trim());
+    list = Array.from(new Set([...list, ...chars])).slice(0, 28);
+    localStorage.setItem(CUSTOM_EMOJIS_KEY, JSON.stringify(list));
+    window.renderCustomEmojis();
+  };
+
+  window.renderCustomStickers = function () {
+    const listEl = document.getElementById('customStickersList');
+    if (!listEl) return;
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem(CUSTOM_STICKERS_KEY) || '[]'); } catch (e) {}
+    if (!list.length) {
+      listEl.innerHTML = `<div class="col-span-4 text-center py-2 text-[11px] text-slate-400">Нет загруженных стикеров</div>`;
+      return;
+    }
+    listEl.innerHTML = list.map((src, idx) => `
+      <div class="relative group aspect-square rounded-xl bg-black/25 p-1 flex items-center justify-center">
+        <img src="${src}" alt="Sticker" onclick="window.sendStickerMsg && window.sendStickerMsg('${src}')" class="w-full h-full object-contain cursor-pointer rounded-lg" />
+        <button type="button" onclick="window.deleteCustomSticker(${idx})" class="hidden group-hover:flex absolute -top-1 -right-1 w-4 h-4 rounded-full bg-red-600 text-white text-[9px] items-center justify-center">✕</button>
+      </div>
+    `).join('');
+  };
+
+  window.triggerCustomStickerUpload = function () {
+    const inp = document.getElementById('customStickerInput');
+    if (inp) { inp.value = ''; inp.click(); }
+  };
+
+  window.handleCustomStickerUpload = function (e) {
+    const file = e.target?.files?.[0];
+    if (!file || !file.type?.startsWith('image/')) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 256; canvas.height = 256;
+        const ctx = canvas.getContext('2d');
+        const scale = Math.min(256 / img.width, 256 / img.height);
+        const w = img.width * scale, h = img.height * scale;
+        ctx.drawImage(img, (256 - w) / 2, (256 - h) / 2, w, h);
+        const dataUrl = canvas.toDataURL('image/png');
+        let list = [];
+        try { list = JSON.parse(localStorage.getItem(CUSTOM_STICKERS_KEY) || '[]'); } catch (err) {}
+        list.unshift(dataUrl);
+        list = list.slice(0, 16);
+        localStorage.setItem(CUSTOM_STICKERS_KEY, JSON.stringify(list));
+        window.renderCustomStickers();
+        if (window.showToast) window.showToast('Свой стикер добавлен!', 'success');
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  };
+
+  window.deleteCustomSticker = function (idx) {
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem(CUSTOM_STICKERS_KEY) || '[]'); } catch (e) {}
+    list.splice(idx, 1);
+    localStorage.setItem(CUSTOM_STICKERS_KEY, JSON.stringify(list));
+    window.renderCustomStickers();
+  };
+
+  // GIF Search (Tenor public endpoint + curated fallback library)
+  const CURATED_GIFS = [
+    { tag: 'привет hello', url: 'https://media.tenor.com/2roX3uxz_68AAAAM/cat-wave.gif' },
+    { tag: 'кот cat смех', url: 'https://media.tenor.com/1iS2f0h3-4wAAAAM/cat-typing.gif' },
+    { tag: 'огонь fire круто', url: 'https://media.tenor.com/8V7g4p9X5ZAAAAAM/fire-lit.gif' },
+    { tag: 'палец вверх ok лайк', url: 'https://media.tenor.com/0AVbKGY_MxMAAAAM/thumbs-up-ok.gif' },
+    { tag: 'праздник party салют', url: 'https://media.tenor.com/J9c9f3f8Z8AAAAAM/celebrate-party.gif' },
+    { tag: 'шок facepalm мем', url: 'https://media.tenor.com/3f4g5h6j7k8AAAAM/facepalm-picard.gif' }
+  ];
+
+  let gifSearchTimer = null;
+  window.searchHgGifs = function (query) {
+    const grid = document.getElementById('hgGifGrid');
+    if (!grid) return;
+    clearTimeout(gifSearchTimer);
+    const q = (query || '').trim();
+    gifSearchTimer = setTimeout(async () => {
+      let results = [];
+      if (q) {
+        try {
+          const resp = await fetch(`https://g.tenor.com/v1/search?q=${encodeURIComponent(q)}&key=LIVDSRZULELA&limit=10&media_filter=minimal`);
+          if (resp.ok) {
+            const json = await resp.json();
+            results = (json.results || []).map(r => ({
+              url: r.media?.[0]?.tinygif?.url || r.media?.[0]?.gif?.url || ''
+            })).filter(x => x.url);
+          }
+        } catch (e) {}
+      }
+      if (!results.length) {
+        results = CURATED_GIFS.filter(g => !q || g.tag.includes(q.toLowerCase()));
+      }
+      grid.innerHTML = results.map(g => `
+        <div onclick="window.sendStickerMsg && window.sendStickerMsg('${g.url}')" class="aspect-video rounded-xl overflow-hidden bg-black/30 cursor-pointer hover:opacity-90 transition">
+          <img src="${g.url}" alt="GIF" loading="lazy" class="w-full h-full object-cover" />
+        </div>
+      `).join('') || `<div class="col-span-2 text-center py-4 text-xs text-slate-400">Ничего не найдено</div>`;
+    }, 260);
+  };
+
+  setTimeout(() => window.renderCustomEmojis && window.renderCustomEmojis(), 800);
+
+  // === 4. WINDOWS NOTIFICATION WITH INLINE QUICK REPLY ===
+  let qrTargetChatId = null;
+  let qrHideTimer = null;
+
+  window.closeWinQuickReplyToast = function () {
+    qrTargetChatId = null;
+    clearTimeout(qrHideTimer);
+    document.getElementById('hgWinQuickReplyToast')?.classList.add('hidden');
+  };
+
+  window.triggerDesktopQuickReplyToast = function (info) {
+    if (!info || !info.chatId) return;
+    const isWindowUnfocused = document.hidden || !document.hasFocus();
+    const isOtherChat = info.chatId !== window.activeChatId;
+    if (!isWindowUnfocused && !isOtherChat) return;
+
+    // 1. Trigger native Windows Notification via Electron (and Web Notification fallback)
+    if (window.hgDesktop && window.hgDesktop.showNativeNotification) {
+      window.hgDesktop.showNativeNotification({
+        chatId: info.chatId,
+        title: info.senderName || 'HYPERCHAT',
+        body: info.text || 'Новое сообщение'
+      });
+    } else if (isWindowUnfocused && 'Notification' in window && Notification.permission === 'granted') {
+      try {
+        const n = new Notification(info.senderName || 'HYPERCHAT', { body: info.text || 'Новое сообщение' });
+        n.onclick = () => { window.focus(); if (window.selectChat) window.selectChat(info.chatId); };
+      } catch (e) {}
+    }
+
+    // 2. Show interactive Quick-Reply floating toast inside app
+    const box = document.getElementById('hgWinQuickReplyToast');
+    const senderEl = document.getElementById('hgWinQrSender');
+    const textEl = document.getElementById('hgWinQrText');
+    const inpEl = document.getElementById('hgWinQrInput');
+    if (!box || !senderEl || !textEl || !inpEl) return;
+
+    qrTargetChatId = info.chatId;
+    senderEl.textContent = info.senderName || 'Сообщение';
+    textEl.textContent = info.text || '';
+    inpEl.value = '';
+    box.classList.remove('hidden');
+
+    clearTimeout(qrHideTimer);
+    qrHideTimer = setTimeout(() => {
+      if (document.activeElement !== inpEl) {
+        window.closeWinQuickReplyToast();
+      }
+    }, 9000);
+  };
+
+  window.submitWinQuickReply = async function () {
+    const inpEl = document.getElementById('hgWinQrInput');
+    const txt = (inpEl?.value || '').trim();
+    const targetChat = qrTargetChatId;
+    if (!txt || !targetChat) return;
+    window.closeWinQuickReplyToast();
+    if (window.selectChat) window.selectChat(targetChat);
+    setTimeout(() => {
+      const mainInp = document.getElementById('messageInput');
+      if (mainInp && window.sendMessage) {
+        mainInp.value = txt;
+        window.sendMessage();
+      }
+    }, 80);
+  };
+
+  // Listen for native Windows notification click / inline reply from Electron main process
+  if (window.hgDesktop && window.hgDesktop.onEvent) {
+    window.hgDesktop.onEvent((channel, payload) => {
+      if (channel === 'hg:notif-reply' && payload && payload.chatId) {
+        if (window.selectChat) window.selectChat(payload.chatId);
+        if (payload.replyText) {
+          setTimeout(() => {
+            const mainInp = document.getElementById('messageInput');
+            if (mainInp && window.sendMessage) {
+              mainInp.value = payload.replyText;
+              window.sendMessage();
+            }
+          }, 120);
+        }
+      }
+    });
+  }
+})();
+</script>
+
+
+<!-- МОДАЛЬНОЕ ОКНО: ЦЕНТР ОБНОВЛЕНИЙ HYPERCHAT DESKTOP -->
+<div id="hgUpdateModal" onclick="if(event.target===this) window.closeHgUpdateModal()" class="hidden fixed inset-0 z-[9999] bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+  <div onclick="event.stopPropagation()" class="w-full max-w-md rounded-3xl bg-[#1a1917] border border-white/15 shadow-2xl overflow-hidden text-white">
+    <div class="p-5 bg-gradient-to-r from-indigo-600/30 via-purple-600/20 to-transparent border-b border-white/10 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl hg-accent-bg flex items-center justify-center text-white font-display font-extrabold text-xl shadow-lg">↻</div>
+        <div>
+          <h3 class="font-display font-bold text-lg leading-tight">Обновления HYPERCHAT</h3>
+          <div class="text-xs text-[#949ba4] mt-0.5">Репозиторий: <span class="text-slate-200 font-medium">hyperchatExe</span></div>
+        </div>
+      </div>
+      <button type="button" onclick="window.closeHgUpdateModal()" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/15 text-[#949ba4] hover:text-white flex items-center justify-center transition">✕</button>
+    </div>
+
+    <div class="p-5 space-y-4">
+      <div class="grid grid-cols-2 gap-2.5">
+        <div class="p-3 rounded-2xl bg-[#242320] border border-white/10">
+          <div class="text-[10px] uppercase tracking-wider text-[#949ba4] font-bold">Текущая версия</div>
+          <div id="hgCurVerBadge" class="text-base font-extrabold text-white mt-0.5">v1.0.0</div>
+        </div>
+        <div class="p-3 rounded-2xl bg-[#242320] border border-white/10">
+          <div class="text-[10px] uppercase tracking-wider text-[#949ba4] font-bold">Статус проверки</div>
+          <div id="hgUpdStateBadge" class="text-xs font-bold hg-accent-text mt-1 truncate">Готово к проверке</div>
+        </div>
+      </div>
+
+      <div class="p-3.5 rounded-2xl bg-[#141312] border border-white/10 space-y-2.5">
+        <div id="hgUpdStatusText" class="text-xs text-[#dbdee1] leading-relaxed">
+          Нажмите «Проверить сейчас», чтобы проверить наличие новых релизов на GitHub.
+        </div>
+        <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden">
+          <div id="hgUpdProgressBar" class="h-full rounded-full hg-accent-bg transition-all duration-300" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-2 pt-1">
+        <button type="button" id="hgBtnCheckUpdateNow" onclick="window.runManualUpdateCheck && window.runManualUpdateCheck()" class="flex-1 py-2.5 px-4 rounded-xl hg-accent-bg hover:opacity-95 text-white text-xs font-bold transition flex items-center justify-center gap-1.5">
+          <span>🔍</span>
+          <span>Проверить сейчас</span>
+        </button>
+        <button type="button" id="hgBtnInstallReadyUpdate" onclick="window.hgDesktop && window.hgDesktop.installUpdate && window.hgDesktop.installUpdate()" class="hidden flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
+          ⚡ Перезапустить и обновить
+        </button>
+        <button type="button" onclick="window.openReleasesPage && window.openReleasesPage()" class="py-2.5 px-3.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold text-slate-200 transition">
+          GitHub Releases ↗
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script id="hgUpdateModalController">
+(function () {
+  window.openHgUpdateModal = function () {
+    const m = document.getElementById('hgUpdateModal');
+    if (!m) return;
+    m.classList.remove('hidden');
+    if (window.hgDesktop && window.hgDesktop.getUpdateState) {
+      window.hgDesktop.getUpdateState().then((st) => {
+        if (st && window.applyDesktopUpdateUi) window.applyDesktopUpdateUi(st);
+      }).catch(() => {});
+    }
+  };
+
+  window.closeHgUpdateModal = function () {
+    document.getElementById('hgUpdateModal')?.classList.add('hidden');
+  };
+
+  window.openReleasesPage = function () {
+    const url = 'https://github.com/svyatoslavsemykin5553-sketch/hyperchatExe/releases';
+    if (window.hgDesktop && window.hgDesktop.openReleasesPage) {
+      window.hgDesktop.openReleasesPage(url);
+    } else {
+      window.open(url, '_blank', 'noopener');
+    }
+  };
+
+  window.applyDesktopUpdateUi = function (info) {
+    if (!info) return;
+    const curEl = document.getElementById('hgCurVerBadge');
+    const stateBadge = document.getElementById('hgUpdStateBadge');
+    const txtEl = document.getElementById('hgUpdStatusText');
+    const barEl = document.getElementById('hgUpdProgressBar');
+    const installBtn = document.getElementById('hgBtnInstallReadyUpdate');
+    const checkBtn = document.getElementById('hgBtnCheckUpdateNow');
+
+    if (curEl && info.currentVersion) curEl.textContent = 'v' + info.currentVersion;
+    if (txtEl && info.message) txtEl.textContent = info.message;
+
+    const pct = Number(info.percent || 0);
+    if (barEl) barEl.style.width = pct + '%';
+
+    const labels = {
+      idle: 'Ожидание',
+      checking: 'Проверка...',
+      available: 'Найдено!',
+      downloading: `Загрузка ${pct}%`,
+      downloaded: 'Готово к установке',
+      'up-to-date': 'Актуальная версия',
+      'dev-info': 'Режим разработки',
+      error: 'Ошибка'
+    };
+    if (stateBadge) stateBadge.textContent = labels[info.state] || info.state || 'Статус';
+
+    if (installBtn) {
+      installBtn.classList.toggle('hidden', info.state !== 'downloaded');
+    }
+    if (checkBtn) {
+      checkBtn.disabled = info.state === 'checking' || info.state === 'downloading';
+      checkBtn.classList.toggle('opacity-60', checkBtn.disabled);
+    }
+  };
+
+  window.runManualUpdateCheck = async function () {
+    window.applyDesktopUpdateUi({
+      state: 'checking',
+      percent: 15,
+      message: 'Связываемся с GitHub Releases...'
+    });
+    if (window.hgDesktop && window.hgDesktop.checkForUpdates) {
+      try {
+        const res = await window.hgDesktop.checkForUpdates();
+        if (res) window.applyDesktopUpdateUi(res);
+      } catch (e) {
+        window.applyDesktopUpdateUi({
+          state: 'error',
+          percent: 0,
+          message: 'Не удалось выполнить проверку обновлений.'
+        });
+      }
+    } else {
+      window.applyDesktopUpdateUi({
+        state: 'dev-info',
+        percent: 100,
+        message: 'Вы открыли веб-версию в браузере. В установленном HYPERCHAT.exe проверка идёт напрямую через GitHub.'
+      });
+    }
+  };
+
+  // Add subtle "Обновления" button in left sidebar footer/header so user can open Update Window anytime
+  function injectUpdateTriggerButton() {
+    const topRight = document.querySelector('#leftSidebar > div:first-child > div:last-child');
+    if (topRight && !document.getElementById('btnOpenUpdateModal')) {
+      const btn = document.createElement('button');
+      btn.id = 'btnOpenUpdateModal';
+      btn.type = 'button';
+      btn.title = 'Обновления HYPERCHAT';
+      btn.className = 'p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-[#2a2724] text-slate-500 dark:text-[#949ba4] hover:text-indigo-400 transition';
+      btn.innerHTML = '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>';
+      btn.onclick = () => {
+        window.openHgUpdateModal();
+        window.runManualUpdateCheck();
+      };
+      topRight.prepend(btn);
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', injectUpdateTriggerButton);
+  } else {
+    injectUpdateTriggerButton();
+  }
+
+  if (window.hgDesktop && window.hgDesktop.onEvent) {
+    window.hgDesktop.onEvent((channel, payload) => {
+      if (channel === 'hg:update-status') {
+        window.applyDesktopUpdateUi(payload);
+      } else if (channel === 'hg:open-update-modal') {
+        window.openHgUpdateModal();
+        if (payload) window.applyDesktopUpdateUi(payload);
+      }
+    });
+  }
+})();
+</script>
+
 </body>
 </html>

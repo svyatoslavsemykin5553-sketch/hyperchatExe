@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Tray, Menu, nativeImage, ipcMain, shell, session, desktopCapturer, globalShortcut, powerMonitor, dialog } = require('electron');
+const { app, BrowserWindow, Tray, Menu, nativeImage, ipcMain, shell, session, desktopCapturer, globalShortcut, powerMonitor, dialog, Notification } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const { autoUpdater } = require('electron-updater');
@@ -7,7 +7,6 @@ let mainWindow = null;
 let tray = null;
 let isQuitting = false;
 
-// Защита от запуска дубликатов программы (как в Telegram Desktop)
 const gotTheLock = app.requestSingleInstanceLock();
 if (!gotTheLock) {
   app.quit();
@@ -231,6 +230,29 @@ ipcMain.on('hg:always-on-top', (_event, flag) => {
   if (mainWindow && !mainWindow.isDestroyed()) {
     mainWindow.setAlwaysOnTop(!!flag);
   }
+});
+
+ipcMain.on('hg:notify', (_event, data) => {
+  if (!data || !Notification.isSupported()) return;
+  const notif = new Notification({
+    title: data.title || 'HYPERCHAT',
+    body: data.body || 'Новое сообщение',
+    icon: createAppIcon(0),
+    hasReply: true,
+    replyPlaceholder: 'Быстрый ответ...'
+  });
+  notif.on('click', () => {
+    if (mainWindow) {
+      if (mainWindow.isMinimized()) mainWindow.restore();
+      mainWindow.show();
+      mainWindow.focus();
+    }
+    sendToRenderer('hg:notif-reply', { chatId: data.chatId, replyText: '' });
+  });
+  notif.on('reply', (_ev, replyText) => {
+    sendToRenderer('hg:notif-reply', { chatId: data.chatId, replyText: replyText || '' });
+  });
+  notif.show();
 });
 
 ipcMain.on('hg:install-update', () => {

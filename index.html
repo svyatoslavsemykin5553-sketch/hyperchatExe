@@ -679,6 +679,11 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
               </button>
 
             </div>
+            <button onclick="window.openChatGallery && window.openChatGallery('media')" title="Галерея чата: Медиа, Файлы, Ссылки, Голосовые" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-[#2a2724] text-slate-500 dark:text-slate-300 transition">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+              </svg>
+            </button>
             <button onclick="toggleChatSearch()" title="Поиск по сообщениям" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-[#2a2724] text-slate-500 dark:text-slate-300 transition">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
@@ -700,12 +705,20 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
           <button onclick="toggleChatSearch(false)" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-[#2a2724] text-xs text-slate-400">✕</button>
         </div>
 
-        <div id="pinnedBanner" class="hidden px-3 sm:px-4 py-2 bg-white/95 dark:bg-[#1a1917]/95 border-b border-slate-200 dark:border-[#2e2b28] flex items-center justify-between gap-2 flex-shrink-0">
+        <div id="pinnedBanner" class="hidden relative px-3 sm:px-4 py-2 bg-white/95 dark:bg-[#1a1917]/95 border-b border-slate-200 dark:border-[#2e2b28] flex items-center justify-between gap-2 flex-shrink-0">
           <div onclick="jumpToPinned()" class="border-l-2 hg-accent-border pl-2.5 min-w-0 flex-1 cursor-pointer hover:opacity-85 transition">
-            <div class="text-[10px] font-bold uppercase tracking-wider hg-accent-text">Закреплённое сообщение</div>
+            <div class="text-[10px] font-bold uppercase tracking-wider hg-accent-text flex items-center gap-1.5">
+              <span id="pinnedBannerLabel">Закреплённое сообщение</span>
+              <span id="pinnedSlotsBadge" class="hidden px-1.5 py-0.2 rounded-full hg-accent-soft hg-accent-text text-[10px]">1/1</span>
+            </div>
             <div id="pinnedBannerText" class="text-xs text-slate-700 dark:text-slate-200 truncate"></div>
           </div>
-          <button id="btnUnpinBanner" onclick="unpinCurrentChatMessage()" title="Открепить" class="hidden p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-[#2a2724] text-xs text-slate-400">✕</button>
+          <div class="flex items-center gap-1 flex-shrink-0">
+            <button id="btnCyclePin" type="button" onclick="window.cyclePinnedSlot && window.cyclePinnedSlot()" title="Следующий закреп" class="hidden px-2 py-1 rounded-lg hover:bg-slate-100 dark:hover:bg-[#2a2724] text-xs font-bold hg-accent-text">⇅</button>
+            <button id="btnAllPinsList" type="button" onclick="window.toggleAllPinsDropdown && window.toggleAllPinsDropdown()" title="Все закреплённые" class="hidden px-2 py-1 rounded-lg hover:bg-slate-100 dark:hover:bg-[#2a2724] text-xs font-semibold text-slate-400">📌 Все</button>
+            <button id="btnUnpinBanner" onclick="unpinCurrentChatMessage()" title="Открепить текущее" class="hidden p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-[#2a2724] text-xs text-slate-400">✕</button>
+          </div>
+          <div id="allPinsDropdown" class="hidden absolute top-full left-3 right-3 mt-1 rounded-2xl bg-[#1e1f22] border border-white/15 shadow-2xl p-2 z-30 space-y-1 max-h-60 overflow-y-auto custom-scroll"></div>
         </div>
 
         <div id="messagesContainer" class="flex-1 overflow-y-auto custom-scroll px-3 sm:px-6 py-4 space-y-2 chat-wallpaper-dark wp-lines select-text"></div>
@@ -829,18 +842,50 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
                 <button id="btnEmoji" type="button" onclick="toggleEmojiPopover(event)" title="Эмодзи и стикеры" class="w-8 h-8 rounded-xl hover:bg-slate-200/70 dark:hover:bg-[#2b2d31] text-slate-500 dark:text-[#b5bac1] flex items-center justify-center transition"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M8.5 14.5s1.5 2 3.5 2 3.5-2 3.5-2"/><circle cx="9.5" cy="10" r="1" fill="currentColor"/><circle cx="14.5" cy="10" r="1" fill="currentColor"/></svg></button>
                 <button id="btnVoiceRecord" type="button" onclick="toggleVoiceRecording()" title="Голосовое сообщение" class="w-8 h-8 rounded-xl hover:bg-slate-200/70 dark:hover:bg-[#2b2d31] text-slate-500 dark:text-[#b5bac1] flex items-center justify-center transition"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3a3 3 0 00-3 3v6a3 3 0 006 0V6a3 3 0 00-3-3z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 01-14 0v-2M12 19v3"/></svg></button>
 
-                <div id="emojiPopover" class="hidden absolute bottom-11 right-0 w-72 rounded-2xl bg-white dark:bg-[#1e1f22] border border-slate-200 dark:border-white/10 shadow-2xl p-3 z-30 space-y-2.5">
-                  <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Эмодзи</div>
-                  <div id="emojiGrid" class="grid grid-cols-7 gap-1 text-lg"></div>
-                  <div class="pt-2 border-t border-slate-200 dark:border-white/10">
-                    <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Большие стикеры</div>
+                <div id="emojiPopover" class="hidden absolute bottom-11 right-0 w-80 rounded-2xl bg-white dark:bg-[#1e1f22] border border-slate-200 dark:border-white/10 shadow-2xl p-3 z-30 space-y-2.5">
+                  <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-[#141517] text-[11px] font-bold">
+                    <button type="button" id="epTabEmoji" onclick="window.switchEmojiTab && window.switchEmojiTab('emoji')" class="py-1 rounded-lg hg-accent-bg text-white transition">😀 Эмодзи</button>
+                    <button type="button" id="epTabStickers" onclick="window.switchEmojiTab && window.switchEmojiTab('stickers')" class="py-1 rounded-lg text-slate-400 transition">🎨 Стикеры</button>
+                    <button type="button" id="epTabGif" onclick="window.switchEmojiTab && window.switchEmojiTab('gif')" class="py-1 rounded-lg text-slate-400 transition">🎬 GIF</button>
+                  </div>
+
+                  <div id="epPaneEmoji" class="space-y-2">
+                    <div id="emojiGrid" class="grid grid-cols-7 gap-1 text-lg max-h-44 overflow-y-auto custom-scroll"></div>
+                    <div class="pt-1.5 border-t border-slate-200 dark:border-white/10">
+                      <div class="flex items-center justify-between mb-1">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Свои эмодзи</span>
+                        <button type="button" onclick="window.addCustomEmojiPrompt && window.addCustomEmojiPrompt()" class="text-[10px] font-bold hg-accent-text hover:underline">+ Добавить</button>
+                      </div>
+                      <div id="customEmojiGrid" class="flex flex-wrap gap-1 text-lg"></div>
+                    </div>
+                  </div>
+
+                  <div id="epPaneStickers" class="hidden space-y-2">
+                    <div class="flex items-center justify-between">
+                      <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Стикерпак HYPERCHAT</span>
+                      <button type="button" onclick="window.triggerCustomStickerUpload && window.triggerCustomStickerUpload()" class="px-2 py-0.5 rounded-lg hg-accent-bg text-white text-[10px] font-bold">+ Свой стикер</button>
+                      <input id="customStickerInput" type="file" accept="image/*" class="hidden" onchange="window.handleCustomStickerUpload && window.handleCustomStickerUpload(event)" />
+                    </div>
                     <div class="grid grid-cols-5 gap-1.5 text-2xl">
                       <button type="button" onclick="sendStickerMsg('🚀')" class="p-1.5 rounded-xl hover:bg-white/10 transition">🚀</button>
                       <button type="button" onclick="sendStickerMsg('🔥')" class="p-1.5 rounded-xl hover:bg-white/10 transition">🔥</button>
                       <button type="button" onclick="sendStickerMsg('👑')" class="p-1.5 rounded-xl hover:bg-white/10 transition">👑</button>
                       <button type="button" onclick="sendStickerMsg('💎')" class="p-1.5 rounded-xl hover:bg-white/10 transition">💎</button>
                       <button type="button" onclick="sendStickerMsg('🎉')" class="p-1.5 rounded-xl hover:bg-white/10 transition">🎉</button>
+                      <button type="button" onclick="sendStickerMsg('😎')" class="p-1.5 rounded-xl hover:bg-white/10 transition">😎</button>
+                      <button type="button" onclick="sendStickerMsg('❤️‍🔥')" class="p-1.5 rounded-xl hover:bg-white/10 transition">❤️‍🔥</button>
+                      <button type="button" onclick="sendStickerMsg('👾')" class="p-1.5 rounded-xl hover:bg-white/10 transition">👾</button>
+                      <button type="button" onclick="sendStickerMsg('⚡')" class="p-1.5 rounded-xl hover:bg-white/10 transition">⚡</button>
+                      <button type="button" onclick="sendStickerMsg('🏆')" class="p-1.5 rounded-xl hover:bg-white/10 transition">🏆</button>
                     </div>
+                    <div id="customStickersList" class="grid grid-cols-4 gap-1.5 max-h-36 overflow-y-auto custom-scroll pt-1 border-t border-white/10"></div>
+                  </div>
+
+                  <div id="epPaneGif" class="hidden space-y-2">
+                    <div class="flex gap-1.5">
+                      <input id="hgGifSearchInput" type="text" placeholder="Поиск GIF (кот, привет, мем, огонь)..." oninput="window.searchHgGifs && window.searchHgGifs(this.value)" class="flex-1 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-[#141517] text-xs focus:outline-none" />
+                    </div>
+                    <div id="hgGifGrid" class="grid grid-cols-2 gap-1.5 max-h-48 overflow-y-auto custom-scroll"></div>
                   </div>
                 </div>
               </div>
@@ -1045,6 +1090,14 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       <div id="mediaLightboxStage" class="w-full flex items-center justify-center">
         <img id="mediaLightboxImg" src="" alt="" class="hidden max-w-full max-h-[82vh] rounded-2xl object-contain" />
         <video id="mediaLightboxVideo" src="" controls playsinline class="hidden max-w-full max-h-[82vh] rounded-2xl bg-black"></video>
+        <iframe id="mediaLightboxPdf" src="" class="hidden w-full h-[80vh] rounded-2xl bg-white border border-white/15"></iframe>
+        <div id="mediaLightboxCodeWrap" class="hidden w-full max-h-[80vh] rounded-2xl bg-[#18191c] border border-white/15 flex flex-col overflow-hidden">
+          <div class="px-4 py-2 bg-[#232428] border-b border-white/10 flex items-center justify-between text-xs">
+            <span id="mediaLightboxCodeLang" class="font-mono text-emerald-400 font-bold">CODE / TEXT</span>
+            <button type="button" id="mediaLightboxCodeCopy" class="px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white font-semibold transition">📋 Копировать код</button>
+          </div>
+          <pre id="mediaLightboxCodePre" class="p-4 overflow-auto custom-scroll text-xs font-mono text-slate-100 leading-relaxed whitespace-pre-wrap break-words"></pre>
+        </div>
       </div>
       <div id="mediaLightboxCaption" class="text-xs text-white/85 text-center max-w-2xl"></div>
     </div>
@@ -1757,28 +1810,90 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       }
     };
 
-    window.openMediaLightbox = function(url, caption = '', mediaType = 'image', fileName = '') {
+    function decodeDataUrlUtf8(dataUrl) {
+      try {
+        const comma = dataUrl.indexOf(',');
+        if (comma === -1) return '';
+        const meta = dataUrl.slice(0, comma);
+        const body = dataUrl.slice(comma + 1);
+        if (meta.includes(';base64')) {
+          const bin = atob(body);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          return new TextDecoder('utf-8', { fatal: false }).decode(bytes);
+        }
+        return decodeURIComponent(body);
+      } catch (e) {
+        return 'Не удалось декодировать содержимое файла.';
+      }
+    }
+
+    window.openMediaLightbox = async function(url, caption = '', mediaType = 'image', fileName = '') {
       if (!url) return;
-      const isVid = mediaType === 'video' || /^data:video\//i.test(url) || /\.(mp4|webm|mov|mkv)(\?|$)/i.test(url);
+      const lowerName = String(fileName || '').toLowerCase();
+      const isVid = mediaType === 'video' || /^data:video\//i.test(url) || /\.(mp4|webm|mov|mkv)(\?|$)/i.test(lowerName) || /\.(mp4|webm|mov|mkv)(\?|$)/i.test(url);
+      const isPdf = mediaType === 'pdf' || /^data:application\/pdf/i.test(url) || lowerName.endsWith('.pdf') || /\.pdf(\?|$)/i.test(url);
+      const codeExts = ['.js','.ts','.jsx','.tsx','.py','.html','.css','.json','.yml','.yaml','.xml','.sql','.sh','.bat','.ps1','.md','.txt','.log','.java','.cpp','.c','.h','.cs','.go','.rs','.php','.rb','.kt','.swift','.ini','.env','.csv'];
+      const isCode = mediaType === 'code' || /^data:text\//i.test(url) || /^data:application\/(json|javascript|xml)/i.test(url) || codeExts.some(ext => lowerName.endsWith(ext));
+
       const imgEl = document.getElementById('mediaLightboxImg');
       const vidEl = document.getElementById('mediaLightboxVideo');
+      const pdfEl = document.getElementById('mediaLightboxPdf');
+      const codeWrap = document.getElementById('mediaLightboxCodeWrap');
+      const codePre = document.getElementById('mediaLightboxCodePre');
+      const codeLang = document.getElementById('mediaLightboxCodeLang');
+      const codeCopy = document.getElementById('mediaLightboxCodeCopy');
       const dlBtn = document.getElementById('mediaLightboxDownload');
       const titleEl = document.getElementById('mediaLightboxTitle');
-      const defaultName = fileName || (isVid ? 'hyperchat-video.mp4' : 'hyperchat-photo.jpg');
+      const defaultName = fileName || (isVid ? 'hyperchat-video.mp4' : (isPdf ? 'document.pdf' : 'hyperchat-photo.jpg'));
+
+      imgEl.classList.add('hidden'); imgEl.src = '';
+      vidEl.pause(); vidEl.classList.add('hidden'); vidEl.src = '';
+      if (pdfEl) { pdfEl.classList.add('hidden'); pdfEl.src = ''; }
+      if (codeWrap) { codeWrap.classList.add('hidden'); }
 
       if (isVid) {
-        imgEl.classList.add('hidden');
-        imgEl.src = '';
         vidEl.src = url;
         vidEl.classList.remove('hidden');
         vidEl.play().catch(() => {});
+      } else if (isPdf && pdfEl) {
+        let pdfSrc = url;
+        if (url.startsWith('data:')) {
+          try {
+            const resp = await fetch(url);
+            const blob = await resp.blob();
+            pdfSrc = URL.createObjectURL(blob);
+            pdfEl.dataset.blobUrl = pdfSrc;
+          } catch (e) {}
+        }
+        pdfEl.src = pdfSrc;
+        pdfEl.classList.remove('hidden');
+      } else if (isCode && codeWrap && codePre) {
+        let codeText = '';
+        if (url.startsWith('data:')) {
+          codeText = decodeDataUrlUtf8(url);
+        } else {
+          try {
+            const r = await fetch(url);
+            codeText = await r.text();
+          } catch (e) {
+            codeText = 'Предпросмотр недоступен. Нажмите «Скачать».';
+          }
+        }
+        const extLabel = (lowerName.split('.').pop() || 'TEXT').toUpperCase();
+        if (codeLang) codeLang.textContent = extLabel;
+        codePre.textContent = codeText;
+        if (codeCopy) {
+          codeCopy.onclick = () => {
+            navigator.clipboard?.writeText(codeText).then(() => showToast('Код скопирован в буфер!', 'success'));
+          };
+        }
+        codeWrap.classList.remove('hidden');
       } else {
-        vidEl.pause();
-        vidEl.classList.add('hidden');
-        vidEl.src = '';
         imgEl.src = url;
         imgEl.classList.remove('hidden');
       }
+
       if (titleEl) titleEl.textContent = defaultName;
       if (dlBtn) dlBtn.onclick = () => window.downloadAnyFile(url, defaultName);
       document.getElementById('mediaLightboxCaption').textContent = caption || '';
@@ -1793,6 +1908,13 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       document.getElementById('mediaLightboxImg').src = '';
       const vidEl = document.getElementById('mediaLightboxVideo');
       if (vidEl) { vidEl.pause(); vidEl.src = ''; }
+      const pdfEl = document.getElementById('mediaLightboxPdf');
+      if (pdfEl) {
+        if (pdfEl.dataset.blobUrl) { try { URL.revokeObjectURL(pdfEl.dataset.blobUrl); } catch (e) {} delete pdfEl.dataset.blobUrl; }
+        pdfEl.src = '';
+        pdfEl.classList.add('hidden');
+      }
+      document.getElementById('mediaLightboxCodeWrap')?.classList.add('hidden');
     };
 
     const SYSTEM_CHAT_IDS = ['global_chat', 'news_channel'];
@@ -2349,43 +2471,138 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       showToast(sec ? `Медленный режим: ${sec} сек` : 'Медленный режим выключен', 'success');
     };
 
+    let activePinSlotIdx = 0;
+
+    function getChatPinnedIds(chat) {
+      if (!chat) return [];
+      const arr = Array.isArray(chat.pinnedMessageIds) ? [...chat.pinnedMessageIds] : [];
+      if (chat.pinnedMessageId && !arr.includes(chat.pinnedMessageId)) {
+        arr.unshift(chat.pinnedMessageId);
+      }
+      return arr.filter(Boolean);
+    }
+
     window.ctxTogglePin = async function() {
       const id = ctxMsgId;
       document.getElementById('msgContextMenu').classList.add('hidden');
       const chat = chatsMap[activeChatId];
       if (!chat || !id || !isChatAdmin(chat)) return;
-      const nextPin = chat.pinnedMessageId === id ? '' : id;
-      await dbUpdate('hg_chats', chat.id, { pinnedMessageId: nextPin });
-      showToast(nextPin ? 'Сообщение закреплено' : 'Сообщение откреплено', 'success');
+      const pins = getChatPinnedIds(chat);
+      const existsIdx = pins.indexOf(id);
+      let added = false;
+      if (existsIdx > -1) {
+        pins.splice(existsIdx, 1);
+      } else {
+        if (pins.length >= 5) {
+          pins.pop();
+        }
+        pins.unshift(id);
+        added = true;
+      }
+      activePinSlotIdx = 0;
+      await dbUpdate('hg_chats', chat.id, {
+        pinnedMessageIds: pins,
+        pinnedMessageId: pins[0] || ''
+      });
+      showToast(added ? `Закреплено (слотов: ${pins.length}/5)` : 'Сообщение откреплено', 'success');
+    };
+
+    window.unpinSpecificMessage = async function(msgId) {
+      const chat = chatsMap[activeChatId];
+      if (!chat || !isChatAdmin(chat)) return;
+      const pins = getChatPinnedIds(chat).filter(x => x !== msgId);
+      activePinSlotIdx = 0;
+      await dbUpdate('hg_chats', chat.id, {
+        pinnedMessageIds: pins,
+        pinnedMessageId: pins[0] || ''
+      });
+      document.getElementById('allPinsDropdown')?.classList.add('hidden');
+      showToast('Сообщение откреплено');
     };
 
     window.unpinCurrentChatMessage = async function() {
       const chat = chatsMap[activeChatId];
       if (!chat || !isChatAdmin(chat)) return;
-      await dbUpdate('hg_chats', chat.id, { pinnedMessageId: '' });
-      showToast('Сообщение откреплено');
+      const msgs = messagesList.filter(m => m.chatId === chat.id);
+      const validPins = getChatPinnedIds(chat).filter(pid => msgs.some(m => m.id === pid));
+      const curId = validPins[activePinSlotIdx % Math.max(1, validPins.length)] || validPins[0];
+      if (curId) await window.unpinSpecificMessage(curId);
+    };
+
+    window.cyclePinnedSlot = function() {
+      const chat = chatsMap[activeChatId];
+      if (!chat) return;
+      const msgs = messagesList.filter(m => m.chatId === chat.id);
+      const validPins = getChatPinnedIds(chat).filter(pid => msgs.some(m => m.id === pid));
+      if (validPins.length <= 1) return;
+      activePinSlotIdx = (activePinSlotIdx + 1) % validPins.length;
+      renderPinnedBanner(chat, msgs);
+      scrollToMsg(validPins[activePinSlotIdx]);
+    };
+
+    window.toggleAllPinsDropdown = function() {
+      const dd = document.getElementById('allPinsDropdown');
+      if (!dd) return;
+      dd.classList.toggle('hidden');
     };
 
     window.jumpToPinned = function() {
       const chat = chatsMap[activeChatId];
-      if (chat?.pinnedMessageId) scrollToMsg(chat.pinnedMessageId);
+      if (!chat) return;
+      const msgs = messagesList.filter(m => m.chatId === chat.id);
+      const validPins = getChatPinnedIds(chat).filter(pid => msgs.some(m => m.id === pid));
+      const targetId = validPins[activePinSlotIdx % Math.max(1, validPins.length)] || validPins[0];
+      if (targetId) scrollToMsg(targetId);
     };
 
     function renderPinnedBanner(chat, msgs) {
       const banner = document.getElementById('pinnedBanner');
       const textEl = document.getElementById('pinnedBannerText');
       const unpinBtn = document.getElementById('btnUnpinBanner');
-      if (!banner || !chat || !chat.pinnedMessageId) {
+      const badgeEl = document.getElementById('pinnedSlotsBadge');
+      const cycleBtn = document.getElementById('btnCyclePin');
+      const allBtn = document.getElementById('btnAllPinsList');
+      const ddEl = document.getElementById('allPinsDropdown');
+
+      if (!banner || !chat) {
         if (banner) banner.classList.add('hidden');
         return;
       }
-      const pinned = msgs.find(m => m.id === chat.pinnedMessageId);
-      if (!pinned) {
+      const validPins = getChatPinnedIds(chat)
+        .map(pid => msgs.find(m => m.id === pid))
+        .filter(Boolean);
+
+      if (!validPins.length) {
         banner.classList.add('hidden');
+        if (ddEl) ddEl.classList.add('hidden');
         return;
       }
+      if (activePinSlotIdx >= validPins.length) activePinSlotIdx = 0;
+      const pinned = validPins[activePinSlotIdx];
       textEl.textContent = getMessagePreviewText(pinned);
-      unpinBtn.classList.toggle('hidden', !isChatAdmin(chat));
+
+      const multi = validPins.length > 1;
+      if (badgeEl) {
+        badgeEl.textContent = `${activePinSlotIdx + 1}/${validPins.length}`;
+        badgeEl.classList.toggle('hidden', !multi);
+      }
+      if (cycleBtn) cycleBtn.classList.toggle('hidden', !multi);
+      if (allBtn) allBtn.classList.toggle('hidden', !multi);
+      if (unpinBtn) unpinBtn.classList.toggle('hidden', !isChatAdmin(chat));
+
+      if (ddEl) {
+        const canAdm = isChatAdmin(chat);
+        ddEl.innerHTML = validPins.map((pm, idx) => `
+          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl hover:bg-white/10 text-xs">
+            <div onclick="activePinSlotIdx=${idx}; scrollToMsg('${pm.id}'); document.getElementById('allPinsDropdown').classList.add('hidden');" class="min-w-0 flex-1 cursor-pointer">
+              <span class="font-bold hg-accent-text mr-1.5">#${idx + 1}</span>
+              <span class="text-slate-200 truncate">${escapeHtml(getMessagePreviewText(pm))}</span>
+            </div>
+            ${canAdm ? `<button type="button" onclick="event.stopPropagation(); window.unpinSpecificMessage('${pm.id}')" class="text-red-400 hover:text-red-300 px-1.5">✕</button>` : ''}
+          </div>
+        `).join('');
+      }
+
       banner.classList.remove('hidden');
     }
 
@@ -3078,9 +3295,18 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
             }
             if (hadMore && latest && !latest.quiet && !(latest.deliverAt && latest.deliverAt > Date.now()) && latest.senderId !== currentUserId && !settings.blockedUsers.includes(latest.senderId) && !isChatMutedByUser(latest.chatId)) {
               playSound('receive');
+              const sName = usersMap[latest.senderId]?.displayName || latest.senderId;
+              const previewTxt = getMessagePreviewText(latest) || 'Новое сообщение';
+              if (window.triggerDesktopQuickReplyToast) {
+                window.triggerDesktopQuickReplyToast({
+                  chatId: latest.chatId,
+                  senderId: latest.senderId,
+                  senderName: sName,
+                  text: previewTxt
+                });
+              }
               if ((latest.chatId !== activeChatId || document.hidden) && !(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())) {
-                const sName = usersMap[latest.senderId]?.displayName || latest.senderId;
-                showToast(`${sName}: ${getMessagePreviewText(latest) || 'Новое сообщение'}`, 'info');
+                showToast(`${sName}: ${previewTxt}`, 'info');
               }
             }
             renderIfLoggedIn();
@@ -4508,6 +4734,8 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       document.getElementById('msgContextMenu')?.classList.add('hidden');
       const titleEl = document.getElementById('chatCtxTitle');
       if (titleEl) titleEl.textContent = getChatMeta(chat).title;
+      const archLbl = document.getElementById('ctxChatArchiveLabel');
+      if (archLbl) archLbl.textContent = (window.isChatArchived && window.isChatArchived(chatId)) ? 'Вернуть из архива' : 'В архив';
       const menu = document.getElementById('chatContextMenu');
       if (!menu) return;
       menu.classList.remove('hidden');
@@ -4681,12 +4909,26 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
 
       const savedChatObj = ensureSavedMessagesChat();
       const allCandidateChats = savedChatObj ? [savedChatObj, ...Object.values(chatsMap).filter(c => c.id !== savedChatObj.id)] : Object.values(chatsMap);
-      const myChats = allCandidateChats.filter(c => {
+      const archivedSet = new Set(window.getArchivedChatIds ? window.getArchivedChatIds() : []);
+      const viewingArchive = !!window.__hgViewingArchive;
+
+      const allAccessible = allCandidateChats.filter(c => {
         if (c.isSavedChat || c.privateSaved || String(c.id || '').startsWith('saved_only_')) {
-          return isSavedChatForUser(c) && !hiddenSet.has(c.id) && (chatFilter === 'all' || chatFilter === 'dm');
+          return isSavedChatForUser(c) && !hiddenSet.has(c.id);
         }
         if (!isChatMember(c)) return false;
         if (hiddenSet.has(c.id)) return false;
+        return true;
+      });
+
+      const archivedCount = allAccessible.filter(c => archivedSet.has(c.id)).length;
+
+      const myChats = allAccessible.filter(c => {
+        const isArch = archivedSet.has(c.id);
+        if (!q) {
+          if (viewingArchive && !isArch) return false;
+          if (!viewingArchive && isArch) return false;
+        }
         if (chatFilter !== 'all' && c.type !== chatFilter) return false;
         return true;
       });
@@ -4703,7 +4945,26 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
         return lastB - lastA;
       });
 
-      let html = filteredChats.map(c => {
+      let archiveHeaderHtml = '';
+      if (!q && viewingArchive) {
+        archiveHeaderHtml = `
+          <div onclick="window.toggleArchiveView && window.toggleArchiveView(false)" class="flex items-center gap-2.5 px-3 py-2 mb-1 rounded-xl hg-accent-soft hg-accent-text cursor-pointer font-bold text-xs transition">
+            <span>← Назад ко всем чатам</span>
+          </div>
+        `;
+      } else if (!q && archivedCount > 0) {
+        archiveHeaderHtml = `
+          <div onclick="window.toggleArchiveView && window.toggleArchiveView(true)" class="flex items-center justify-between gap-2.5 px-3 py-2 mb-1 rounded-xl bg-slate-100 dark:bg-[#262421] hover:bg-slate-200/70 dark:hover:bg-[#322f2b] cursor-pointer transition">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-8 h-8 rounded-full bg-slate-500/20 text-slate-300 flex items-center justify-center text-sm">📦</span>
+              <span class="text-xs font-bold truncate">Архив чатов</span>
+            </div>
+            <span class="px-2 py-0.5 rounded-full bg-slate-500/25 text-xs font-bold">${archivedCount}</span>
+          </div>
+        `;
+      }
+
+      let html = archiveHeaderHtml + filteredChats.map(c => {
         const meta = getChatMeta(c);
         const active = c.id === activeChatId;
         const lastMsg = messagesList.filter(m => m.chatId === c.id).slice(-1)[0];
@@ -5393,18 +5654,20 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
             `;
           })() : ''}
           ${msg.fileAttachment?.url ? `
-            <div onclick="event.stopPropagation(); downloadMsgMediaById('${escapeHtml(msg.id)}')" class="inline-flex items-center gap-3 p-3 my-1 rounded-xl bg-slate-200/70 dark:bg-[#2b2d31] hover:bg-slate-300/70 dark:hover:bg-[#35373c] border border-slate-300/50 dark:border-white/5 cursor-pointer transition max-w-sm">
+            <div onclick="event.stopPropagation(); openMsgMediaById('${escapeHtml(msg.id)}')" class="inline-flex items-center gap-3 p-3 my-1 rounded-xl bg-slate-200/70 dark:bg-[#2b2d31] hover:bg-slate-300/70 dark:hover:bg-[#35373c] border border-slate-300/50 dark:border-white/5 cursor-pointer transition max-w-sm">
               <span class="w-10 h-10 rounded-lg hg-accent-bg text-white flex items-center justify-center text-base flex-shrink-0">📄</span>
               <div class="min-w-0 flex-1">
                 <div class="text-xs font-bold text-sky-500 dark:text-sky-400 hover:underline truncate">${escapeHtml(msg.fileAttachment.name || 'Документ')}</div>
-                <div class="text-[11px] text-slate-500 dark:text-[#949ba4]">${escapeHtml(msg.fileAttachment.sizeLabel || 'Документ')} • Нажмите, чтобы скачать</div>
+                <div class="text-[11px] text-slate-500 dark:text-[#949ba4]">${escapeHtml(msg.fileAttachment.sizeLabel || 'Документ')} • Нажмите для предпросмотра</div>
               </div>
-              <span class="px-2.5 py-1.5 rounded-lg hg-accent-bg text-white text-xs font-bold flex-shrink-0">⬇</span>
+              <button type="button" onclick="event.stopPropagation(); downloadMsgMediaById('${escapeHtml(msg.id)}')" title="Скачать файл" class="px-2.5 py-1.5 rounded-lg hg-accent-bg text-white text-xs font-bold flex-shrink-0">⬇</button>
             </div>
           ` : ''}
-          ${msg.sticker ? `
-            <div class="text-6xl leading-none py-1.5 select-none">${escapeHtml(msg.sticker)}</div>
-          ` : ''}
+          ${msg.sticker ? (
+            /^(data:image\/|https?:\/\/)/i.test(msg.sticker)
+              ? `<div class="py-1 select-none"><img src="${escapeHtml(msg.sticker)}" alt="Sticker" loading="lazy" onclick="openMediaLightbox('${escapeHtml(msg.sticker)}', '', 'image', 'sticker.gif')" class="max-w-[180px] max-h-[180px] rounded-2xl object-contain cursor-pointer" /></div>`
+              : `<div class="text-6xl leading-none py-1.5 select-none">${escapeHtml(msg.sticker)}</div>`
+          ) : ''}
           ${msg.codeBlock ? `
             <pre class="p-3 rounded-lg bg-[#1e1f22] text-emerald-300 text-xs font-mono overflow-x-auto custom-scroll my-1 border border-white/10 max-w-2xl"><code>${escapeHtml(msg.codeBlock)}</code></pre>
           ` : ''}
@@ -6207,7 +6470,7 @@ window.__hgSeekVoice = function(e, msgId) {
       if (pinBtn) {
         const showPin = canManage && chat && chat.type !== 'dm';
         pinBtn.classList.toggle('hidden', !showPin);
-        const pinLbl = document.getElementById('ctxBtnPinLabel'); if (pinLbl) pinLbl.textContent = chat?.pinnedMessageId === msg.id ? 'Открепить' : 'Закрепить';
+        const pinLbl = document.getElementById('ctxBtnPinLabel'); if (pinLbl) pinLbl.textContent = getChatPinnedIds(chat).includes(msg.id) ? 'Открепить' : 'Закрепить';
       }
       const menu = document.getElementById('msgContextMenu');
       menu.classList.remove('hidden');
@@ -8489,6 +8752,10 @@ setInterval(drawer, 1500);
   <!-- КОНТЕКСТНЫЕ МЕНЮ (ПОДНЯТЫ НАД ВСЕМИ СЛОЯМИ) -->
   <div id="chatContextMenu" class="hidden fixed z-[9999] w-60 rounded-3xl p-2 shadow-2xl">
     <div id="chatCtxTitle" class="px-3.5 py-2 text-[11px] font-semibold truncate border-b mb-1"></div>
+    <button type="button" onclick="window.ctxChatToggleArchive && window.ctxChatToggleArchive()" class="hg-ctx-item">
+      <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/></svg>
+      <span id="ctxChatArchiveLabel">В архив</span>
+    </button>
     <button type="button" onclick="ctxChatDelete()" class="hg-ctx-item hg-ctx-danger">
       <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
       <span>Удалить чат</span>
@@ -9536,6 +9803,413 @@ setInterval(drawer, 1500);
 
   if ('Notification' in window && Notification.permission === 'default') {
     setTimeout(() => { try { Notification.requestPermission(); } catch (e) {} }, 2000);
+  }
+})();
+</script>
+
+
+<!-- МОДАЛЬНОЕ ОКНО: ГАЛЕРЕЯ ЧАТА (Медиа / Файлы / Ссылки / Голосовые) -->
+<div id="hgChatGalleryModal" onclick="if(event.target===this) window.closeChatGallery()" class="hidden fixed inset-0 z-[80] bg-black/65 flex items-center justify-center p-3 sm:p-5">
+  <div onclick="event.stopPropagation()" class="w-full max-w-2xl h-[80vh] max-h-[640px] rounded-3xl bg-white dark:bg-[#1a1917] border border-slate-200 dark:border-[#36322e] shadow-2xl flex flex-col overflow-hidden text-slate-900 dark:text-white">
+    <div class="px-5 py-4 bg-slate-100 dark:bg-[#262421] border-b border-slate-200 dark:border-[#2e2b28] flex items-center justify-between flex-shrink-0">
+      <div>
+        <h3 class="font-display font-bold text-base">Галерея и вложения чата</h3>
+        <div id="hgGallerySub" class="text-[11px] text-slate-500 dark:text-[#8d887c]">Все материалы текущего диалога</div>
+      </div>
+      <button type="button" onclick="window.closeChatGallery()" class="p-2 rounded-xl hover:bg-slate-200/70 dark:hover:bg-[#2a2724] text-sm">✕</button>
+    </div>
+    <div class="px-4 pt-2.5 pb-2 border-b border-slate-200 dark:border-[#2e2b28] flex gap-1.5 flex-shrink-0 overflow-x-auto">
+      <button type="button" id="galTab_media" onclick="window.openChatGallery('media')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold hg-accent-bg text-white transition">🖼️ Медиа</button>
+      <button type="button" id="galTab_files" onclick="window.openChatGallery('files')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-400 transition">📄 Файлы</button>
+      <button type="button" id="galTab_links" onclick="window.openChatGallery('links')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-400 transition">🔗 Ссылки</button>
+      <button type="button" id="galTab_voice" onclick="window.openChatGallery('voice')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-400 transition">🎤 Голосовые</button>
+    </div>
+    <div id="hgChatGalleryBody" class="flex-1 overflow-y-auto custom-scroll p-4"></div>
+  </div>
+</div>
+
+<!-- ВСПЛЫВАЮЩЕЕ ОКНО WINDOWS-УВЕДОМЛЕНИЯ С БЫСТРЫМ ОТВЕТОМ -->
+<div id="hgWinQuickReplyToast" class="hidden fixed bottom-4 right-4 z-[99999] w-80 sm:w-96 rounded-2xl bg-[#1e1f22] border border-white/15 shadow-2xl p-3.5 text-white space-y-2.5">
+  <div class="flex items-start justify-between gap-2">
+    <div class="min-w-0">
+      <div class="text-[10px] font-bold uppercase tracking-wider hg-accent-text">Новое сообщение • Быстрый ответ</div>
+      <div id="hgWinQrSender" class="text-xs font-bold truncate mt-0.5"></div>
+      <div id="hgWinQrText" class="text-xs text-[#dbdee1] line-clamp-2 mt-0.5"></div>
+    </div>
+    <button type="button" onclick="window.closeWinQuickReplyToast()" class="text-xs text-[#949ba4] hover:text-white px-1.5">✕</button>
+  </div>
+  <form onsubmit="event.preventDefault(); window.submitWinQuickReply();" class="flex items-center gap-1.5">
+    <input id="hgWinQrInput" type="text" placeholder="Ответить прямо отсюда..." class="flex-1 px-3 py-1.5 rounded-xl bg-[#141517] border border-white/10 text-xs text-white placeholder-[#949ba4] focus:outline-none" />
+    <button type="submit" class="px-3 py-1.5 rounded-xl hg-accent-bg text-white text-xs font-bold">→</button>
+  </form>
+</div>
+
+<script id="hgDesktopProV3Features">
+(function () {
+  // === 1. ARCHIVE CHATS ===
+  const ARCHIVE_KEY = 'hg_archived_chats_v1';
+  window.__hgViewingArchive = false;
+
+  window.getArchivedChatIds = function () {
+    try { return JSON.parse(localStorage.getItem(ARCHIVE_KEY) || '[]'); } catch (e) { return []; }
+  };
+  window.isChatArchived = function (chatId) {
+    return window.getArchivedChatIds().includes(chatId);
+  };
+  window.toggleArchiveView = function (flag) {
+    window.__hgViewingArchive = typeof flag === 'boolean' ? flag : !window.__hgViewingArchive;
+    if (window.renderChatList) window.renderChatList();
+  };
+  window.ctxChatToggleArchive = function () {
+    document.getElementById('chatContextMenu')?.classList.add('hidden');
+    // Read title or find active hovered chat id from context menu
+    const titleText = document.getElementById('chatCtxTitle')?.textContent?.trim() || '';
+    const rows = Array.from(document.querySelectorAll('#chatList .hg-chat-row'));
+    const matchedRow = rows.find(r => (r.querySelector('.font-semibold')?.textContent || '').includes(titleText));
+    const onclickAttr = matchedRow ? (matchedRow.getAttribute('onclick') || '') : '';
+    const m = onclickAttr.match(/handleChatRowClick\(event,\s*'([^']+)'\)/);
+    const targetId = m ? m[1] : null;
+    if (!targetId) return;
+    const list = new Set(window.getArchivedChatIds());
+    if (list.has(targetId)) {
+      list.delete(targetId);
+      if (window.showToast) window.showToast('Чат возвращён из архива', 'success');
+    } else {
+      list.add(targetId);
+      if (window.showToast) window.showToast('Чат перемещён в архив 📦', 'info');
+    }
+    localStorage.setItem(ARCHIVE_KEY, JSON.stringify(Array.from(list)));
+    if (window.renderChatList) window.renderChatList();
+  };
+
+  // === 2. CHAT GALLERY (Медиа / Файлы / Ссылки / Голосовые) ===
+  window.openChatGallery = function (tab = 'media') {
+    const modal = document.getElementById('hgChatGalleryModal');
+    const body = document.getElementById('hgChatGalleryBody');
+    if (!modal || !body) return;
+    modal.classList.remove('hidden');
+
+    ['media', 'files', 'links', 'voice'].forEach(t => {
+      const btn = document.getElementById('galTab_' + t);
+      if (!btn) return;
+      btn.className = t === tab
+        ? 'px-3.5 py-1.5 rounded-xl text-xs font-bold hg-accent-bg text-white transition'
+        : 'px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-400 hover:bg-white/5 transition';
+    });
+
+    const curChatId = window.activeChatId;
+    const rawMsgs = Array.isArray(window.__rawMsgs) ? window.__rawMsgs : [];
+    const chatMsgs = rawMsgs.filter(m => m.chatId === curChatId);
+
+    if (tab === 'media') {
+      const mediaItems = chatMsgs.filter(m => m.media && m.media.url);
+      if (!mediaItems.length) {
+        body.innerHTML = `<div class="text-center py-12 text-xs text-slate-400">В этом чате пока нет фото и видео</div>`;
+        return;
+      }
+      body.innerHTML = `<div class="grid grid-cols-3 sm:grid-cols-4 gap-2">${mediaItems.map(m => {
+        const isVid = m.media.type === 'video';
+        return `
+          <div onclick="window.closeChatGallery(); window.openMsgMediaById('${m.id}')" class="aspect-square rounded-xl overflow-hidden bg-black/40 border border-white/10 relative cursor-pointer group">
+            ${isVid
+              ? `<video src="${m.media.url}" muted class="w-full h-full object-cover"></video><span class="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded bg-black/75 text-white text-[10px] font-bold">▶ Видео</span>`
+              : `<img src="${m.media.url}" alt="" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition" />`}
+          </div>
+        `;
+      }).join('')}</div>`;
+      return;
+    }
+
+    if (tab === 'files') {
+      const fileItems = chatMsgs.filter(m => (m.fileAttachment && m.fileAttachment.url) || m.codeBlock);
+      if (!fileItems.length) {
+        body.innerHTML = `<div class="text-center py-12 text-xs text-slate-400">В этом чате пока нет файлов и сниппетов кода</div>`;
+        return;
+      }
+      body.innerHTML = `<div class="space-y-2">${fileItems.map(m => {
+        const name = m.fileAttachment?.name || 'Фрагмент кода';
+        const size = m.fileAttachment?.sizeLabel || 'Код';
+        return `
+          <div onclick="window.closeChatGallery(); ${m.fileAttachment ? `window.openMsgMediaById('${m.id}')` : `window.scrollToMsg('${m.id}')`}" class="p-3 rounded-xl bg-slate-100 dark:bg-[#262421] hover:bg-slate-200 dark:hover:bg-[#322f2b] flex items-center justify-between gap-3 cursor-pointer transition">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-9 h-9 rounded-lg hg-accent-bg text-white flex items-center justify-center text-sm flex-shrink-0">📄</span>
+              <div class="min-w-0">
+                <div class="text-xs font-bold truncate">${name.replace(/</g,'&lt;')}</div>
+                <div class="text-[11px] text-slate-400">${size} • Нажмите для просмотра</div>
+              </div>
+            </div>
+            ${m.fileAttachment ? `<button type="button" onclick="event.stopPropagation(); window.downloadMsgMediaById('${m.id}')" class="px-2.5 py-1 rounded-lg hg-accent-bg text-white text-xs font-bold">⬇</button>` : ''}
+          </div>
+        `;
+      }).join('')}</div>`;
+      return;
+    }
+
+    if (tab === 'links') {
+      const urlRegex = /(https?:\/\/[^\s<>"']+)/gi;
+      const links = [];
+      chatMsgs.forEach(m => {
+        const matches = (m.text || '').match(urlRegex);
+        if (matches) {
+          matches.forEach(u => links.push({ url: u, msgId: m.id, ts: m.timestamp }));
+        }
+      });
+      if (!links.length) {
+        body.innerHTML = `<div class="text-center py-12 text-xs text-slate-400">Ссылок в этом чате пока не найдено</div>`;
+        return;
+      }
+      body.innerHTML = `<div class="space-y-2">${links.reverse().map(l => `
+        <div class="p-3 rounded-xl bg-slate-100 dark:bg-[#262421] flex items-center justify-between gap-2">
+          <a href="${l.url}" target="_blank" rel="noopener" class="text-xs font-semibold text-sky-400 hover:underline truncate flex-1">${l.url}</a>
+          <button type="button" onclick="window.closeChatGallery(); window.scrollToMsg('${l.msgId}')" class="px-2.5 py-1 rounded-lg bg-white/10 text-[11px] font-semibold flex-shrink-0">К сообщению</button>
+        </div>
+      `).join('')}</div>`;
+      return;
+    }
+
+    if (tab === 'voice') {
+      const voices = chatMsgs.filter(m => m.voice && m.voice.url);
+      if (!voices.length) {
+        body.innerHTML = `<div class="text-center py-12 text-xs text-slate-400">Голосовых сообщений в этом чате пока нет</div>`;
+        return;
+      }
+      body.innerHTML = `<div class="space-y-2">${voices.map(m => `
+        <div class="p-3 rounded-xl bg-slate-100 dark:bg-[#262421] flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <button type="button" onclick="window.__hgPlayVoice && window.__hgPlayVoice(this, '${m.id}')" class="w-8 h-8 rounded-full hg-accent-bg text-white text-xs font-bold flex items-center justify-center">▶</button>
+            <div class="text-xs font-semibold">Голосовое (${m.voice.durationSec || 1} сек.)</div>
+          </div>
+          <button type="button" onclick="window.closeChatGallery(); window.scrollToMsg('${m.id}')" class="px-2.5 py-1 rounded-lg bg-white/10 text-[11px] font-semibold">В чат</button>
+        </div>
+      `).join('')}</div>`;
+    }
+  };
+
+  window.closeChatGallery = function () {
+    document.getElementById('hgChatGalleryModal')?.classList.add('hidden');
+  };
+
+  // === 3. CUSTOM STICKERS & EMOJIS + GIF SEARCH ===
+  const CUSTOM_STICKERS_KEY = 'hg_custom_stickers_v1';
+  const CUSTOM_EMOJIS_KEY = 'hg_custom_emojis_v1';
+
+  window.switchEmojiTab = function (tab) {
+    ['emoji', 'stickers', 'gif'].forEach(t => {
+      const btn = document.getElementById('epTab' + t.charAt(0).toUpperCase() + t.slice(1));
+      const pane = document.getElementById('epPane' + t.charAt(0).toUpperCase() + t.slice(1));
+      if (btn) {
+        btn.className = t === tab
+          ? 'py-1 rounded-lg hg-accent-bg text-white transition'
+          : 'py-1 rounded-lg text-slate-400 transition';
+      }
+      if (pane) pane.classList.toggle('hidden', t !== tab);
+    });
+    if (tab === 'stickers') window.renderCustomStickers();
+    if (tab === 'gif') window.searchHgGifs('');
+  };
+
+  window.renderCustomEmojis = function () {
+    const grid = document.getElementById('customEmojiGrid');
+    if (!grid) return;
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem(CUSTOM_EMOJIS_KEY) || '[]'); } catch (e) {}
+    if (!list.length) {
+      grid.innerHTML = `<span class="text-[11px] text-slate-400">Добавьте любимые эмодзи кнопкой «+ Добавить»</span>`;
+      return;
+    }
+    grid.innerHTML = list.map(em => `
+      <button type="button" onclick="const i=document.getElementById('messageInput'); if(i){i.value+='${em}'; i.focus();}" class="p-1 rounded-lg hover:bg-white/10 transition">${em}</button>
+    `).join('');
+  };
+
+  window.addCustomEmojiPrompt = function () {
+    const val = prompt('Вставьте один или несколько эмодзи (например: 🦊, 🍕, 🎸):');
+    if (!val || !val.trim()) return;
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem(CUSTOM_EMOJIS_KEY) || '[]'); } catch (e) {}
+    const chars = Array.from(val.trim()).filter(c => c.trim());
+    list = Array.from(new Set([...list, ...chars])).slice(0, 28);
+    localStorage.setItem(CUSTOM_EMOJIS_KEY, JSON.stringify(list));
+    window.renderCustomEmojis();
+  };
+
+  window.renderCustomStickers = function () {
+    const listEl = document.getElementById('customStickersList');
+    if (!listEl) return;
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem(CUSTOM_STICKERS_KEY) || '[]'); } catch (e) {}
+    if (!list.length) {
+      listEl.innerHTML = `<div class="col-span-4 text-center py-2 text-[11px] text-slate-400">Нет загруженных стикеров</div>`;
+      return;
+    }
+    listEl.innerHTML = list.map((src, idx) => `
+      <div class="relative group aspect-square rounded-xl bg-black/25 p-1 flex items-center justify-center">
+        <img src="${src}" alt="Sticker" onclick="window.sendStickerMsg && window.sendStickerMsg('${src}')" class="w-full h-full object-contain cursor-pointer rounded-lg" />
+        <button type="button" onclick="window.deleteCustomSticker(${idx})" class="hidden group-hover:flex absolute -top-1 -right-1 w-4 h-4 rounded-full bg-red-600 text-white text-[9px] items-center justify-center">✕</button>
+      </div>
+    `).join('');
+  };
+
+  window.triggerCustomStickerUpload = function () {
+    const inp = document.getElementById('customStickerInput');
+    if (inp) { inp.value = ''; inp.click(); }
+  };
+
+  window.handleCustomStickerUpload = function (e) {
+    const file = e.target?.files?.[0];
+    if (!file || !file.type?.startsWith('image/')) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 256; canvas.height = 256;
+        const ctx = canvas.getContext('2d');
+        const scale = Math.min(256 / img.width, 256 / img.height);
+        const w = img.width * scale, h = img.height * scale;
+        ctx.drawImage(img, (256 - w) / 2, (256 - h) / 2, w, h);
+        const dataUrl = canvas.toDataURL('image/png');
+        let list = [];
+        try { list = JSON.parse(localStorage.getItem(CUSTOM_STICKERS_KEY) || '[]'); } catch (err) {}
+        list.unshift(dataUrl);
+        list = list.slice(0, 16);
+        localStorage.setItem(CUSTOM_STICKERS_KEY, JSON.stringify(list));
+        window.renderCustomStickers();
+        if (window.showToast) window.showToast('Свой стикер добавлен!', 'success');
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  };
+
+  window.deleteCustomSticker = function (idx) {
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem(CUSTOM_STICKERS_KEY) || '[]'); } catch (e) {}
+    list.splice(idx, 1);
+    localStorage.setItem(CUSTOM_STICKERS_KEY, JSON.stringify(list));
+    window.renderCustomStickers();
+  };
+
+  // GIF Search (Tenor public endpoint + curated fallback library)
+  const CURATED_GIFS = [
+    { tag: 'привет hello', url: 'https://media.tenor.com/2roX3uxz_68AAAAM/cat-wave.gif' },
+    { tag: 'кот cat смех', url: 'https://media.tenor.com/1iS2f0h3-4wAAAAM/cat-typing.gif' },
+    { tag: 'огонь fire круто', url: 'https://media.tenor.com/8V7g4p9X5ZAAAAAM/fire-lit.gif' },
+    { tag: 'палец вверх ok лайк', url: 'https://media.tenor.com/0AVbKGY_MxMAAAAM/thumbs-up-ok.gif' },
+    { tag: 'праздник party салют', url: 'https://media.tenor.com/J9c9f3f8Z8AAAAAM/celebrate-party.gif' },
+    { tag: 'шок facepalm мем', url: 'https://media.tenor.com/3f4g5h6j7k8AAAAM/facepalm-picard.gif' }
+  ];
+
+  let gifSearchTimer = null;
+  window.searchHgGifs = function (query) {
+    const grid = document.getElementById('hgGifGrid');
+    if (!grid) return;
+    clearTimeout(gifSearchTimer);
+    const q = (query || '').trim();
+    gifSearchTimer = setTimeout(async () => {
+      let results = [];
+      if (q) {
+        try {
+          const resp = await fetch(`https://g.tenor.com/v1/search?q=${encodeURIComponent(q)}&key=LIVDSRZULELA&limit=10&media_filter=minimal`);
+          if (resp.ok) {
+            const json = await resp.json();
+            results = (json.results || []).map(r => ({
+              url: r.media?.[0]?.tinygif?.url || r.media?.[0]?.gif?.url || ''
+            })).filter(x => x.url);
+          }
+        } catch (e) {}
+      }
+      if (!results.length) {
+        results = CURATED_GIFS.filter(g => !q || g.tag.includes(q.toLowerCase()));
+      }
+      grid.innerHTML = results.map(g => `
+        <div onclick="window.sendStickerMsg && window.sendStickerMsg('${g.url}')" class="aspect-video rounded-xl overflow-hidden bg-black/30 cursor-pointer hover:opacity-90 transition">
+          <img src="${g.url}" alt="GIF" loading="lazy" class="w-full h-full object-cover" />
+        </div>
+      `).join('') || `<div class="col-span-2 text-center py-4 text-xs text-slate-400">Ничего не найдено</div>`;
+    }, 260);
+  };
+
+  setTimeout(() => window.renderCustomEmojis && window.renderCustomEmojis(), 800);
+
+  // === 4. WINDOWS NOTIFICATION WITH INLINE QUICK REPLY ===
+  let qrTargetChatId = null;
+  let qrHideTimer = null;
+
+  window.closeWinQuickReplyToast = function () {
+    qrTargetChatId = null;
+    clearTimeout(qrHideTimer);
+    document.getElementById('hgWinQuickReplyToast')?.classList.add('hidden');
+  };
+
+  window.triggerDesktopQuickReplyToast = function (info) {
+    if (!info || !info.chatId) return;
+    const isWindowUnfocused = document.hidden || !document.hasFocus();
+    const isOtherChat = info.chatId !== window.activeChatId;
+    if (!isWindowUnfocused && !isOtherChat) return;
+
+    // 1. Trigger native Windows Notification via Electron if window is hidden/unfocused
+    if (isWindowUnfocused && window.hgDesktop && window.hgDesktop.showNativeNotification) {
+      window.hgDesktop.showNativeNotification({
+        chatId: info.chatId,
+        title: info.senderName || 'HYPERCHAT',
+        body: info.text || 'Новое сообщение'
+      });
+    }
+
+    // 2. Show interactive Quick-Reply floating toast inside app
+    const box = document.getElementById('hgWinQuickReplyToast');
+    const senderEl = document.getElementById('hgWinQrSender');
+    const textEl = document.getElementById('hgWinQrText');
+    const inpEl = document.getElementById('hgWinQrInput');
+    if (!box || !senderEl || !textEl || !inpEl) return;
+
+    qrTargetChatId = info.chatId;
+    senderEl.textContent = info.senderName || 'Сообщение';
+    textEl.textContent = info.text || '';
+    inpEl.value = '';
+    box.classList.remove('hidden');
+
+    clearTimeout(qrHideTimer);
+    qrHideTimer = setTimeout(() => {
+      if (document.activeElement !== inpEl) {
+        window.closeWinQuickReplyToast();
+      }
+    }, 9000);
+  };
+
+  window.submitWinQuickReply = async function () {
+    const inpEl = document.getElementById('hgWinQrInput');
+    const txt = (inpEl?.value || '').trim();
+    const targetChat = qrTargetChatId;
+    if (!txt || !targetChat) return;
+    window.closeWinQuickReplyToast();
+    if (window.selectChat) window.selectChat(targetChat);
+    setTimeout(() => {
+      const mainInp = document.getElementById('messageInput');
+      if (mainInp && window.sendMessage) {
+        mainInp.value = txt;
+        window.sendMessage();
+      }
+    }, 80);
+  };
+
+  // Listen for native Windows notification click / inline reply from Electron main process
+  if (window.hgDesktop && window.hgDesktop.onEvent) {
+    window.hgDesktop.onEvent((channel, payload) => {
+      if (channel === 'hg:notif-reply' && payload && payload.chatId) {
+        if (window.selectChat) window.selectChat(payload.chatId);
+        if (payload.replyText) {
+          setTimeout(() => {
+            const mainInp = document.getElementById('messageInput');
+            if (mainInp && window.sendMessage) {
+              mainInp.value = payload.replyText;
+              window.sendMessage();
+            }
+          }, 120);
+        }
+      }
+    });
   }
 })();
 </script>

@@ -3269,129 +3269,138 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
 
     async function initBackend() {
       const statusEl = document.getElementById('syncStatusBadge');
+      const withTimeout = (promise, ms, label) => Promise.race([
+        promise,
+        new Promise((_, reject) => setTimeout(() => reject(new Error(`Таймаут: ${label}`)), ms))
+      ]);
+
       try {
         let fbCfg = null, fbToken = null;
         if (typeof __firebase_config !== 'undefined' && __firebase_config) {
           fbCfg = JSON.parse(__firebase_config);
           if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) fbToken = __initial_auth_token;
-        } else if (FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId) {
+        } else if (FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId) {
           fbCfg = FIREBASE_CONFIG;
         }
-        if (fbCfg) {
-          const FB = 'https://www.gstatic.com/firebasejs/11.6.1/';
-          const [appMod, authMod, fsMod] = await Promise.all([
-            import(FB + 'firebase-app.js'),
-            import(FB + 'firebase-auth.js'),
-            import(FB + 'firebase-firestore.js')
-          ]);
-          ({ initializeApp } = appMod);
-          ({ getAuth, signInAnonymously, signInWithCustomToken } = authMod);
-          ({ getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc, collection, onSnapshot, query, orderBy, limit, where } = fsMod);
 
-          const app = initializeApp(fbCfg);
-          auth = getAuth(app);
-          db = getFirestore(app);
-
-          if (auth.authStateReady) await auth.authStateReady();
-          if (fbToken) {
-            await signInWithCustomToken(auth, fbToken);
-          } else if (!auth.currentUser) {
-            await signInAnonymously(auth);
-          }
-
-          if (!auth.currentUser) throw new Error('Auth failed');
-          useCloud = true;
-          cloudUid = auth.currentUser.uid;
-
-          try {
-            if (readJson(SESSION_KEY, null)) throw new Error('local-session');
-            const sessSnap = await getDoc(sessionDocRef());
-            cloudSession = sessSnap.exists() ? sessSnap.data() : null;
-          } catch (e) {
-            console.warn('Сессия в облаке недоступна:', e);
-            cloudSession = null;
-          }
-          statusEl.textContent = '🟢 Подключено к облаку HYPERCHAT (Реальное время)';
-
-          onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'hg_users'), (snap) => {
-            const next = {};
-            snap.forEach(d => {
-              const row = d.data();
-              if (!row.premiumStyle && d.id === currentUserId) {
-                try {
-                  const cachedSt = JSON.parse(localStorage.getItem('hg_prem_style_' + d.id) || 'null');
-                  if (cachedSt) row.premiumStyle = cachedSt;
-                } catch (e) {}
-              }
-              next[d.id] = row;
-            });
-            usersMap = next;
-            syncPresenceSeen(next);
-            syncTypingSeen(next);
-            tryRestoreSession(!snap.metadata.fromCache);
-            renderIfLoggedIn();
-          }, (err) => reportSyncError('Users', err));
-
-          onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'hg_chats'), (snap) => {
-            const next = {};
-            snap.forEach(d => { next[d.id] = d.data(); });
-            chatsMap = next;
-            renderIfLoggedIn();
-          }, (err) => reportSyncError('Chats', err));
-
-          onSnapshot(query(collection(db, 'artifacts', appId, 'public', 'data', 'hg_messages'), orderBy('timestamp', 'desc'), limit(MESSAGES_LIMIT)), (snap) => {
-            const next = [];
-            snap.forEach(d => { next.push(d.data()); });
-            next.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
-            const hadMore = lastKnownMsgCount > 0 && next.length > lastKnownMsgCount;
-            const latest = next[next.length - 1];
-            window.__rawMsgs = next;
-            messagesList = next.filter(m => !(m.deliverAt && m.deliverAt > Date.now() && m.senderId !== currentUserId));
-            lastKnownMsgCount = next.length;
-            if (hadMore && latest && latest.chatId && (settings.hiddenChats || []).includes(latest.chatId)) {
-              persistHiddenChats((settings.hiddenChats || []).filter(id => id !== latest.chatId));
-            }
-            if (hadMore && latest && !latest.quiet && !(latest.deliverAt && latest.deliverAt > Date.now()) && latest.senderId !== currentUserId && !settings.blockedUsers.includes(latest.senderId) && !isChatMutedByUser(latest.chatId)) {
-              playSound('receive');
-              const sName = usersMap[latest.senderId]?.displayName || latest.senderId;
-              const previewTxt = getMessagePreviewText(latest) || 'Новое сообщение';
-              if (window.triggerDesktopQuickReplyToast) {
-                window.triggerDesktopQuickReplyToast({
-                  chatId: latest.chatId,
-                  senderId: latest.senderId,
-                  senderName: sName,
-                  text: previewTxt
-                });
-              }
-              if ((latest.chatId !== activeChatId || document.hidden) && !(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())) {
-                showToast(`${sName}: ${previewTxt}`, 'info');
-              }
-            }
-            renderIfLoggedIn();
-          }, (err) => reportSyncError('Messages', err));
-
-          onSnapshot(query(collection(db, 'artifacts', appId, 'public', 'data', 'hg_posts'), orderBy('timestamp', 'desc'), limit(200)), (snap) => {
-            const next = [];
-            snap.forEach(d => { next.push(d.data()); });
-            next.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
-            postsList = next;
-            renderIfLoggedIn();
-          }, (err) => console.warn('Posts sync warning:', err));
-
-          await ensureSeedData();
+        if (!fbCfg) {
+          useCloud = false;
+          if (statusEl) statusEl.textContent = '🟡 Локальный режим (конфиг Firebase не задан)';
+          tryRestoreSession(true);
           return;
         }
-      } catch (err) {
-        console.warn('Firebase недоступен, включен локальный режим:', err);
-        connectError = err;
-      }
 
-      useCloud = false;
-      loadFallback();
-      await ensureSeedData();
-      lastKnownMsgCount = messagesList.length;
-      statusEl.textContent = '🟡 Локальный режим (автосохранение в браузере)';
-      tryRestoreSession(true);
+        const FB = 'https://www.gstatic.com/firebasejs/11.6.1/';
+        const [appMod, authMod, fsMod] = await withTimeout(Promise.all([
+          import(FB + 'firebase-app.js'),
+          import(FB + 'firebase-auth.js'),
+          import(FB + 'firebase-firestore.js')
+        ]), 6000, 'загрузка SDK Firebase');
+
+        ({ initializeApp } = appMod);
+        ({ getAuth, signInAnonymously, signInWithCustomToken } = authMod);
+        ({ getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc, collection, onSnapshot, query, orderBy, limit, where } = fsMod);
+
+        const app = initializeApp(fbCfg);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (auth.authStateReady) await withTimeout(auth.authStateReady(), 5000, 'состояние Auth');
+        if (fbToken) {
+          await withTimeout(signInWithCustomToken(auth, fbToken), 6000, 'вход по токену');
+        } else if (!auth.currentUser) {
+          await withTimeout(signInAnonymously(auth), 6000, 'анонимный вход');
+        }
+
+        if (!auth.currentUser) throw new Error('Auth failed');
+        useCloud = true;
+        cloudUid = auth.currentUser.uid;
+
+        try {
+          if (readJson(SESSION_KEY, null)) throw new Error('local-session');
+          const sessSnap = await withTimeout(getDoc(sessionDocRef()), 5000, 'чтение сессии');
+          cloudSession = sessSnap.exists() ? sessSnap.data() : null;
+        } catch (e) {
+          cloudSession = null;
+        }
+
+        if (statusEl) statusEl.textContent = '🟢 Подключено к облаку HYPERCHAT (Реальное время)';
+
+        onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'hg_users'), (snap) => {
+          const next = {};
+          snap.forEach(d => {
+            const row = d.data();
+            if (!row.premiumStyle && d.id === currentUserId) {
+              try {
+                const cachedSt = JSON.parse(localStorage.getItem('hg_prem_style_' + d.id) || 'null');
+                if (cachedSt) row.premiumStyle = cachedSt;
+              } catch (e) {}
+            }
+            next[d.id] = row;
+          });
+          usersMap = next;
+          syncPresenceSeen(next);
+          syncTypingSeen(next);
+          tryRestoreSession(!snap.metadata.fromCache);
+          renderIfLoggedIn();
+        }, (err) => reportSyncError('Users', err));
+
+        onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'hg_chats'), (snap) => {
+          const next = {};
+          snap.forEach(d => { next[d.id] = d.data(); });
+          chatsMap = next;
+          renderIfLoggedIn();
+        }, (err) => reportSyncError('Chats', err));
+
+        onSnapshot(query(collection(db, 'artifacts', appId, 'public', 'data', 'hg_messages'), orderBy('timestamp', 'desc'), limit(MESSAGES_LIMIT)), (snap) => {
+          const next = [];
+          snap.forEach(d => { next.push(d.data()); });
+          next.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+          const hadMore = lastKnownMsgCount > 0 && next.length > lastKnownMsgCount;
+          const latest = next[next.length - 1];
+          window.__rawMsgs = next;
+          messagesList = next.filter(m => !(m.deliverAt && m.deliverAt > Date.now() && m.senderId !== currentUserId));
+          lastKnownMsgCount = next.length;
+          if (hadMore && latest && latest.chatId && (settings.hiddenChats || []).includes(latest.chatId)) {
+            persistHiddenChats((settings.hiddenChats || []).filter(id => id !== latest.chatId));
+          }
+          if (hadMore && latest && !latest.quiet && !(latest.deliverAt && latest.deliverAt > Date.now()) && latest.senderId !== currentUserId && !settings.blockedUsers.includes(latest.senderId) && !isChatMutedByUser(latest.chatId)) {
+            playSound('receive');
+            const sName = usersMap[latest.senderId]?.displayName || latest.senderId;
+            const previewTxt = getMessagePreviewText(latest) || 'Новое сообщение';
+            if (window.triggerDesktopQuickReplyToast) {
+              window.triggerDesktopQuickReplyToast({
+                chatId: latest.chatId,
+                senderId: latest.senderId,
+                senderName: sName,
+                text: previewTxt
+              });
+            }
+            if ((latest.chatId !== activeChatId || document.hidden) && !(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())) {
+              showToast(`${sName}: ${previewTxt}`, 'info');
+            }
+          }
+          renderIfLoggedIn();
+        }, (err) => reportSyncError('Messages', err));
+
+        onSnapshot(query(collection(db, 'artifacts', appId, 'public', 'data', 'hg_posts'), orderBy('timestamp', 'desc'), limit(60)), (snap) => {
+          const next = [];
+          snap.forEach(d => { next.push(d.data()); });
+          postsList = next;
+          if (isFeedOpen) renderFeedView();
+        }, (err) => reportSyncError('Posts', err));
+
+        setTimeout(() => {
+          if (!sessionRestoreDone && !currentUserId) tryRestoreSession(true);
+        }, 1800);
+      } catch (err) {
+        useCloud = false;
+        loadFallback();
+        lastKnownMsgCount = messagesList.length;
+        const msg = err && (err.code || err.message) ? (err.code || err.message) : String(err || 'Ошибка сети');
+        if (statusEl) statusEl.textContent = `🟡 Локальный режим (${msg}) — проверьте Firebase Auth/Rules`;
+        tryRestoreSession(true);
+      }
     }
 
     function escapeHtml(str) {

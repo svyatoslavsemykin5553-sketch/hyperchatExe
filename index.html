@@ -2892,8 +2892,17 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
 
     function hideSessionLoader(showAuth) {
       const l = document.getElementById('sessionLoader');
-      if (l) l.classList.add('hidden');
-      if (showAuth && !currentUserId) document.getElementById('authScreen').classList.remove('hidden');
+      if (l) {
+        l.classList.add('hidden');
+        l.style.display = 'none';
+      }
+      if (showAuth && !currentUserId) {
+        const authEl = document.getElementById('authScreen');
+        if (authEl) {
+          authEl.classList.remove('hidden');
+          authEl.style.display = '';
+        }
+      }
     }
 
     function saveSession(uid, restored = false) {
@@ -3842,6 +3851,11 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       saveSession(uid, restored);
       if (!restored && localStorage.getItem('dc_pending_add') === '1') { localStorage.removeItem('dc_pending_add'); }
       hideSessionLoader(false);
+      const appEl = document.getElementById('app');
+      if (appEl) {
+        appEl.classList.remove('hidden');
+        appEl.style.display = 'flex';
+      }
       const cachedFcm = store.get('hyperchat_fcm_token_v1');
       if (cachedFcm) window.saveAndroidFcmToken(cachedFcm);
       if (pendingPushChatId && chatsMap[pendingPushChatId]) {
@@ -7989,7 +8003,12 @@ window.__hgSeekVoice = function(e, msgId) {
         if (mc && activeChatId) mc.scrollTop = mc.scrollHeight;
       });
     }
-    setTimeout(() => { if (!currentUserId) hideSessionLoader(true); }, 12000);
+    setTimeout(() => {
+      if (!currentUserId) {
+        sessionRestoreDone = true;
+        hideSessionLoader(true);
+      }
+    }, 2200);
     initBackend();
   </script>
 

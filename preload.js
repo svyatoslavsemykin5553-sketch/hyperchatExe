@@ -4,6 +4,7 @@ contextBridge.exposeInMainWorld('hgDesktop', {
   isDesktop: true,
   platform: process.platform,
   setUnreadCount: (count) => ipcRenderer.send('hg:set-unread', count),
+  toggleAlwaysOnTop: (flag) => ipcRenderer.send('hg:always-on-top', flag),
   installUpdate: () => ipcRenderer.send('hg:install-update'),
   onEvent: (callback) => {
     ipcRenderer.on('hg:event', (_event, data) => {

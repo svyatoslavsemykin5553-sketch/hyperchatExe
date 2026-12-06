@@ -9081,9 +9081,46 @@ setInterval(drawer, 1500);
 
   @media (min-width: 768px) {
     #btnMobileBack { display: none !important; }
+    #leftSidebar {
+      position: relative;
+      transition: width 0.08s ease-out;
+    }
+    #leftSidebar.hg-resizing {
+      transition: none !important;
+      user-select: none !important;
+    }
   }
 
-  /* Compact mini-sidebar mode when window is narrow (520px - 767px) on Desktop */
+  /* Smooth draggable resizer handle on right edge of #leftSidebar */
+  #hgSidebarResizer {
+    position: absolute;
+    top: 0;
+    right: -3px;
+    width: 7px;
+    height: 100%;
+    cursor: col-resize;
+    z-index: 40;
+    display: none;
+  }
+  @media (min-width: 768px) {
+    #hgSidebarResizer { display: block; }
+  }
+  #hgSidebarResizer::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 3px;
+    width: 2px;
+    background: transparent;
+    transition: background-color 0.15s ease;
+  }
+  #hgSidebarResizer:hover::after,
+  #leftSidebar.hg-resizing #hgSidebarResizer::after {
+    background: var(--hg-accent, #4f46e5);
+  }
+
+  /* Compact mini-sidebar mode (when dragged < 190px or narrow window) */
   body.hg-desktop-mini #leftSidebar {
     width: 78px !important;
     min-width: 78px !important;
@@ -9091,15 +9128,29 @@ setInterval(drawer, 1500);
   body.hg-desktop-mini #leftSidebar #sidebarUserSubtitle,
   body.hg-desktop-mini #leftSidebar #chatFilterTabs,
   body.hg-desktop-mini #leftSidebar #searchInput,
+  body.hg-desktop-mini #leftSidebar .font-display,
+  body.hg-desktop-mini #leftSidebar #btnHeaderFeed span,
+  body.hg-desktop-mini #leftSidebar #btnHeaderAdmin,
   body.hg-desktop-mini #leftSidebar .hg-chat-row > div.min-w-0,
   body.hg-desktop-mini #leftSidebar #bottomUserName,
-  body.hg-desktop-mini #leftSidebar #bottomUserHandle {
+  body.hg-desktop-mini #leftSidebar #bottomUserHandle,
+  body.hg-desktop-mini #leftSidebar #bottomProfileBar > button {
     display: none !important;
+  }
+  body.hg-desktop-mini #leftSidebar .px-3.pt-3.pb-2 {
+    flex-direction: column;
+    gap: 6px;
+    padding-left: 6px !important;
+    padding-right: 6px !important;
   }
   body.hg-desktop-mini #leftSidebar .hg-chat-row {
     justify-content: center !important;
     padding-left: 4px !important;
     padding-right: 4px !important;
+  }
+  body.hg-desktop-mini #leftSidebar #bottomProfileBar {
+    justify-content: center !important;
+    padding: 8px 4px !important;
   }
 
   /* Drag & Drop overlay */
@@ -9109,7 +9160,7 @@ setInterval(drawer, 1500);
     z-index: 9999;
     border-radius: 24px;
     border: 2.5px dashed var(--hg-accent, #4f46e5);
-    background: rgba(18, 17, 16, 0.86);
+    background: rgba(18, 17, 16, 0.88);
     display: none;
     align-items: center;
     justify-content: center;
@@ -9119,6 +9170,21 @@ setInterval(drawer, 1500);
     pointer-events: none;
   }
   #hgDropOverlay.active {
+    display: flex;
+  }
+
+  /* Ctrl+K Quick Switcher Modal */
+  #hgQuickSwitcher {
+    position: fixed;
+    inset: 0;
+    z-index: 9997;
+    background: rgba(0, 0, 0, 0.62);
+    display: none;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 12vh;
+  }
+  #hgQuickSwitcher.open {
     display: flex;
   }
 
@@ -9151,6 +9217,17 @@ setInterval(drawer, 1500);
   <div style="font-size:12px;color:#949ba4;">Поддерживаются фото, видео и документы</div>
 </div>
 
+<div id="hgQuickSwitcher" onclick="if(event.target===this) window.closeHgQuickSwitcher()">
+  <div class="w-full max-w-md mx-3 rounded-2xl bg-[#1e1f22] border border-white/15 shadow-2xl overflow-hidden text-white">
+    <div class="p-3 border-b border-white/10 flex items-center gap-2.5">
+      <span class="text-sm text-[#949ba4]">⌘</span>
+      <input id="hgQuickSwitchInput" type="text" placeholder="Быстрый переход: чат, @ник, лента, настройки..." class="flex-1 bg-transparent text-sm text-white placeholder-[#949ba4] focus:outline-none" oninput="window.renderHgQuickSwitcher(this.value)" />
+      <span class="text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-[#949ba4]">ESC</span>
+    </div>
+    <div id="hgQuickSwitchList" class="max-h-72 overflow-y-auto custom-scroll p-2 space-y-1"></div>
+  </div>
+</div>
+
 <div id="hgUpdateBanner">
   <div style="flex:1;min-width:0;">
     <div id="hgUpdateTitle" style="font-weight:700;">Доступно обновление HYPERCHAT</div>
@@ -9162,22 +9239,168 @@ setInterval(drawer, 1500);
 <script id="hgDesktopBridge">
 (function () {
   const isDesk = !!(window.hgDesktop && window.hgDesktop.isDesktop);
+  const SIDEBAR_WIDTH_KEY = 'hg_desktop_sidebar_w_v1';
 
-  // 1. Compact mini-mode on narrow desktop window
-  function checkMiniMode() {
-    if (!isDesk) return;
-    const isMini = window.innerWidth >= 480 && window.innerWidth < 768;
-    document.body.classList.toggle('hg-desktop-mini', isMini);
-    if (isMini) {
-      document.getElementById('leftSidebar')?.classList.remove('hidden');
-      document.getElementById('chatArea')?.classList.remove('hidden');
-      document.getElementById('chatArea')?.classList.add('flex');
+  // 1. Smooth draggable sidebar resizer (works both on Desktop & Web)
+  function initSidebarResizer() {
+    const sidebar = document.getElementById('leftSidebar');
+    if (!sidebar || document.getElementById('hgSidebarResizer')) return;
+
+    const handle = document.createElement('div');
+    handle.id = 'hgSidebarResizer';
+    handle.title = 'Потяните, чтобы изменить ширину панели (двойной клик — сброс)';
+    sidebar.appendChild(handle);
+
+    function applySidebarWidth(px) {
+      if (window.innerWidth < 768) {
+        sidebar.style.width = '';
+        sidebar.style.minWidth = '';
+        document.body.classList.remove('hg-desktop-mini');
+        return;
+      }
+      if (px < 185) {
+        document.body.classList.add('hg-desktop-mini');
+        sidebar.style.width = '78px';
+        sidebar.style.minWidth = '78px';
+      } else {
+        document.body.classList.remove('hg-desktop-mini');
+        const clamped = Math.max(240, Math.min(540, Math.round(px)));
+        sidebar.style.width = clamped + 'px';
+        sidebar.style.minWidth = clamped + 'px';
+      }
     }
-  }
-  window.addEventListener('resize', checkMiniMode);
-  setTimeout(checkMiniMode, 300);
 
-  // 2. Sync unread count to Windows tray & taskbar
+    const savedW = Number(localStorage.getItem(SIDEBAR_WIDTH_KEY) || 0);
+    if (savedW > 0 && window.innerWidth >= 768) {
+      applySidebarWidth(savedW);
+    }
+
+    let dragging = false;
+    handle.addEventListener('pointerdown', (e) => {
+      if (window.innerWidth < 768) return;
+      dragging = true;
+      sidebar.classList.add('hg-resizing');
+      handle.setPointerCapture(e.pointerId);
+      e.preventDefault();
+    });
+
+    handle.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const rect = sidebar.getBoundingClientRect();
+      const newW = e.clientX - rect.left;
+      applySidebarWidth(newW);
+    });
+
+    const stopDrag = (e) => {
+      if (!dragging) return;
+      dragging = false;
+      sidebar.classList.remove('hg-resizing');
+      const finalW = document.body.classList.contains('hg-desktop-mini') ? 78 : Math.round(sidebar.getBoundingClientRect().width);
+      try { localStorage.setItem(SIDEBAR_WIDTH_KEY, String(finalW)); } catch (err) {}
+    };
+    handle.addEventListener('pointerup', stopDrag);
+    handle.addEventListener('pointercancel', stopDrag);
+
+    handle.addEventListener('dblclick', () => {
+      document.body.classList.remove('hg-desktop-mini');
+      sidebar.style.width = '340px';
+      sidebar.style.minWidth = '340px';
+      try { localStorage.setItem(SIDEBAR_WIDTH_KEY, '340'); } catch (err) {}
+    });
+
+    window.addEventListener('resize', () => {
+      if (window.innerWidth < 768) {
+        sidebar.style.width = '';
+        sidebar.style.minWidth = '';
+        document.body.classList.remove('hg-desktop-mini');
+      } else {
+        const w = Number(localStorage.getItem(SIDEBAR_WIDTH_KEY) || 0);
+        if (w > 0) applySidebarWidth(w);
+      }
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initSidebarResizer);
+  } else {
+    initSidebarResizer();
+  }
+
+  // 2. Always-on-Top (Pin window) button in chat header
+  function injectPinWindowBtn() {
+    if (!isDesk || !window.hgDesktop.toggleAlwaysOnTop) return;
+    const chatHeaderRight = document.querySelector('#activeChatContainer > header > div:last-child');
+    if (!chatHeaderRight || document.getElementById('btnDesktopPinTop')) return;
+    const btn = document.createElement('button');
+    btn.id = 'btnDesktopPinTop';
+    btn.type = 'button';
+    btn.title = 'Закрепить окно поверх всех окон';
+    btn.className = 'p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-[#2a2724] text-slate-500 dark:text-slate-300 transition text-xs font-bold';
+    btn.textContent = '📌';
+    let pinned = false;
+    btn.onclick = () => {
+      pinned = !pinned;
+      window.hgDesktop.toggleAlwaysOnTop(pinned);
+      btn.classList.toggle('hg-accent-bg', pinned);
+      btn.classList.toggle('text-white', pinned);
+      if (window.showToast) window.showToast(pinned ? 'Окно закреплено поверх всех окон' : 'Окно откреплено');
+    };
+    chatHeaderRight.prepend(btn);
+  }
+  setTimeout(injectPinWindowBtn, 600);
+
+  // 3. Ctrl+K Quick Switcher
+  window.openHgQuickSwitcher = function () {
+    const modal = document.getElementById('hgQuickSwitcher');
+    const inp = document.getElementById('hgQuickSwitchInput');
+    if (!modal || !inp) return;
+    modal.classList.add('open');
+    inp.value = '';
+    window.renderHgQuickSwitcher('');
+    setTimeout(() => inp.focus(), 20);
+  };
+
+  window.closeHgQuickSwitcher = function () {
+    document.getElementById('hgQuickSwitcher')?.classList.remove('open');
+  };
+
+  window.renderHgQuickSwitcher = function (q) {
+    const list = document.getElementById('hgQuickSwitchList');
+    if (!list) return;
+    const query = (q || '').trim().toLowerCase();
+    const items = [
+      { label: '📰 Лента постов HYPERCHAT', sub: 'Открыть общую ленту', run: () => window.openFeedView && window.openFeedView() },
+      { label: '★ Избранное', sub: 'Личные заметки', run: () => window.openSavedMessagesChat && window.openSavedMessagesChat() },
+      { label: '⚙️ Настройки', sub: 'Профиль, оформление, приватность', run: () => window.openSettingsModal && window.openSettingsModal('profile') }
+    ];
+
+    document.querySelectorAll('#chatList .hg-chat-row').forEach(row => {
+      const title = row.querySelector('.font-semibold')?.textContent?.trim() || 'Чат';
+      const sub = row.querySelector('.text-\[12px\]')?.textContent?.trim() || '';
+      items.push({
+        label: '💬 ' + title,
+        sub,
+        run: () => row.click()
+      });
+    });
+
+    const filtered = items.filter(it => !query || it.label.toLowerCase().includes(query) || it.sub.toLowerCase().includes(query));
+    list.innerHTML = filtered.slice(0, 12).map((it, idx) => `
+      <button type="button" data-qs-idx="${idx}" class="w-full px-3 py-2 rounded-xl hover:bg-white/10 text-left flex items-center justify-between gap-2 transition">
+        <span class="text-xs font-semibold truncate">${it.label}</span>
+        <span class="text-[11px] text-[#949ba4] truncate max-w-[150px]">${it.sub}</span>
+      </button>
+    `).join('') || `<div class="text-center py-4 text-xs text-[#949ba4]">Ничего не найдено</div>`;
+
+    list.querySelectorAll('button[data-qs-idx]').forEach((btn, i) => {
+      btn.onclick = () => {
+        window.closeHgQuickSwitcher();
+        filtered[i].run();
+      };
+    });
+  };
+
+  // 4. Sync unread count to Windows tray & taskbar
   let lastBadgeCount = -1;
   function syncDesktopTrayBadge() {
     if (!isDesk || !window.hgDesktop.setUnreadCount) return;
@@ -9193,7 +9416,7 @@ setInterval(drawer, 1500);
   }
   setInterval(syncDesktopTrayBadge, 1500);
 
-  // 3. Clipboard screenshot paste (Ctrl+V) into chat
+  // 5. Clipboard screenshot paste (Ctrl+V) into chat
   document.addEventListener('paste', (e) => {
     const items = e.clipboardData && e.clipboardData.items;
     if (!items) return;
@@ -9204,22 +9427,16 @@ setInterval(drawer, 1500);
         if (!file) continue;
         e.preventDefault();
         if (file.type && (file.type.startsWith('image/') || file.type.startsWith('video/'))) {
-          const inp = document.getElementById('mediaFileInput');
-          if (inp && window.handleChatMediaSelect) {
-            window.handleChatMediaSelect({ target: { files: [file] } });
-          }
+          if (window.handleChatMediaSelect) window.handleChatMediaSelect({ target: { files: [file] } });
         } else {
-          const docInp = document.getElementById('docFileInput');
-          if (docInp && window.handleChatDocSelect) {
-            window.handleChatDocSelect({ target: { files: [file] } });
-          }
+          if (window.handleChatDocSelect) window.handleChatDocSelect({ target: { files: [file] } });
         }
         break;
       }
     }
   });
 
-  // 4. Drag & Drop files onto Desktop window
+  // 6. Drag & Drop files onto Desktop window
   let dragCounter = 0;
   const dropOverlay = document.getElementById('hgDropOverlay');
   window.addEventListener('dragenter', (e) => {
@@ -9251,17 +9468,41 @@ setInterval(drawer, 1500);
     }
   });
 
-  // 5. Desktop shortcuts: Ctrl+L lock screen, Esc hide window if nothing open
+  // 7. Desktop shortcuts: Ctrl+K Quick Switcher, Ctrl+L Lock PIN, Alt+Up/Down switch chats, Esc close switcher
   document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      const qs = document.getElementById('hgQuickSwitcher');
+      if (qs && qs.classList.contains('open')) window.closeHgQuickSwitcher();
+      else window.openHgQuickSwitcher();
+      return;
+    }
+    if (e.key === 'Escape') {
+      const qs = document.getElementById('hgQuickSwitcher');
+      if (qs && qs.classList.contains('open')) {
+        window.closeHgQuickSwitcher();
+        return;
+      }
+    }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'l') {
       if (window.lockScreenNow) {
         e.preventDefault();
         window.lockScreenNow();
       }
+      return;
+    }
+    if (e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+      const rows = Array.from(document.querySelectorAll('#chatList .hg-chat-row'));
+      if (!rows.length) return;
+      e.preventDefault();
+      const curIdx = rows.findIndex(r => r.classList.contains('hg-chat-active'));
+      const delta = e.key === 'ArrowDown' ? 1 : -1;
+      const nextIdx = curIdx === -1 ? 0 : (curIdx + delta + rows.length) % rows.length;
+      rows[nextIdx].click();
     }
   });
 
-  // 6. Electron IPC handlers: Global Mic Mute, System Lock auto-PIN, Auto-Updater
+  // 8. Electron IPC handlers: Global Mic Mute, System Lock auto-PIN, Auto-Updater
   if (isDesk && window.hgDesktop.onEvent) {
     window.hgDesktop.onEvent((channel, payload) => {
       if (channel === 'hg:toggle-mute') {

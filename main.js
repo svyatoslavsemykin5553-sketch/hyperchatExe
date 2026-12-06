@@ -1,11 +1,11 @@
 const { app, BrowserWindow, Tray, Menu, nativeImage, ipcMain, shell, session, desktopCapturer, globalShortcut, powerMonitor, dialog } = require('electron');
 const path = require('path');
+const fs = require('fs');
 const { autoUpdater } = require('electron-updater');
 
 let mainWindow = null;
 let tray = null;
 let isQuitting = false;
-let currentUnread = 0;
 
 // Защита от запуска дубликатов программы (как в Telegram Desktop)
 const gotTheLock = app.requestSingleInstanceLock();
@@ -64,7 +64,6 @@ function setupAutoUpdater() {
     autoUpdater.checkForUpdatesAndNotify().catch(() => {});
   }, 4000);
 
-  // Проверка обновлений каждые 2 часа
   setInterval(() => {
     autoUpdater.checkForUpdatesAndNotify().catch(() => {});
   }, 2 * 60 * 60 * 1000);
@@ -82,6 +81,8 @@ function toggleMainWindow() {
 }
 
 function createWindow() {
+  const startHidden = process.argv.includes('--hidden');
+
   mainWindow = new BrowserWindow({
     width: 1180,
     height: 780,
@@ -100,13 +101,11 @@ function createWindow() {
     }
   });
 
-  // Разрешения для звонков, микрофона, камеры и уведомлений
   session.defaultSession.setPermissionRequestHandler((_wc, permission, callback) => {
     const allowed = ['media', 'audioCapture', 'videoCapture', 'notifications', 'clipboard-read', 'clipboard-sanitized-write', 'display-capture'];
     callback(allowed.includes(permission));
   });
 
-  // Выбор окна или экрана для демонстрации в WebRTC-звонках
   session.defaultSession.setDisplayMediaRequestHandler((_request, callback) => {
     desktopCapturer.getSources({ types: ['screen', 'window'] }).then((sources) => {
       if (sources && sources.length > 0) {
@@ -117,16 +116,18 @@ function createWindow() {
     }).catch(() => callback({}));
   });
 
-  // Папка сохранений (Downloads)
   session.defaultSession.on('will-download', (_event, item) => {
     const saveDir = path.join(app.getPath('downloads'), 'HYPERCHAT');
+    try { fs.mkdirSync(saveDir, { recursive: true }); } catch (e) {}
     item.setSavePath(path.join(saveDir, item.getFilename()));
   });
 
   mainWindow.loadFile('index.html');
 
   mainWindow.once('ready-to-show', () => {
-    mainWindow.show();
+    if (!startHidden) {
+      mainWindow.show();
+    }
   });
 
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
@@ -137,7 +138,6 @@ function createWindow() {
     return { action: 'allow' };
   });
 
-  // Сворачивание в трей при нажатии на крестик
   mainWindow.on('close', (event) => {
     if (!isQuitting) {
       event.preventDefault();
@@ -168,16 +168,20 @@ function createTray() {
       label: 'Открыть папку загрузок',
       click: () => {
         const saveDir = path.join(app.getPath('downloads'), 'HYPERCHAT');
+        try { fs.mkdirSync(saveDir, { recursive: true }); } catch (e) {}
         shell.openPath(saveDir);
       }
     },
     { type: 'separator' },
     {
-      label: 'Запускать при старте Windows',
+      label: 'Запускать свёрнутым при старте Windows',
       type: 'checkbox',
       checked: app.getLoginItemSettings().openAtLogin,
       click: (menuItem) => {
-        app.setLoginItemSettings({ openAtLogin: menuItem.checked });
+        app.setLoginItemSettings({
+          openAtLogin: menuItem.checked,
+          args: menuItem.checked ? ['--hidden'] : []
+        });
       }
     },
     {
@@ -214,13 +218,18 @@ function createTray() {
 
 ipcMain.on('hg:set-unread', (_event, count) => {
   const n = Number(count) || 0;
-  currentUnread = n;
   if (tray) {
     tray.setImage(createAppIcon(n));
     tray.setToolTip(n > 0 ? `HYPERCHAT (${n} непрочитанных)` : 'HYPERCHAT');
   }
   if (mainWindow) {
     mainWindow.setTitle(n > 0 ? `(${n}) HYPERCHAT` : 'HYPERCHAT');
+  }
+});
+
+ipcMain.on('hg:always-on-top', (_event, flag) => {
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.setAlwaysOnTop(!!flag);
   }
 });
 
@@ -239,7 +248,6 @@ app.whenReady().then(() => {
   createTray();
   setupAutoUpdater();
 
-  // Глобальные горячие клавиши (работают даже поверх игр и других программ)
   globalShortcut.register('CommandOrControl+Alt+H', () => {
     toggleMainWindow();
   });
@@ -247,7 +255,6 @@ app.whenReady().then(() => {
     sendToRenderer('hg:toggle-mute', {});
   });
 
-  // Автоблокировка PIN-экраном при блокировке Windows (Win+L) или переходе в сон
   powerMonitor.on('lock-screen', () => {
     sendToRenderer('hg:system-lock', {});
   });

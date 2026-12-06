@@ -4,6 +4,11 @@ on:
   workflow_dispatch:
   push:
     branches: [ main, master ]
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -18,7 +23,7 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Установить зависимости Electron
+      - name: Установить зависимости Electron и AutoUpdater
         run: npm install
 
       - name: Создать иконку icon.png (256x256)
@@ -36,18 +41,17 @@ jobs:
           $g.DrawString("H", $font, [System.Drawing.Brushes]::White, (New-Object System.Drawing.RectangleF(0, 0, 256, 256)), $sf)
           $bmp.Save("icon.png", [System.Drawing.Imaging.ImageFormat]::Png)
 
-      - name: Собрать установщик с выбором диска
+      - name: Собрать .exe (установщик с выбором диска и portable) + файлы автообновления
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: false
-        run: npx electron-builder --win nsis --x64 --publish never --config.win.icon=icon.png --config.nsis.oneClick=false --config.nsis.allowToChangeInstallationDirectory=true --config.nsis.artifactName="HYPERCHAT-Setup-1.0.0.exe"
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npx electron-builder --win --x64 --publish always
 
-      - name: Собрать портативную версию
-        env:
-          CSC_IDENTITY_AUTO_DISCOVERY: false
-        run: npx electron-builder --win portable --x64 --publish never --config.win.icon=icon.png --config.portable.artifactName="HYPERCHAT-Portable-1.0.0.exe"
-
-      - name: Загрузить готовые .exe файлы
+      - name: Загрузить готовые .exe файлы в Artifacts
         uses: actions/upload-artifact@v4
         with:
           name: HYPERCHAT-Windows-EXE
-          path: dist/*.exe
+          path: |
+            dist/*.exe
+            dist/latest.yml
+            dist/*.blockmap

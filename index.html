@@ -541,11 +541,13 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       window.__forceOpenAuthFromLoader = function () {
         var l = document.getElementById('sessionLoader');
         var a = document.getElementById('authScreen');
+        if (window.__hgLoggedIn) return;
         if (l) { l.classList.add('hidden'); l.style.setProperty('display', 'none', 'important'); }
         if (a) { a.classList.remove('hidden'); a.style.setProperty('display', 'flex', 'important'); }
       };
       setTimeout(function () {
         var appEl = document.getElementById('app');
+        if (window.__hgLoggedIn) return;
         if (!appEl || appEl.classList.contains('hidden')) {
           window.__forceOpenAuthFromLoader();
         }
@@ -2950,7 +2952,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
         const authEl = document.getElementById('authScreen');
         if (authEl) {
           authEl.classList.remove('hidden');
-          authEl.style.display = '';
+          authEl.style.setProperty('display', 'flex', 'important');
         }
       }
     }
@@ -3893,7 +3895,10 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
     function loginSuccess(uid, restored = false) {
       resetReadCursorsCache();
       currentUserId = uid;
-      document.getElementById('authScreen').classList.add('hidden');
+      const __authEl = document.getElementById('authScreen');
+      __authEl.classList.add('hidden');
+      __authEl.style.setProperty('display', 'none', 'important');
+      window.__hgLoggedIn = true;
       document.getElementById('app').classList.remove('hidden');
       document.getElementById('authForm').reset();
       activeChatId = getLastChat(uid);
@@ -4626,7 +4631,10 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       closeSettingsModal();
       closeDrawer();
       document.getElementById('app').classList.add('hidden');
-      document.getElementById('authScreen').classList.remove('hidden');
+      window.__hgLoggedIn = false;
+      const __authEl2 = document.getElementById('authScreen');
+      __authEl2.classList.remove('hidden');
+      __authEl2.style.setProperty('display', 'flex', 'important');
       prefillLastLogin();
       showToast('Вы вышли из аккаунта');
     };

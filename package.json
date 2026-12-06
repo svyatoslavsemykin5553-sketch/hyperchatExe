@@ -26,6 +26,8 @@
     "publish": [
       {
         "provider": "github",
+        "owner": "svyatoslavsemykin5553-sketch",
+        "repo": "hyperchatExe",
         "releaseType": "release"
       }
     ],

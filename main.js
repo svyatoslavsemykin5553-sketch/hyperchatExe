@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Tray, Menu, nativeImage, ipcMain, shell, session, desktopCapturer, globalShortcut, powerMonitor, dialog, Notification } = require('electron');
+const { app, BrowserWindow, Tray, Menu, nativeImage, ipcMain, shell, session, desktopCapturer, globalShortcut, powerMonitor, dialog, Notification, net } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const { autoUpdater } = require('electron-updater');
@@ -7,6 +7,16 @@ let mainWindow = null;
 let tray = null;
 let isQuitting = false;
 let cachedPngIconPath = null;
+let lastUpdateInfo = {
+  state: 'idle',
+  currentVersion: app.getVersion(),
+  latestVersion: app.getVersion(),
+  percent: 0,
+  message: 'Нажмите «Проверить обновления», чтобы сверить версию с GitHub Releases.'
+};
+
+const REPO_OWNER = 'svyatoslavsemykin5553-sketch';
+const REPO_NAME = 'hyperchatExe';
 
 // Защита от запуска дубликатов программы
 const gotTheLock = app.requestSingleInstanceLock();
@@ -29,7 +39,6 @@ function getAppPngIconPath() {
     cachedPngIconPath = repoPng;
     return repoPng;
   }
-  // Fallback: create a valid 64x64 PNG via nativeImage from SVG and write to userData
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
     <rect x="8" y="8" width="112" height="112" rx="32" fill="#4f46e5"/>
     <text x="64" y="86" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="68" fill="#ffffff">H</text>
@@ -63,34 +72,167 @@ function sendToRenderer(channel, payload) {
   }
 }
 
+function emitUpdateState(patch) {
+  lastUpdateInfo = {
+    ...lastUpdateInfo,
+    currentVersion: app.getVersion(),
+    ...patch
+  };
+  sendToRenderer('hg:update-status', lastUpdateInfo);
+}
+
+function fetchLatestGitHubReleaseInfo() {
+  return new Promise((resolve) => {
+    try {
+      const req = net.request({
+        method: 'GET',
+        url: `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/releases/latest`
+      });
+      req.setHeader('User-Agent', 'HYPERCHAT-Desktop-Updater');
+      req.setHeader('Accept', 'application/vnd.github+json');
+      let body = '';
+      req.on('response', (res) => {
+        res.on('data', (chunk) => { body += chunk.toString('utf8'); });
+        res.on('end', () => {
+          if (res.statusCode === 200) {
+            try {
+              const data = JSON.parse(body);
+              resolve({ ok: true, release: data });
+              return;
+            } catch (e) {}
+          }
+          resolve({ ok: false, statusCode: res.statusCode });
+        });
+      });
+      req.on('error', () => resolve({ ok: false }));
+      req.end();
+    } catch (e) {
+      resolve({ ok: false });
+    }
+  });
+}
+
+async function checkForUpdatesNow() {
+  emitUpdateState({
+    state: 'checking',
+    percent: 0,
+    message: `Проверяем релизы в ${REPO_OWNER}/${REPO_NAME}...`
+  });
+
+  if (!app.isPackaged) {
+    const gh = await fetchLatestGitHubReleaseInfo();
+    if (gh.ok && gh.release) {
+      const tagVer = String(gh.release.tag_name || gh.release.name || '').replace(/^v/i, '');
+      emitUpdateState({
+        state: 'dev-info',
+        latestVersion: tagVer || app.getVersion(),
+        releaseUrl: gh.release.html_url || `https://github.com/${REPO_OWNER}/${REPO_NAME}/releases`,
+        releaseName: gh.release.name || gh.release.tag_name || 'Release',
+        message: `Режим разработки (не упакован .exe). Последний релиз на GitHub: ${gh.release.tag_name || 'найден'}.`
+      });
+    } else {
+      emitUpdateState({
+        state: 'dev-info',
+        latestVersion: app.getVersion(),
+        releaseUrl: `https://github.com/${REPO_OWNER}/${REPO_NAME}/releases`,
+        message: 'Вы запущены из исходников (не .exe). В собранном .exe автообновление работает через GitHub Releases.'
+      });
+    }
+    return lastUpdateInfo;
+  }
+
+  try {
+    await autoUpdater.checkForUpdates();
+  } catch (err) {
+    const gh = await fetchLatestGitHubReleaseInfo();
+    if (gh.ok && gh.release) {
+      const tagVer = String(gh.release.tag_name || gh.release.name || '').replace(/^v/i, '');
+      emitUpdateState({
+        state: 'up-to-date',
+        latestVersion: tagVer || app.getVersion(),
+        releaseUrl: gh.release.html_url || `https://github.com/${REPO_OWNER}/${REPO_NAME}/releases`,
+        message: `Установлена актуальная версия v${app.getVersion()} (релиз ${gh.release.tag_name || ''}).`
+      });
+    } else {
+      emitUpdateState({
+        state: 'error',
+        releaseUrl: `https://github.com/${REPO_OWNER}/${REPO_NAME}/releases`,
+        message: 'Не удалось проверить релизы на GitHub. Проверьте интернет или наличие опубликованного Release.'
+      });
+    }
+  }
+  return lastUpdateInfo;
+}
+
 function setupAutoUpdater() {
-  if (!app.isPackaged) return;
+  autoUpdater.setFeedURL({
+    provider: 'github',
+    owner: REPO_OWNER,
+    repo: REPO_NAME
+  });
   autoUpdater.autoDownload = true;
   autoUpdater.autoInstallOnAppQuit = true;
 
+  autoUpdater.on('checking-for-update', () => {
+    emitUpdateState({
+      state: 'checking',
+      message: 'Поиск новой версии на GitHub...'
+    });
+  });
+
   autoUpdater.on('update-available', (info) => {
-    sendToRenderer('hg:update-status', { state: 'available', version: info.version });
+    emitUpdateState({
+      state: 'available',
+      latestVersion: info.version || '',
+      percent: 0,
+      releaseName: info.releaseName || `HYPERCHAT v${info.version}`,
+      message: `Найдена версия v${info.version}. Загружаем пакет...`
+    });
+  });
+
+  autoUpdater.on('update-not-available', (info) => {
+    emitUpdateState({
+      state: 'up-to-date',
+      latestVersion: (info && info.version) || app.getVersion(),
+      percent: 100,
+      message: `У вас установлена последняя версия v${app.getVersion()}.`
+    });
   });
 
   autoUpdater.on('download-progress', (progress) => {
-    sendToRenderer('hg:update-status', { state: 'progress', percent: progress.percent });
+    const pct = Math.min(100, Math.max(0, Math.round(progress.percent || 0)));
+    emitUpdateState({
+      state: 'downloading',
+      percent: pct,
+      message: `Скачивание обновления: ${pct}%`
+    });
   });
 
   autoUpdater.on('update-downloaded', (info) => {
-    sendToRenderer('hg:update-status', { state: 'downloaded', version: info.version });
+    emitUpdateState({
+      state: 'downloaded',
+      latestVersion: (info && info.version) || '',
+      percent: 100,
+      message: `Версия v${(info && info.version) || ''} скачана и готова к установке.`
+    });
   });
 
   autoUpdater.on('error', (err) => {
-    console.warn('AutoUpdater error:', err && err.message ? err.message : err);
+    emitUpdateState({
+      state: 'error',
+      message: (err && err.message) ? `Ошибка обновления: ${err.message}` : 'Ошибка при проверке обновлений.'
+    });
   });
 
-  setTimeout(() => {
-    autoUpdater.checkForUpdatesAndNotify().catch(() => {});
-  }, 4000);
+  if (app.isPackaged) {
+    setTimeout(() => {
+      checkForUpdatesNow().catch(() => {});
+    }, 4000);
 
-  setInterval(() => {
-    autoUpdater.checkForUpdatesAndNotify().catch(() => {});
-  }, 2 * 60 * 60 * 1000);
+    setInterval(() => {
+      checkForUpdatesNow().catch(() => {});
+    }, 2 * 60 * 60 * 1000);
+  }
 }
 
 function toggleMainWindow() {
@@ -127,7 +269,6 @@ function createWindow() {
     }
   });
 
-  // Безопасность: запрещаем переход главного окна на посторонние сайты
   mainWindow.webContents.on('will-navigate', (event, navUrl) => {
     if (!navUrl.startsWith('file://')) {
       event.preventDefault();
@@ -137,7 +278,6 @@ function createWindow() {
     }
   });
 
-  // Безопасные разрешения только для доверенного локального окна
   session.defaultSession.setPermissionRequestHandler((webContents, permission, callback) => {
     const isLocal = (webContents.getURL() || '').startsWith('file://');
     const allowed = ['media', 'audioCapture', 'videoCapture', 'notifications', 'clipboard-read', 'clipboard-sanitized-write', 'display-capture'];
@@ -231,13 +371,14 @@ function createTray() {
       }
     },
     {
-      label: 'Проверить обновления',
+      label: 'Окно обновлений',
       click: () => {
-        if (app.isPackaged) {
-          autoUpdater.checkForUpdatesAndNotify().catch(() => {});
-        } else {
-          dialog.showMessageBox({ message: 'Проверка обновлений работает в собранном .exe приложении.' });
+        if (mainWindow) {
+          mainWindow.show();
+          mainWindow.focus();
         }
+        sendToRenderer('hg:open-update-modal', lastUpdateInfo);
+        checkForUpdatesNow().catch(() => {});
       }
     },
     { type: 'separator' },
@@ -273,7 +414,12 @@ ipcMain.on('hg:set-unread', (_event, count) => {
   }
 });
 
-// Нативные системные уведомления Windows с переходом в чат по клику и подсветкой в панели задач
+ipcMain.on('hg:always-on-top', (_event, flag) => {
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.setAlwaysOnTop(!!flag);
+  }
+});
+
 ipcMain.on('hg:notify', (_event, data) => {
   if (!data) return;
   try {
@@ -288,10 +434,6 @@ ipcMain.on('hg:notify', (_event, data) => {
       silent: false
     };
     if (iconPath) notifOpts.icon = iconPath;
-    if (process.platform === 'darwin') {
-      notifOpts.hasReply = true;
-      notifOpts.replyPlaceholder = 'Быстрый ответ...';
-    }
     const notif = new Notification(notifOpts);
     notif.on('click', () => {
       if (mainWindow) {
@@ -301,12 +443,23 @@ ipcMain.on('hg:notify', (_event, data) => {
       }
       sendToRenderer('hg:notif-reply', { chatId: data.chatId, replyText: '' });
     });
-    notif.on('reply', (_ev, replyText) => {
-      sendToRenderer('hg:notif-reply', { chatId: data.chatId, replyText: replyText || '' });
-    });
     notif.show();
   } catch (err) {
     console.warn('Windows Notification error:', err);
+  }
+});
+
+ipcMain.handle('hg:check-update', async () => {
+  return await checkForUpdatesNow();
+});
+
+ipcMain.handle('hg:get-update-state', async () => {
+  return { ...lastUpdateInfo, currentVersion: app.getVersion() };
+});
+
+ipcMain.on('hg:open-external', (_event, targetUrl) => {
+  if (typeof targetUrl === 'string' && (targetUrl.startsWith('https://') || targetUrl.startsWith('http://'))) {
+    shell.openExternal(targetUrl);
   }
 });
 
@@ -333,7 +486,6 @@ app.whenReady().then(() => {
     sendToRenderer('hg:toggle-mute', {});
   });
 
-  // Автоблокировка PIN-экраном при блокировке Windows (Win+L), уходе в сон или простое > 5 минут
   powerMonitor.on('lock-screen', () => {
     sendToRenderer('hg:system-lock', {});
   });

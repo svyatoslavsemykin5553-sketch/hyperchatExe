@@ -5,6 +5,9 @@ contextBridge.exposeInMainWorld('hgDesktop', {
   platform: process.platform,
   setUnreadCount: (count) => ipcRenderer.send('hg:set-unread', count),
   showNativeNotification: (data) => ipcRenderer.send('hg:notify', data),
+  checkForUpdates: () => ipcRenderer.invoke('hg:check-update'),
+  getUpdateState: () => ipcRenderer.invoke('hg:get-update-state'),
+  openReleasesPage: (url) => ipcRenderer.send('hg:open-external', url || 'https://github.com/svyatoslavsemykin5553-sketch/hyperchatExe/releases'),
   installUpdate: () => ipcRenderer.send('hg:install-update'),
   onEvent: (callback) => {
     ipcRenderer.on('hg:event', (_event, data) => {

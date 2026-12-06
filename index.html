@@ -9074,23 +9074,113 @@ setInterval(drawer, 1500);
 </style>
 
 <style id="hgDesktopStyles">
-  /* Telegram Desktop style window & scroll polish */
   ::-webkit-scrollbar { width: 6px; height: 6px; }
   ::-webkit-scrollbar-track { background: transparent; }
   ::-webkit-scrollbar-thumb { background: rgba(148, 155, 164, 0.25); border-radius: 999px; }
   ::-webkit-scrollbar-thumb:hover { background: rgba(148, 155, 164, 0.45); }
 
-  /* Hide mobile-only back buttons on desktop */
   @media (min-width: 768px) {
     #btnMobileBack { display: none !important; }
   }
+
+  /* Compact mini-sidebar mode when window is narrow (520px - 767px) on Desktop */
+  body.hg-desktop-mini #leftSidebar {
+    width: 78px !important;
+    min-width: 78px !important;
+  }
+  body.hg-desktop-mini #leftSidebar #sidebarUserSubtitle,
+  body.hg-desktop-mini #leftSidebar #chatFilterTabs,
+  body.hg-desktop-mini #leftSidebar #searchInput,
+  body.hg-desktop-mini #leftSidebar .hg-chat-row > div.min-w-0,
+  body.hg-desktop-mini #leftSidebar #bottomUserName,
+  body.hg-desktop-mini #leftSidebar #bottomUserHandle {
+    display: none !important;
+  }
+  body.hg-desktop-mini #leftSidebar .hg-chat-row {
+    justify-content: center !important;
+    padding-left: 4px !important;
+    padding-right: 4px !important;
+  }
+
+  /* Drag & Drop overlay */
+  #hgDropOverlay {
+    position: fixed;
+    inset: 12px;
+    z-index: 9999;
+    border-radius: 24px;
+    border: 2.5px dashed var(--hg-accent, #4f46e5);
+    background: rgba(18, 17, 16, 0.86);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 8px;
+    color: #fff;
+    pointer-events: none;
+  }
+  #hgDropOverlay.active {
+    display: flex;
+  }
+
+  /* Desktop update toast bar */
+  #hgUpdateBanner {
+    position: fixed;
+    bottom: 16px;
+    right: 16px;
+    z-index: 9998;
+    background: #1e1f22;
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 16px;
+    padding: 12px 16px;
+    color: #fff;
+    font-size: 12px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+    display: none;
+    align-items: center;
+    gap: 12px;
+    max-width: 340px;
+  }
+  #hgUpdateBanner.show {
+    display: flex;
+  }
 </style>
+
+<div id="hgDropOverlay">
+  <div style="font-size:36px;">📎</div>
+  <div style="font-weight:800;font-size:16px;">Отпустите файл, чтобы отправить в чат</div>
+  <div style="font-size:12px;color:#949ba4;">Поддерживаются фото, видео и документы</div>
+</div>
+
+<div id="hgUpdateBanner">
+  <div style="flex:1;min-width:0;">
+    <div id="hgUpdateTitle" style="font-weight:700;">Доступно обновление HYPERCHAT</div>
+    <div id="hgUpdateDesc" style="font-size:11px;color:#949ba4;margin-top:2px;">Загрузка новой версии...</div>
+  </div>
+  <button type="button" id="hgUpdateActionBtn" class="hidden px-3 py-1.5 rounded-xl hg-accent-bg text-white text-xs font-bold">Обновить</button>
+</div>
+
 <script id="hgDesktopBridge">
 (function () {
-  // Desktop unread badge sync with Electron main process
+  const isDesk = !!(window.hgDesktop && window.hgDesktop.isDesktop);
+
+  // 1. Compact mini-mode on narrow desktop window
+  function checkMiniMode() {
+    if (!isDesk) return;
+    const isMini = window.innerWidth >= 480 && window.innerWidth < 768;
+    document.body.classList.toggle('hg-desktop-mini', isMini);
+    if (isMini) {
+      document.getElementById('leftSidebar')?.classList.remove('hidden');
+      document.getElementById('chatArea')?.classList.remove('hidden');
+      document.getElementById('chatArea')?.classList.add('flex');
+    }
+  }
+  window.addEventListener('resize', checkMiniMode);
+  setTimeout(checkMiniMode, 300);
+
+  // 2. Sync unread count to Windows tray & taskbar
   let lastBadgeCount = -1;
   function syncDesktopTrayBadge() {
-    if (!window.hgDesktop || !window.hgDesktop.setUnreadCount) return;
+    if (!isDesk || !window.hgDesktop.setUnreadCount) return;
     let total = 0;
     document.querySelectorAll('#chatList .hg-accent-bg').forEach(el => {
       const n = parseInt((el.textContent || '').replace('+', ''), 10);
@@ -9103,9 +9193,108 @@ setInterval(drawer, 1500);
   }
   setInterval(syncDesktopTrayBadge, 1500);
 
-  // Native Desktop Notifications when window is unfocused/minimized
+  // 3. Clipboard screenshot paste (Ctrl+V) into chat
+  document.addEventListener('paste', (e) => {
+    const items = e.clipboardData && e.clipboardData.items;
+    if (!items) return;
+    for (let i = 0; i < items.length; i++) {
+      const item = items[i];
+      if (item.kind === 'file') {
+        const file = item.getAsFile();
+        if (!file) continue;
+        e.preventDefault();
+        if (file.type && (file.type.startsWith('image/') || file.type.startsWith('video/'))) {
+          const inp = document.getElementById('mediaFileInput');
+          if (inp && window.handleChatMediaSelect) {
+            window.handleChatMediaSelect({ target: { files: [file] } });
+          }
+        } else {
+          const docInp = document.getElementById('docFileInput');
+          if (docInp && window.handleChatDocSelect) {
+            window.handleChatDocSelect({ target: { files: [file] } });
+          }
+        }
+        break;
+      }
+    }
+  });
+
+  // 4. Drag & Drop files onto Desktop window
+  let dragCounter = 0;
+  const dropOverlay = document.getElementById('hgDropOverlay');
+  window.addEventListener('dragenter', (e) => {
+    if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files')) {
+      dragCounter++;
+      dropOverlay?.classList.add('active');
+    }
+  });
+  window.addEventListener('dragleave', () => {
+    dragCounter = Math.max(0, dragCounter - 1);
+    if (dragCounter === 0) dropOverlay?.classList.remove('active');
+  });
+  window.addEventListener('dragover', (e) => {
+    if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files')) {
+      e.preventDefault();
+    }
+  });
+  window.addEventListener('drop', (e) => {
+    dragCounter = 0;
+    dropOverlay?.classList.remove('active');
+    const files = e.dataTransfer && e.dataTransfer.files;
+    if (!files || !files.length) return;
+    e.preventDefault();
+    const file = files[0];
+    if (file.type && (file.type.startsWith('image/') || file.type.startsWith('video/'))) {
+      if (window.handleChatMediaSelect) window.handleChatMediaSelect({ target: { files: [file] } });
+    } else {
+      if (window.handleChatDocSelect) window.handleChatDocSelect({ target: { files: [file] } });
+    }
+  });
+
+  // 5. Desktop shortcuts: Ctrl+L lock screen, Esc hide window if nothing open
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'l') {
+      if (window.lockScreenNow) {
+        e.preventDefault();
+        window.lockScreenNow();
+      }
+    }
+  });
+
+  // 6. Electron IPC handlers: Global Mic Mute, System Lock auto-PIN, Auto-Updater
+  if (isDesk && window.hgDesktop.onEvent) {
+    window.hgDesktop.onEvent((channel, payload) => {
+      if (channel === 'hg:toggle-mute') {
+        if (window.toggleCallMute) window.toggleCallMute();
+      } else if (channel === 'hg:system-lock') {
+        if (window.lockScreenNow) window.lockScreenNow();
+      } else if (channel === 'hg:update-status') {
+        const banner = document.getElementById('hgUpdateBanner');
+        const titleEl = document.getElementById('hgUpdateTitle');
+        const descEl = document.getElementById('hgUpdateDesc');
+        const btn = document.getElementById('hgUpdateActionBtn');
+        if (!banner || !payload) return;
+        if (payload.state === 'available') {
+          titleEl.textContent = `Обновление v${payload.version || ''}`;
+          descEl.textContent = 'Скачивается в фоне...';
+          btn.classList.add('hidden');
+          banner.classList.add('show');
+        } else if (payload.state === 'progress') {
+          descEl.textContent = `Загружено ${Math.round(payload.percent || 0)}%...`;
+          banner.classList.add('show');
+        } else if (payload.state === 'downloaded') {
+          titleEl.textContent = `Обновление v${payload.version || ''} готово`;
+          descEl.textContent = 'Нажмите, чтобы перезапустить и установить';
+          btn.classList.remove('hidden');
+          btn.onclick = () => window.hgDesktop.installUpdate && window.hgDesktop.installUpdate();
+          banner.classList.add('show');
+        }
+      }
+    });
+  }
+
   if ('Notification' in window && Notification.permission === 'default') {
-    setTimeout(() => { try { Notification.requestPermission(); } catch (e) {} }, 2500);
+    setTimeout(() => { try { Notification.requestPermission(); } catch (e) {} }, 2000);
   }
 })();
 </script>

@@ -2,15 +2,17 @@
   "name": "hyperchat-desktop",
   "productName": "HYPERCHAT",
   "version": "1.0.0",
-  "description": "HYPERCHAT Desktop — нативный клиент мессенджера в стиле Telegram Desktop",
+  "description": "HYPERCHAT Desktop — нативный клиент мессенджера с автообновлениями",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "build": "electron-builder --win --x64",
-    "build:portable": "electron-builder --win portable --x64"
+    "build": "electron-builder --win --x64"
   },
   "author": "HYPERCHAT",
   "license": "MIT",
+  "dependencies": {
+    "electron-updater": "^6.3.9"
+  },
   "devDependencies": {
     "electron": "^33.2.0",
     "electron-builder": "^25.1.8"
@@ -21,13 +23,20 @@
     "directories": {
       "output": "dist"
     },
+    "publish": [
+      {
+        "provider": "github",
+        "releaseType": "release"
+      }
+    ],
     "files": [
       "main.js",
       "preload.js",
       "index.html",
-      "icon.svg"
+      "icon.png"
     ],
     "win": {
+      "icon": "icon.png",
       "target": [
         {
           "target": "nsis",
@@ -41,15 +50,18 @@
             "x64"
           ]
         }
-      ],
-      "artifactName": "${productName}-Setup-${version}.${ext}"
+      ]
     },
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "HYPERCHAT"
+      "shortcutName": "HYPERCHAT",
+      "artifactName": "HYPERCHAT-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "HYPERCHAT-Portable-${version}.${ext}"
     }
   }
 }

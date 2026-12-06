@@ -3,5 +3,11 @@ const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('hgDesktop', {
   isDesktop: true,
   platform: process.platform,
-  setUnreadCount: (count) => ipcRenderer.send('hg:set-unread', count)
+  setUnreadCount: (count) => ipcRenderer.send('hg:set-unread', count),
+  installUpdate: () => ipcRenderer.send('hg:install-update'),
+  onEvent: (callback) => {
+    ipcRenderer.on('hg:event', (_event, data) => {
+      if (data && data.channel) callback(data.channel, data.payload);
+    });
+  }
 });

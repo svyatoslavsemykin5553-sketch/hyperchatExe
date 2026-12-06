@@ -1,11 +1,13 @@
-const { app, BrowserWindow, Tray, Menu, nativeImage, ipcMain, shell, session, desktopCapturer } = require('electron');
+const { app, BrowserWindow, Tray, Menu, nativeImage, ipcMain, shell, session, desktopCapturer, globalShortcut, powerMonitor, dialog } = require('electron');
 const path = require('path');
+const { autoUpdater } = require('electron-updater');
 
 let mainWindow = null;
 let tray = null;
 let isQuitting = false;
+let currentUnread = 0;
 
-// Гарантируем запуск только одного экземпляра программы (как в Telegram Desktop)
+// Защита от запуска дубликатов программы (как в Telegram Desktop)
 const gotTheLock = app.requestSingleInstanceLock();
 if (!gotTheLock) {
   app.quit();
@@ -19,21 +21,71 @@ if (!gotTheLock) {
   });
 }
 
-// Иконка приложения (PNG DataURL 64x64 для трея и окна)
 function createAppIcon(unreadCount = 0) {
+  const badge = unreadCount > 0
+    ? `<circle cx="50" cy="14" r="12" fill="#ef4444"/><text x="50" y="18.5" text-anchor="middle" font-family="Arial, sans-serif" font-weight="bold" font-size="12" fill="#ffffff">${unreadCount > 9 ? '9+' : unreadCount}</text>`
+    : '';
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
     <rect x="4" y="4" width="56" height="56" rx="16" fill="#4f46e5"/>
     <text x="32" y="42" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="30" fill="#ffffff">H</text>
-    ${unreadCount > 0 ? `<circle cx="50" cy="14" r="11" fill="#ef4444"/><text x="50" y="18" text-anchor="middle" font-family="Arial, sans-serif" font-weight="bold" font-size="12" fill="#ffffff">${unreadCount > 9 ? '9+' : unreadCount}</text>` : ''}
+    ${badge}
   </svg>`;
   return nativeImage.createFromDataURL('data:image/svg+xml;base64,' + Buffer.from(svg).toString('base64'));
+}
+
+function sendToRenderer(channel, payload) {
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.webContents.send('hg:event', { channel, payload });
+  }
+}
+
+function setupAutoUpdater() {
+  if (!app.isPackaged) return;
+  autoUpdater.autoDownload = true;
+  autoUpdater.autoInstallOnAppQuit = true;
+
+  autoUpdater.on('update-available', (info) => {
+    sendToRenderer('hg:update-status', { state: 'available', version: info.version });
+  });
+
+  autoUpdater.on('download-progress', (progress) => {
+    sendToRenderer('hg:update-status', { state: 'progress', percent: progress.percent });
+  });
+
+  autoUpdater.on('update-downloaded', (info) => {
+    sendToRenderer('hg:update-status', { state: 'downloaded', version: info.version });
+  });
+
+  autoUpdater.on('error', (err) => {
+    console.warn('AutoUpdater error:', err && err.message ? err.message : err);
+  });
+
+  setTimeout(() => {
+    autoUpdater.checkForUpdatesAndNotify().catch(() => {});
+  }, 4000);
+
+  // Проверка обновлений каждые 2 часа
+  setInterval(() => {
+    autoUpdater.checkForUpdatesAndNotify().catch(() => {});
+  }, 2 * 60 * 60 * 1000);
+}
+
+function toggleMainWindow() {
+  if (!mainWindow) return;
+  if (mainWindow.isVisible() && mainWindow.isFocused()) {
+    mainWindow.hide();
+  } else {
+    if (mainWindow.isMinimized()) mainWindow.restore();
+    mainWindow.show();
+    mainWindow.focus();
+  }
 }
 
 function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1180,
     height: 780,
-    minWidth: 420,
+    minWidth: 480,
     minHeight: 560,
     title: 'HYPERCHAT',
     backgroundColor: '#121110',
@@ -48,14 +100,14 @@ function createWindow() {
     }
   });
 
-  // Разрешаем доступ к микрофону, камере и уведомлениям для звонков и голосовых
-  session.defaultSession.setPermissionRequestHandler((webContents, permission, callback) => {
+  // Разрешения для звонков, микрофона, камеры и уведомлений
+  session.defaultSession.setPermissionRequestHandler((_wc, permission, callback) => {
     const allowed = ['media', 'audioCapture', 'videoCapture', 'notifications', 'clipboard-read', 'clipboard-sanitized-write', 'display-capture'];
     callback(allowed.includes(permission));
   });
 
-  // Поддержка демонстрации экрана в WebRTC звонках на ПК
-  session.defaultSession.setDisplayMediaRequestHandler((request, callback) => {
+  // Выбор окна или экрана для демонстрации в WebRTC-звонках
+  session.defaultSession.setDisplayMediaRequestHandler((_request, callback) => {
     desktopCapturer.getSources({ types: ['screen', 'window'] }).then((sources) => {
       if (sources && sources.length > 0) {
         callback({ video: sources[0], audio: 'loopback' });
@@ -65,13 +117,18 @@ function createWindow() {
     }).catch(() => callback({}));
   });
 
+  // Папка сохранений (Downloads)
+  session.defaultSession.on('will-download', (_event, item) => {
+    const saveDir = path.join(app.getPath('downloads'), 'HYPERCHAT');
+    item.setSavePath(path.join(saveDir, item.getFilename()));
+  });
+
   mainWindow.loadFile('index.html');
 
   mainWindow.once('ready-to-show', () => {
     mainWindow.show();
   });
 
-  // Внешние ссылки открываем в системном браузере
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
     if (url.startsWith('http://') || url.startsWith('https://')) {
       shell.openExternal(url);
@@ -80,7 +137,7 @@ function createWindow() {
     return { action: 'allow' };
   });
 
-  // Сворачивание в трей при закрытии окна (как у Telegram Desktop)
+  // Сворачивание в трей при нажатии на крестик
   mainWindow.on('close', (event) => {
     if (!isQuitting) {
       event.preventDefault();
@@ -93,38 +150,57 @@ function createTray() {
   tray = new Tray(createAppIcon(0));
   tray.setToolTip('HYPERCHAT');
 
-  const updateMenu = () => {
-    const contextMenu = Menu.buildFromTemplate([
-      {
-        label: 'Открыть HYPERCHAT',
-        click: () => {
-          if (mainWindow) {
-            mainWindow.show();
-            mainWindow.focus();
-          }
-        }
-      },
-      {
-        label: 'Запускать при старте Windows',
-        type: 'checkbox',
-        checked: app.getLoginItemSettings().openAtLogin,
-        click: (menuItem) => {
-          app.setLoginItemSettings({ openAtLogin: menuItem.checked });
-        }
-      },
-      { type: 'separator' },
-      {
-        label: 'Выйти из HYPERCHAT',
-        click: () => {
-          isQuitting = true;
-          app.quit();
+  const buildTrayMenu = () => Menu.buildFromTemplate([
+    {
+      label: 'Открыть HYPERCHAT (Ctrl+Alt+H)',
+      click: () => {
+        if (mainWindow) {
+          mainWindow.show();
+          mainWindow.focus();
         }
       }
-    ]);
-    tray.setContextMenu(contextMenu);
-  };
+    },
+    {
+      label: 'Вкл/Выкл микрофон (Ctrl+Shift+M)',
+      click: () => sendToRenderer('hg:toggle-mute', {})
+    },
+    {
+      label: 'Открыть папку загрузок',
+      click: () => {
+        const saveDir = path.join(app.getPath('downloads'), 'HYPERCHAT');
+        shell.openPath(saveDir);
+      }
+    },
+    { type: 'separator' },
+    {
+      label: 'Запускать при старте Windows',
+      type: 'checkbox',
+      checked: app.getLoginItemSettings().openAtLogin,
+      click: (menuItem) => {
+        app.setLoginItemSettings({ openAtLogin: menuItem.checked });
+      }
+    },
+    {
+      label: 'Проверить обновления',
+      click: () => {
+        if (app.isPackaged) {
+          autoUpdater.checkForUpdatesAndNotify().catch(() => {});
+        } else {
+          dialog.showMessageBox({ message: 'Проверка обновлений работает в собранном .exe приложении.' });
+        }
+      }
+    },
+    { type: 'separator' },
+    {
+      label: 'Выйти из HYPERCHAT',
+      click: () => {
+        isQuitting = true;
+        app.quit();
+      }
+    }
+  ]);
 
-  updateMenu();
+  tray.setContextMenu(buildTrayMenu());
   tray.on('click', () => {
     if (!mainWindow) return;
     if (mainWindow.isVisible()) {
@@ -138,6 +214,7 @@ function createTray() {
 
 ipcMain.on('hg:set-unread', (_event, count) => {
   const n = Number(count) || 0;
+  currentUnread = n;
   if (tray) {
     tray.setImage(createAppIcon(n));
     tray.setToolTip(n > 0 ? `HYPERCHAT (${n} непрочитанных)` : 'HYPERCHAT');
@@ -147,12 +224,40 @@ ipcMain.on('hg:set-unread', (_event, count) => {
   }
 });
 
+ipcMain.on('hg:install-update', () => {
+  if (app.isPackaged) {
+    isQuitting = true;
+    autoUpdater.quitAndInstall();
+  }
+});
+
 app.whenReady().then(() => {
   if (process.platform === 'win32') {
     app.setAppUserModelId('com.hyperchat.desktop');
   }
   createWindow();
   createTray();
+  setupAutoUpdater();
+
+  // Глобальные горячие клавиши (работают даже поверх игр и других программ)
+  globalShortcut.register('CommandOrControl+Alt+H', () => {
+    toggleMainWindow();
+  });
+  globalShortcut.register('CommandOrControl+Shift+M', () => {
+    sendToRenderer('hg:toggle-mute', {});
+  });
+
+  // Автоблокировка PIN-экраном при блокировке Windows (Win+L) или переходе в сон
+  powerMonitor.on('lock-screen', () => {
+    sendToRenderer('hg:system-lock', {});
+  });
+  powerMonitor.on('suspend', () => {
+    sendToRenderer('hg:system-lock', {});
+  });
+});
+
+app.on('will-quit', () => {
+  globalShortcut.unregisterAll();
 });
 
 app.on('before-quit', () => {

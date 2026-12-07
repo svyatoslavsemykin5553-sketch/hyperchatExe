@@ -845,12 +845,20 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
               </button>
             </div>
 
-<div id="composerNormalPill" class="flex-1 min-w-0 flex items-end gap-1.5">            <!-- Анимированная панель записи голосового в стиле Telegram -->
-            <div id="voiceRecordingBar" class="hidden hg-rec-bar">
-              <span class="hg-rec-dot"></span>
-              <span id="voiceRecTimer" class="hg-rec-timer">0:00</span>
-              <div id="voiceRecWave" class="hg-rec-wave"><canvas id="voiceRecCanvas" class="hg-rec-canvas"></canvas></div>
-              <button type="button" onclick="cancelVoiceRecording()" title="Отменить запись" class="hg-rec-cancel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg><span>Отмена</span></button>
+<div id="composerNormalPill" class="flex-1 min-w-0 flex items-end gap-1.5">            <!-- Премиум панель записи голосового сообщения (Telegram Desktop + Live Spectrum) -->
+            <div id="voiceRecordingBar" class="hidden hg-rec-bar hg-tg-desk-rec">
+              <div class="hg-rec-left">
+                <span class="hg-rec-dot"></span>
+                <span id="voiceRecTimer" class="hg-rec-timer">00:00,0</span>
+              </div>
+              <div id="voiceRecWave" class="hg-rec-wave">
+                ${' '.join([f'<span class="hg-rec-bar-item is-anim" style="animation-delay:{(i%8)*0.07:.2f}s"></span>' for i in range(32)])}
+              </div>
+              <div id="voiceRecHint" class="hg-rec-hint">Нажмите Отмена или отпустите курсор вне поля</div>
+              <button type="button" onclick="cancelVoiceRecording()" title="Отменить запись" class="hg-rec-cancel">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                <span>Отмена</span>
+              </button>
             </div>
 
             <!-- Единая современная капсула ввода в стиле Discord / Telegram -->
@@ -945,9 +953,22 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
 
             </div>
 
-            <div class="hg-voice-send-wrap">
+            <div id="hgVoiceSendWrap" class="hg-voice-send-wrap relative flex items-center justify-center">
+              <!-- Всплывающая капсула замка / быстрой отправки как в Telegram Desktop -->
+              <div id="voiceLockPill" class="hidden hg-voice-lock-pill">
+                <div class="hg-lock-icon" title="Запись закреплена">
+                  <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2a5 5 0 00-5 5v3H6a2 2 0 00-2 2v8a2 2 0 002 2h12a2 2 0 002-2v-8a2 2 0 00-2-2h-1V7a5 5 0 00-5-5zm-3 5a3 3 0 116 0v3H9V7z"/></svg>
+                </div>
+                <button type="button" onclick="handleMainActionBtn()" title="Отправить сейчас" class="hg-lock-send-up">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>
+                </button>
+              </div>
+              <!-- Живая органическая аура звука вокруг кнопки -->
+              <span id="voiceAuraOuter" class="hidden hg-voice-aura-outer"></span>
+              <span id="voiceAuraBlob" class="hidden hg-voice-aura"></span>
+              <span id="voiceAuraRipple" class="hidden hg-voice-ripple"></span>
               <button id="btnMainSend" onclick="handleMainActionBtn()" title="Отправить" class="relative z-10 w-12 h-12 rounded-full hg-accent-bg text-white flex items-center justify-center transition active:scale-95 flex-shrink-0">
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+                <svg id="btnMainSendIcon" class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
               </button>
             </div>
           </div>
@@ -1645,80 +1666,8 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       return (bytes / (1024 * 1024)).toFixed(1) + ' МБ';
     }
 
-    // ===== Звонки в истории чата =====
-    function hgFmtCallDur(sec) {
-      sec = Math.max(0, Math.round(Number(sec) || 0));
-      const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
-      return h ? `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}` : `${m}:${String(s).padStart(2, '0')}`;
-    }
-    function hgCallInfo(msg) {
-      const l = msg && msg.callLog;
-      if (!l) return null;
-      const mine = l.from === currentUserId;
-      const z = l.isVideo ? 'видеозвонок' : 'звонок';
-      const dur = l.durationSec > 0 ? hgFmtCallDur(l.durationSec) : '';
-      let kind, title, sub;
-      switch (l.status) {
-        case 'ended':
-          kind = mine ? 'out' : 'in';
-          title = (mine ? 'Исходящий ' : 'Входящий ') + z;
-          sub = dur ? 'Длительность ' + dur : 'Завершён';
-          break;
-        case 'missed':
-          if (mine) { kind = 'noanswer'; title = 'Исходящий ' + z; sub = 'Нет ответа'; }
-          else { kind = 'missed'; title = 'Пропущенный ' + z; sub = 'Вы не ответили'; }
-          break;
-        case 'cancelled':
-          if (mine) { kind = 'noanswer'; title = 'Отменённый ' + z; sub = 'Вы отменили вызов'; }
-          else { kind = 'missed'; title = 'Пропущенный ' + z; sub = 'Звонок отменён'; }
-          break;
-        case 'declined':
-          if (mine) { kind = 'declined'; title = 'Исходящий ' + z; sub = 'Собеседник отклонил'; }
-          else { kind = 'declined'; title = 'Отклонённый ' + z; sub = 'Вы отклонили'; }
-          break;
-        case 'busy':
-          if (mine) { kind = 'noanswer'; title = 'Исходящий ' + z; sub = 'Абонент занят'; }
-          else { kind = 'missed'; title = 'Пропущенный ' + z; sub = 'Вы были заняты'; }
-          break;
-        default:
-          kind = 'noanswer'; title = (mine ? 'Исходящий ' : 'Входящий ') + z; sub = '';
-      }
-      return { kind, title, sub, mine, isVideo: !!l.isVideo, preview: '📞 ' + title + (dur ? ' · ' + dur : '') };
-    }
-    function hgCallRowHtml(msg, isNewMsg, chat) {
-      const ci = hgCallInfo(msg);
-      if (!ci) return '';
-      const phone = '<path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>';
-      const cam = '<path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.55-2.28A1 1 0 0121 8.62v6.76a1 1 0 01-1.45.9L15 14M5 6h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2z"/>';
-      const arrows = {
-        out: '<path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M9 7h8v8"/>',
-        in: '<path stroke-linecap="round" stroke-linejoin="round" d="M17 7L7 17M15 17H7V9"/>',
-        missed: '<path stroke-linecap="round" stroke-linejoin="round" d="M17 7L7 17M15 17H7V9"/>',
-        declined: '<path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6L6 18"/>',
-        noanswer: '<path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M9 7h8v8"/>'
-      };
-      const time = (settings.showTimestamps && msg.timestamp) ? formatTime(msg.timestamp) : '';
-      const canCall = chat && chat.type === 'dm' && !chat.isSavedChat;
-      const backTitle = ci.kind === 'missed' || ci.kind === 'declined' ? 'Перезвонить' : 'Позвонить ещё раз';
-      return `
-        <div id="msg_${escapeHtml(msg.id)}" class="hg-call-row ${isNewMsg ? 'msg-animate' : ''}">
-          <div class="hg-call-card is-${ci.kind}">
-            <span class="hg-call-ico">
-              <svg class="main" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">${ci.isVideo ? cam : phone}</svg>
-              <span class="hg-call-badge"><svg fill="none" stroke="currentColor" stroke-width="3.2" viewBox="0 0 24 24">${arrows[ci.kind] || arrows.out}</svg></span>
-            </span>
-            <div class="hg-call-txt">
-              <div class="hg-call-title">${escapeHtml(ci.title)}</div>
-              <div class="hg-call-sub">${ci.sub ? `<span>${escapeHtml(ci.sub)}</span>` : ''}${(ci.sub && time) ? '<span class="hg-call-dot">•</span>' : ''}${time ? `<span>${escapeHtml(time)}</span>` : ''}</div>
-            </div>
-            ${canCall ? `<button type="button" class="hg-call-back" title="${backTitle}" onclick="event.stopPropagation(); callActiveChat(${ci.isVideo ? 'true' : 'false'})"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">${ci.isVideo ? cam : phone}</svg></button>` : ''}
-          </div>
-        </div>`;
-    }
-
     function getMessagePreviewText(msg) {
       if (!msg) return '';
-      if (msg.callLog) { const ci = hgCallInfo(msg); return ci ? ci.preview : '📞 Звонок'; }
       if (msg.poll?.question) return `📊 Опрос: ${msg.poll.question}`;
       if (msg.voice) return `🎤 Голосовое (${msg.voice.durationSec || 1} сек)`;
       const prefix = msg.media?.type === 'image' ? '📷 Фото' : (msg.media?.type === 'video' ? '🎬 Видео' : '');
@@ -4344,36 +4293,6 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       buf.forEach(c => call.pc.addIceCandidate(c).catch(() => {}));
     }
 
-    // Записывает звонок в историю DM-чата (как служебное сообщение с callLog)
-    function hgLogCall(c) {
-      if (!c || !currentUserId) return;
-      let reason = c.endReason || (c.connectedAt ? 'ended' : '');
-      if (!reason) return;
-      if (c.connectedAt) reason = 'ended';
-      else if (reason === 'ended') reason = 'cancelled';
-      if (c.role === 'caller' && !c.callDocCreated) return;
-      const callerId = c.role === 'caller' ? currentUserId : c.peerId;
-      const calleeId = c.role === 'caller' ? c.peerId : currentUserId;
-      if (!callerId || !calleeId) return;
-      const pair = [callerId, calleeId].sort();
-      const chatId = `dm_${pair[0]}_${pair[1]}`;
-      const id = 'm_call_' + c.id;
-      const durationSec = c.connectedAt ? Math.max(1, Math.round((Date.now() - c.connectedAt) / 1000)) : 0;
-      const taken = reason === 'ended' || reason === 'declined';
-      const send = async () => {
-        if (!chatsMap[chatId]) await dbSet('hg_chats', chatId, { id: chatId, type: 'dm', participants: pair, createdAt: Date.now() });
-        await dbSet('hg_messages', id, {
-          id, chatId, senderId: callerId, text: '',
-          callLog: { callId: c.id, from: callerId, to: calleeId, status: reason, durationSec, isVideo: !!c.isVideo },
-          reactions: {}, timestamp: Date.now(),
-          readBy: taken ? [callerId, calleeId] : [callerId],
-          views: [], quiet: true
-        });
-      };
-      if (c.role === 'caller') send().catch(e => console.warn('call log:', e));
-      else setTimeout(() => { if (!messagesList.some(m => m.id === id)) send().catch(() => {}); }, 4500);
-    }
-
     function finishCall(msg) {
       const c = call;
       call = null;
@@ -4383,7 +4302,6 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       updateLocalVideoBox(null);
       updateRemoteVideoBox(null);
       if (!c) return;
-      try { hgLogCall(c); } catch (e) { console.warn(e); }
       clearTimeout(c.ringTimeout); clearTimeout(c.incomingTimeout); clearInterval(c.timer);
       try { c.pc && c.pc.close(); } catch (e) {}
       try { c.stream && c.stream.getTracks().forEach(t => t.stop()); } catch (e) {}
@@ -4398,7 +4316,6 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       if (!call) return;
       const c = call;
       const status = (c.role === 'callee' && !c.connectedAt) ? 'declined' : 'ended';
-      c.endReason = c.connectedAt ? 'ended' : (c.role === 'callee' ? 'declined' : 'cancelled');
       dbUpdate('hg_calls', c.id, { status }).catch(() => {});
       finishCall(typeof msg === 'string' ? msg : '');
     };
@@ -4502,7 +4419,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       if (settings.blockedUsers.includes(peerId)) return showToast('Пользователь в чёрном списке', 'error');
       if (!usersMap[peerId]) return;
       const id = 'call_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
-      const c = call = { id, role: 'caller', peerId, isVideo: !!(withVideo || withScreen), iceN: 0, iceIds: [], pc: null, stream: null, camStream: null, screenStream: null, videoSender: null };
+      const c = call = { id, role: 'caller', peerId, iceN: 0, iceIds: [], pc: null, stream: null, camStream: null, screenStream: null, videoSender: null };
       showCallOverlay(peerId, 'calling', withVideo || withScreen);
       try {
         const audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -4545,7 +4462,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
         updateCallDiag({ sig: 'offer_sent' });
         startRing();
         c.ringTimeout = setTimeout(() => {
-          if (call === c && !c.connectedAt) { c.endReason = 'missed'; dbUpdate('hg_calls', id, { status: 'missed' }).catch(() => {}); finishCall('Нет ответа'); }
+          if (call === c && !c.connectedAt) { dbUpdate('hg_calls', id, { status: 'missed' }).catch(() => {}); finishCall('Нет ответа'); }
         }, CALL_RING_MS);
       } catch (e) {
         console.warn('startCall:', e);
@@ -4643,11 +4560,11 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       if (!call) {
         if (d.to !== currentUserId || d.status !== 'ringing' || !fresh) return;
         if (settings.blockedUsers.includes(d.from)) return;
-        const c = call = { id: d.id, role: 'callee', peerId: d.from, offer: d.offer, isVideo: !!d.isVideo, iceN: 0, iceIds: [], pc: null, stream: null, camStream: null, screenStream: null, videoSender: null };
+        const c = call = { id: d.id, role: 'callee', peerId: d.from, offer: d.offer, iceN: 0, iceIds: [], pc: null, stream: null, camStream: null, screenStream: null, videoSender: null };
         showCallOverlay(d.from, 'incoming', !!d.isVideo);
         startRing();
         if (navigator.vibrate) { try { navigator.vibrate([300, 200, 300]); } catch (e) {} }
-        c.incomingTimeout = setTimeout(() => { if (call === c && !c.pc) { c.endReason = 'missed'; finishCall(); } }, CALL_RING_MS);
+        c.incomingTimeout = setTimeout(() => { if (call === c && !c.pc) finishCall(); }, CALL_RING_MS);
         return;
       }
       if (d.id !== call.id) {
@@ -4695,10 +4612,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
           await call.pc.setRemoteDescription(JSON.parse(d.renegAnswer));
         } catch (e) { console.warn('Reneg set answer error:', e); }
       }
-      if (CALL_END_TEXT[d.status]) {
-        if (!call.endReason) call.endReason = d.status === 'ended' ? (call.connectedAt ? 'ended' : 'cancelled') : d.status;
-        finishCall(CALL_END_TEXT[d.status]);
-      }
+      if (CALL_END_TEXT[d.status]) finishCall(CALL_END_TEXT[d.status]);
     }
 
     function stopCallListeners() {
@@ -5726,12 +5640,9 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
           `;
         }
 
-        if (msg.callLog) return `${dateDividerHtml}${hgCallRowHtml(msg, isNewMsg, chat)}`;
-
         // Discord message grouping: group consecutive messages by same sender within 5 minutes without reply/day break
         const isGrouped = !showDateDivider
           && prevMsg
-          && !prevMsg.callLog
           && prevMsg.senderId === msg.senderId
           && !msg.replyToId
           && !msg.forwardedFrom
@@ -5820,9 +5731,8 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
             const durSec = Number(msg.voice.durationSec || 1);
             let seed = 0;
             for (let k = 0; k < safeId.length; k++) seed = (seed * 31 + safeId.charCodeAt(k)) >>> 0;
-            const realWave = Array.isArray(msg.voice.wave) && msg.voice.wave.length ? msg.voice.wave : null;
-            const barsHtml = Array.from({ length: realWave ? realWave.length : 28 }, (_, idx) => {
-              const h = realWave ? Math.max(14, Math.min(100, Number(realWave[idx]) || 14)) : 24 + (((seed >> (idx % 16)) + idx * 19) % 76);
+            const barsHtml = Array.from({ length: 28 }, (_, idx) => {
+              const h = 24 + (((seed >> (idx % 16)) + idx * 19) % 76);
               return `<span class="hg-tg-bar" style="height:${h}%;animation-delay:${(idx % 6) * 0.08}s"></span>`;
             }).join('');
             return `
@@ -6276,120 +6186,6 @@ window.__hgSeekVoice = function(e, msgId) {
   updateVoiceBarsProgress(msgId, ratio);
 };
 
-    // ===== Анимация записи голосового (стиль Telegram) =====
-    let voiceWaveSamples = [];
-    let voiceLeaveTimer = null;
-    function hgPackWave(samples, n = 32) {
-      if (!samples || !samples.length) return null;
-      const out = [];
-      for (let i = 0; i < n; i++) {
-        const a = Math.floor(i * samples.length / n);
-        const b = Math.max(a + 1, Math.floor((i + 1) * samples.length / n));
-        let m = 0;
-        for (let k = a; k < b && k < samples.length; k++) m = Math.max(m, samples[k]);
-        out.push(m);
-      }
-      const mx = Math.max(0.08, ...out);
-      return out.map(v => Math.max(14, Math.round(v / mx * 100)));
-    }
-    function hgStartRecVisuals(stream) {
-      const wrap = document.querySelector('.hg-voice-send-wrap');
-      const canvas = document.getElementById('voiceRecCanvas');
-      let analyser = null, td = null;
-      try {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (AC) {
-          voiceAnalyserCtx = new AC();
-          const srcNode = voiceAnalyserCtx.createMediaStreamSource(stream);
-          analyser = voiceAnalyserCtx.createAnalyser();
-          analyser.fftSize = 512;
-          analyser.smoothingTimeConstant = 0.55;
-          srcNode.connect(analyser);
-          td = new Uint8Array(analyser.fftSize);
-        }
-      } catch (e) { analyser = null; }
-
-      let aura = null;
-      if (wrap) {
-        wrap.querySelectorAll('.hg-voice-aura, .hg-voice-ripple').forEach(n => n.remove());
-        const r1 = document.createElement('span'); r1.className = 'hg-voice-ripple';
-        const r2 = document.createElement('span'); r2.className = 'hg-voice-ripple r2';
-        aura = document.createElement('span'); aura.className = 'hg-voice-aura'; aura.id = 'voiceAuraBlob';
-        wrap.prepend(r1, r2, aura);
-        wrap.classList.add('is-rec');
-      }
-      document.getElementById('btnMainSend')?.classList.add('is-rec');
-
-      const ctx = canvas ? canvas.getContext('2d') : null;
-      let W = 0, H = 0, dpr = 1;
-      const fit = () => {
-        if (!canvas) return;
-        dpr = Math.min(2, window.devicePixelRatio || 1);
-        const r = canvas.getBoundingClientRect();
-        W = Math.max(1, Math.round(r.width * dpr));
-        H = Math.max(1, Math.round(r.height * dpr));
-        canvas.width = W; canvas.height = H;
-      };
-      fit();
-      const color = (canvas && getComputedStyle(canvas).getPropertyValue('--md-p').trim()) || '#d0bcff';
-
-      const INTERVAL = 55;
-      const bars = [];
-      let cur = 0;
-      const t0 = performance.now();
-      let lastPush = t0;
-
-      const readLevel = () => {
-        if (analyser) {
-          analyser.getByteTimeDomainData(td);
-          let s = 0;
-          for (let i = 0; i < td.length; i++) { const v = (td[i] - 128) / 128; s += v * v; }
-          const rms = Math.sqrt(s / td.length);
-          return Math.min(1, Math.pow(rms * 5.2, 0.75));
-        }
-        return 0.2 + 0.14 * Math.sin((performance.now() - t0) / 170);
-      };
-
-      const draw = (now) => {
-        if (!ctx) return;
-        const cw = Math.round(canvas.clientWidth * dpr);
-        if (cw && cw !== W) fit();
-        ctx.clearRect(0, 0, W, H);
-        const bw = 3 * dpr, st = 6 * dpr;
-        const prog = Math.min(1, (now - lastPush) / INTERVAL);
-        const n = Math.ceil(W / st) + 2;
-        ctx.fillStyle = color;
-        for (let j = 0; j < n; j++) {
-          const x = W - bw - (j + prog) * st;
-          if (x < -bw) break;
-          const idx = bars.length - 1 - j;
-          const a = idx >= 0 ? bars[idx] : 0;
-          const h = Math.max(3 * dpr, a * H * 0.94);
-          ctx.globalAlpha = 0.3 + 0.7 * Math.min(1, Math.max(0, x / W));
-          ctx.beginPath();
-          if (ctx.roundRect) ctx.roundRect(x, (H - h) / 2, bw, h, bw / 2); else ctx.rect(x, (H - h) / 2, bw, h);
-          ctx.fill();
-        }
-        ctx.globalAlpha = 1;
-      };
-
-      const tick = (now) => {
-        if (!isRecordingVoice) return;
-        const target = readLevel();
-        cur += (target - cur) * (target > cur ? 0.55 : 0.16);
-        if (aura) aura.style.setProperty('--voice-scale', (1 + Math.min(0.55, cur * 0.7)).toFixed(3));
-        if (now - lastPush >= INTERVAL) {
-          lastPush = now - ((now - lastPush) % INTERVAL);
-          bars.push(cur);
-          voiceWaveSamples.push(cur);
-          if (bars.length > 600) bars.shift();
-        }
-        draw(now);
-        voiceRafId = requestAnimationFrame(tick);
-      };
-      voiceRafId = requestAnimationFrame(tick);
-    }
-
     let voiceTimerInterval = null;
     let voiceRafId = null;
     let voiceAnalyserCtx = null;
@@ -6404,7 +6200,7 @@ window.__hgSeekVoice = function(e, msgId) {
       sendMessage();
     };
 
-    function stopVoiceUiEffects(mode) {
+    function stopVoiceUiEffects() {
       if (voiceTimerInterval) { clearInterval(voiceTimerInterval); voiceTimerInterval = null; }
       if (voiceRafId) { cancelAnimationFrame(voiceRafId); voiceRafId = null; }
       if (voiceAnalyserCtx) {
@@ -6414,30 +6210,17 @@ window.__hgSeekVoice = function(e, msgId) {
       const recBar = document.getElementById('voiceRecordingBar');
       const pill = document.querySelector('#composerNormalPill > .flex-1');
       const timerEl = document.getElementById('voiceRecTimer');
-      const wrap = document.querySelector('.hg-voice-send-wrap');
-      if (wrap) {
-        wrap.classList.remove('is-rec');
-        wrap.querySelectorAll('.hg-voice-aura, .hg-voice-ripple').forEach(n => n.remove());
-      }
-      document.getElementById('btnMainSend')?.classList.remove('is-rec');
-
-      clearTimeout(voiceLeaveTimer);
-      const finish = () => {
-        if (recBar) { recBar.classList.add('hidden'); recBar.classList.remove('is-leaving', 'is-cancel', 'is-send'); }
-        if (pill) {
-          pill.classList.remove('hidden');
-          pill.classList.add('hg-pill-in');
-          setTimeout(() => pill.classList.remove('hg-pill-in'), 340);
-        }
-        if (timerEl) timerEl.textContent = '0:00';
-      };
-      const animated = recBar && !recBar.classList.contains('hidden') && (mode === 'send' || mode === 'cancel') && !document.body.classList.contains('hg-no-anim');
-      if (animated) {
-        recBar.classList.add('is-leaving', mode === 'cancel' ? 'is-cancel' : 'is-send');
-        voiceLeaveTimer = setTimeout(finish, mode === 'cancel' ? 340 : 260);
-      } else {
-        finish();
-      }
+      const aura = document.getElementById('voiceAuraBlob');
+      const ripple = document.getElementById('voiceAuraRipple');
+      if (recBar) recBar.classList.add('hidden');
+      if (pill) pill.classList.remove('hidden');
+      if (timerEl) timerEl.textContent = '0:00';
+      if (aura) { aura.classList.add('hidden'); aura.style.setProperty('--voice-scale', '1'); }
+      if (ripple) ripple.classList.add('hidden');
+      document.querySelectorAll('#voiceRecWave .hg-rec-bar-item').forEach(b => {
+        b.style.transform = '';
+        b.classList.add('is-anim');
+      });
     }
 
     window.cancelVoiceRecording = function() {
@@ -6445,16 +6228,10 @@ window.__hgSeekVoice = function(e, msgId) {
       if (isRecordingVoice && mediaRecorderRef) {
         try { mediaRecorderRef.stop(); } catch (e) {}
       } else {
-        stopVoiceUiEffects('cancel');
+        stopVoiceUiEffects();
       }
       showToast('Запись отменена');
     };
-
-    document.addEventListener('keydown', (e) => {
-      if (!isRecordingVoice) return;
-      if (e.key === 'Escape') { e.preventDefault(); window.cancelVoiceRecording(); }
-      else if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); window.handleMainActionBtn(); }
-    });
 
     window.toggleVoiceRecording = async function() {
       const btn = document.getElementById('btnVoiceRecord');
@@ -6480,9 +6257,8 @@ window.__hgSeekVoice = function(e, msgId) {
         const pill = document.querySelector('#composerNormalPill > .flex-1');
         const timerEl = document.getElementById('voiceRecTimer');
         if (pill) pill.classList.add('hidden');
-        if (recBar) { clearTimeout(voiceLeaveTimer); recBar.classList.remove('is-leaving', 'is-cancel', 'is-send'); recBar.classList.remove('hidden'); }
+        if (recBar) recBar.classList.remove('hidden');
         if (timerEl) timerEl.textContent = '0:00';
-        voiceWaveSamples = [];
 
         voiceTimerInterval = setInterval(() => {
           const sec = Math.max(0, Math.floor((Date.now() - voiceRecordStartTs) / 1000));
@@ -6491,7 +6267,46 @@ window.__hgSeekVoice = function(e, msgId) {
           if (timerEl) timerEl.textContent = `${m}:${String(s).padStart(2, '0')}`;
         }, 250);
 
-        try { hgStartRecVisuals(stream); } catch (e) { console.warn('rec visuals:', e); }
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) {
+            voiceAnalyserCtx = new AC();
+            const srcNode = voiceAnalyserCtx.createMediaStreamSource(stream);
+            const analyser = voiceAnalyserCtx.createAnalyser();
+            analyser.fftSize = 64;
+            srcNode.connect(analyser);
+            const freq = new Uint8Array(analyser.frequencyBinCount);
+            const bars = Array.from(document.querySelectorAll('#voiceRecWave .hg-rec-bar-item'));
+            bars.forEach(b => { b.classList.remove('is-anim'); b.style.height = '24px'; b.style.transform = 'scaleY(0.24)'; });
+            const history = new Array(bars.length).fill(4);
+            let lastShift = 0;
+            const aura = document.getElementById('voiceAuraBlob');
+            const ripple = document.getElementById('voiceAuraRipple');
+            if (aura) aura.classList.remove('hidden');
+            if (ripple) ripple.classList.remove('hidden');
+
+            const tickWave = (now) => {
+              if (!isRecordingVoice) return;
+              analyser.getByteFrequencyData(freq);
+              let sum = 0;
+              for (let i = 0; i < 16; i++) sum += freq[i];
+              const avg = sum / 16;
+              if (aura) {
+                const sc = 1 + Math.min(0.55, (avg / 255) * 0.75);
+                aura.style.setProperty('--voice-scale', sc.toFixed(3));
+              }
+              if (now - lastShift > 65) {
+                lastShift = now;
+                const hPx = Math.max(4, Math.min(24, Math.round(4 + (avg / 255) * 22)));
+                history.push(hPx);
+                history.shift();
+                bars.forEach((b, idx) => { const sc = Math.max(0.22, Math.min(1, history[idx] / 24)); b.style.transform = 'scaleY(' + sc.toFixed(3) + ')'; });
+              }
+              voiceRafId = requestAnimationFrame(tickWave);
+            };
+            voiceRafId = requestAnimationFrame(tickWave);
+          }
+        } catch (e) {}
 
         if (btn) {
           btn.innerHTML = `<svg class="w-4 h-4 inline-block flex-shrink-0" fill="currentColor" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>`;
@@ -6504,7 +6319,7 @@ window.__hgSeekVoice = function(e, msgId) {
         rec.onstop = async () => {
           const wasCancelled = voiceCancelled;
           voiceCancelled = false;
-          stopVoiceUiEffects(wasCancelled ? 'cancel' : 'send');
+          stopVoiceUiEffects();
           stream.getTracks().forEach(t => t.stop());
           isRecordingVoice = false;
           mediaRecorderRef = null;
@@ -6527,7 +6342,7 @@ window.__hgSeekVoice = function(e, msgId) {
             chatId: activeChatId,
             senderId: currentUserId,
             text: '',
-            voice: { url: dataUrl, durationSec, wave: hgPackWave(voiceWaveSamples) },
+            voice: { url: dataUrl, durationSec },
             replyToId: replyToMsgId,
             reactions: {},
             timestamp: Date.now(),
@@ -10937,64 +10752,309 @@ body.hg-desktop-mini #bottomProfileBar>div{flex:none!important;padding:0!importa
 </style>
 
 
-<style id="hgCallsVoiceV4">
-/* ===== v4: звонки в истории чата ===== */
-.hg-call-row{display:flex;justify-content:center;padding:8px 12px}
-.hg-call-card{--c:#3ddc84;position:relative;display:inline-flex;align-items:center;gap:12px;min-width:260px;max-width:min(380px,100%);padding:10px 12px 10px 10px;border-radius:20px;color:var(--md-os,#e6e0e9);
-  background:color-mix(in srgb,var(--c) 9%,var(--md-s3,#2b2930));border:1px solid color-mix(in srgb,var(--c) 26%,transparent);
-  transition:background-color .2s,transform .25s var(--md-spring,cubic-bezier(.34,1.56,.64,1))}
-.hg-call-card:hover{background:color-mix(in srgb,var(--c) 15%,var(--md-s3,#2b2930))}
-.hg-call-card.is-missed{--c:#ff6b64}
-.hg-call-card.is-declined{--c:#ff9f43}
-.hg-call-card.is-noanswer{--c:#9aa0a6}
-.hg-call-ico{position:relative;flex:none;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--c) 20%,transparent);color:var(--c)}
-.hg-call-ico>svg.main{width:20px;height:20px}
-.hg-call-badge{position:absolute;right:-3px;bottom:-3px;width:17px;height:17px;border-radius:50%;background:var(--c);color:#14131a;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px var(--md-s3,#2b2930)}
-.hg-call-badge svg{width:10px;height:10px}
-.hg-call-txt{min-width:0;flex:1}
-.hg-call-title{font-size:14px;font-weight:600;line-height:1.25}
-.hg-call-card.is-missed .hg-call-title{color:#ff8a84}
-.hg-call-sub{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:2px;font-size:12px;color:var(--md-osv,#cac4d0)}
-.hg-call-dot{opacity:.55;font-size:9px}
-.hg-call-back{flex:none;width:36px;height:36px;border:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent);transition:background-color .2s,transform .25s var(--md-spring,cubic-bezier(.34,1.56,.64,1))}
-.hg-call-back svg{width:18px;height:18px}
-.hg-call-back:hover{background:color-mix(in srgb,var(--c) 30%,transparent);transform:scale(1.08)}
-.hg-call-back:active{transform:scale(.92)}
-@keyframes hgCallRing{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--c) 55%,transparent)}100%{box-shadow:0 0 0 14px transparent}}
-body:not(.hg-no-anim) .msg-animate .hg-call-card.is-missed .hg-call-ico{animation:hgCallRing 1.1s ease-out 2}
 
-/* ===== v4: запись голосового (Telegram-style) ===== */
-.hg-rec-bar{transform-origin:right center;gap:12px!important;padding:6px 8px 6px 16px!important;min-height:52px;
-  animation:hgRecIn .4s var(--md-emph,cubic-bezier(.2,0,0,1)) both!important}
-@keyframes hgRecIn{0%{opacity:0;clip-path:inset(0 0 0 72% round 28px)}55%{opacity:1}100%{opacity:1;clip-path:inset(0 0 0 0 round 28px)}}
-.hg-rec-bar.is-leaving.is-send{animation:hgRecSend .26s cubic-bezier(.4,0,1,1) both!important}
-@keyframes hgRecSend{0%{opacity:1;clip-path:inset(0 0 0 0 round 28px)}100%{opacity:0;clip-path:inset(0 0 0 100% round 28px)}}
-.hg-rec-bar.is-leaving.is-cancel{animation:hgRecCancel .34s cubic-bezier(.4,0,1,1) both!important;background:color-mix(in srgb,#ff453a 22%,var(--md-s3,#2b2930))}
-@keyframes hgRecCancel{0%{opacity:1;transform:translateX(0)}25%{transform:translateX(8px)}100%{opacity:0;transform:translateX(-64px) scale(.96)}}
-.hg-rec-bar.is-cancel .hg-rec-dot{animation:hgRecDotFall .34s ease-in both}
-@keyframes hgRecDotFall{to{transform:translateY(14px) scale(0);opacity:0}}
-.hg-rec-bar.is-leaving .hg-rec-dot::after{animation:none;opacity:0}
-body.hg-no-anim .hg-rec-bar,body.hg-no-anim .hg-rec-bar.is-leaving{animation:none!important}
-.hg-rec-wave{position:relative;height:32px!important;padding:0!important;min-width:0;overflow:hidden;
-  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 40px);mask-image:linear-gradient(90deg,transparent 0,#000 40px)}
-.hg-rec-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.hg-rec-cancel{transition:background-color .2s,transform .25s var(--md-spring,cubic-bezier(.34,1.56,.64,1))}
-.hg-rec-cancel svg{width:14px;height:14px;flex:none}
-.hg-rec-cancel:hover{transform:translateX(-2px)}
-.hg-rec-cancel:active{transform:scale(.94)}
-.hg-pill-in{animation:hgPillIn .3s var(--md-emph,cubic-bezier(.2,0,0,1)) both}
-@keyframes hgPillIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+<style id="hgDesktopVoiceAnimPlus">
+  /* Enhanced Telegram Desktop Voice Recording Bar & Organic Audio Aura */
+  .hg-tg-desk-rec {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    min-height: 50px !important;
+    padding: 6px 12px 6px 16px !important;
+    border-radius: 18px !important;
+    background: color-mix(in srgb, var(--md-s2, #252429) 92%, var(--hg-accent) 8%) !important;
+    border: 1px solid color-mix(in srgb, var(--hg-accent) 28%, rgba(255, 255, 255, 0.08)) !important;
+    position: relative;
+    overflow: hidden;
+    animation: hgPanelIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+  }
+  .hg-tg-desk-rec.hidden {
+    display: none !important;
+  }
+  .hg-tg-desk-rec::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--hg-accent) 12%, transparent) 0%, transparent 45%, color-mix(in srgb, var(--hg-accent) 8%, transparent) 100%);
+    pointer-events: none;
+    animation: hgRecShimmer 2.6s ease-in-out infinite;
+  }
+  @keyframes hgRecShimmer {
+    0%, 100% { opacity: 0.45; transform: translateX(-4%); }
+    50% { opacity: 0.95; transform: translateX(4%); }
+  }
 
-/* кнопка отправки: «дышащее» гало, реагирует на громкость голоса */
-.hg-voice-send-wrap{position:relative;overflow:visible!important}
-#composerControls{overflow:visible}
-.hg-voice-send-wrap .hg-voice-aura{z-index:0;opacity:.34}
-.hg-voice-send-wrap .hg-voice-ripple{z-index:0}
-.hg-voice-send-wrap .hg-voice-ripple.r2{animation-delay:.75s}
-#btnMainSend.is-rec{animation:hgSendBeat 1.6s ease-in-out infinite}
-@keyframes hgSendBeat{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
-body.hg-no-anim #btnMainSend.is-rec,body.hg-no-anim .hg-voice-ripple,body.hg-no-anim .hg-voice-aura{animation:none!important}
+  .hg-rec-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+    z-index: 1;
+  }
+  .hg-tg-desk-rec .hg-rec-dot {
+    width: 10px !important;
+    height: 10px !important;
+    border-radius: 50% !important;
+    background: #ff4d4f !important;
+    flex-shrink: 0;
+  }
+  .hg-tg-desk-rec .hg-rec-timer {
+    font-variant-numeric: tabular-nums !important;
+    font-size: 13.5px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.02em;
+    min-width: 62px !important;
+    color: #f4f4f6 !important;
+  }
+
+  .hg-tg-desk-rec .hg-rec-wave {
+    flex: 1 !important;
+    max-width: 260px;
+    height: 28px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 2.5px !important;
+    padding: 0 4px !important;
+    z-index: 1;
+  }
+  .hg-tg-desk-rec .hg-rec-bar-item {
+    width: 3px !important;
+    height: 24px !important;
+    border-radius: 999px !important;
+    background: var(--hg-accent) !important;
+    opacity: 0.92;
+    transform-origin: center !important;
+    transition: transform 0.07s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.12s ease !important;
+  }
+
+  .hg-rec-hint {
+    flex: 1;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 500;
+    color: #9ca3af;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    z-index: 1;
+    transition: color 0.18s ease, transform 0.18s ease;
+  }
+  .hg-rec-hint.is-danger {
+    color: #ff6b6b !important;
+    font-weight: 700 !important;
+  }
+
+  .hg-tg-desk-rec .hg-rec-cancel {
+    z-index: 1;
+    padding: 6px 12px !important;
+    border-radius: 999px !important;
+    background: rgba(255, 77, 79, 0.15) !important;
+    color: #ff7875 !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+    transition: background-color 0.16s ease, transform 0.14s ease !important;
+  }
+  .hg-tg-desk-rec .hg-rec-cancel:hover {
+    background: rgba(255, 77, 79, 0.28) !important;
+    transform: scale(1.03);
+  }
+
+  /* Floating Lock & Quick-Send Pill above the mic/send button (like Telegram Desktop) */
+  @keyframes hgLockPillIn {
+    0% { opacity: 0; transform: translateY(14px) scale(0.85); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .hg-voice-lock-pill {
+    position: absolute;
+    bottom: 64px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 40px;
+    padding: 6px 0;
+    border-radius: 999px;
+    background: var(--md-s2, #252429);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    z-index: 35;
+    animation: hgLockPillIn 0.24s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+  .hg-voice-lock-pill.hidden {
+    display: none !important;
+  }
+  .hg-lock-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--hg-accent) 22%, transparent);
+    color: var(--hg-accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .hg-lock-send-up {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08);
+    color: #e5e7eb;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.16s ease, transform 0.14s ease;
+  }
+  .hg-lock-send-up:hover {
+    background: var(--hg-accent);
+    color: #ffffff;
+    transform: translateY(-1px);
+  }
+
+  /* Organic Multi-Ring Audio Aura around Send/Mic button */
+  .hg-voice-send-wrap.is-recording #btnMainSend {
+    transform: scale(1.12);
+    background-color: var(--hg-accent) !important;
+    transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+  }
+  .hg-voice-aura-outer {
+    position: absolute;
+    inset: -11px;
+    border-radius: 50%;
+    background: var(--hg-accent);
+    opacity: 0.16;
+    pointer-events: none;
+    transform: scale(var(--voice-outer-scale, 1));
+    transition: transform 0.09s ease-out;
+    animation: tgBlobMorph 2.6s ease-in-out infinite reverse;
+  }
+  .hg-voice-aura {
+    position: absolute !important;
+    inset: -6px !important;
+    background: var(--hg-accent) !important;
+    opacity: 0.32 !important;
+    pointer-events: none !important;
+    transform: scale(var(--voice-scale, 1)) !important;
+    transition: transform 0.07s ease-out !important;
+    animation: tgBlobMorph 2.2s ease-in-out infinite !important;
+  }
+  .hg-voice-ripple {
+    position: absolute !important;
+    inset: -2px !important;
+    border-radius: 50% !important;
+    border: 2px solid var(--hg-accent) !important;
+    pointer-events: none !important;
+    animation: tgRippleRing 1.4s cubic-bezier(0.2, 0, 0, 1) infinite !important;
+  }
 </style>
 
+<script id="hgDesktopVoiceAnimController">
+(function () {
+  const SEND_SVG = '<path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>';
+  const MIC_SVG = '<path d="M12 14a3 3 0 003-3V5a3 3 0 10-6 0v6a3 3 0 003 3zm5-3a5 5 0 01-10 0H5a7 7 0 006 6.92V21h2v-3.08A7 7 0 0019 11h-2z"/>';
+
+  let tenthsTimer = null;
+  let recStartedMs = 0;
+
+  function formatTenthsTimer(ms) {
+    const totalTenths = Math.max(0, Math.floor(ms / 100));
+    const tenths = totalTenths % 10;
+    const totalSec = Math.floor(totalTenths / 10);
+    const mins = Math.floor(totalSec / 60);
+    const secs = totalSec % 60;
+    return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')},${tenths}`;
+  }
+
+  function setRecordingVisualState(active) {
+    const wrap = document.getElementById('hgVoiceSendWrap');
+    const lockPill = document.getElementById('voiceLockPill');
+    const auraOuter = document.getElementById('voiceAuraOuter');
+    const auraBlob = document.getElementById('voiceAuraBlob');
+    const auraRipple = document.getElementById('voiceAuraRipple');
+    const iconEl = document.getElementById('btnMainSendIcon');
+    const timerEl = document.getElementById('voiceRecTimer');
+
+    if (wrap) wrap.classList.toggle('is-recording', active);
+    if (lockPill) lockPill.classList.toggle('hidden', !active);
+    if (auraOuter) auraOuter.classList.toggle('hidden', !active);
+    if (auraBlob) auraBlob.classList.toggle('hidden', !active);
+    if (auraRipple) auraRipple.classList.toggle('hidden', !active);
+
+    if (iconEl) {
+      iconEl.innerHTML = active ? MIC_SVG : SEND_SVG;
+    }
+
+    if (active) {
+      recStartedMs = Date.now();
+      if (timerEl) timerEl.textContent = '00:00,0';
+      if (tenthsTimer) clearInterval(tenthsTimer);
+      tenthsTimer = setInterval(() => {
+        const recBar = document.getElementById('voiceRecordingBar');
+        if (!recBar || recBar.classList.contains('hidden')) {
+          setRecordingVisualState(false);
+          return;
+        }
+        const tEl = document.getElementById('voiceRecTimer');
+        if (tEl) tEl.textContent = formatTenthsTimer(Date.now() - recStartedMs);
+
+        // Mirror scale to outer organic blob
+        if (auraBlob && auraOuter) {
+          const curScale = parseFloat(auraBlob.style.getPropertyValue('--voice-scale') || '1') || 1;
+          const outerScale = 1 + (curScale - 1) * 1.45;
+          auraOuter.style.setProperty('--voice-outer-scale', outerScale.toFixed(3));
+        }
+      }, 90);
+    } else {
+      if (tenthsTimer) {
+        clearInterval(tenthsTimer);
+        tenthsTimer = null;
+      }
+      if (auraOuter) auraOuter.style.setProperty('--voice-outer-scale', '1');
+    }
+  }
+
+  // Observe #voiceRecordingBar visibility changes so visual state is always 100% synchronized
+  const observer = new MutationObserver(() => {
+    const recBar = document.getElementById('voiceRecordingBar');
+    if (!recBar) return;
+    const isRec = !recBar.classList.contains('hidden');
+    const wrap = document.getElementById('hgVoiceSendWrap');
+    if (wrap && wrap.classList.contains('is-recording') !== isRec) {
+      setRecordingVisualState(isRec);
+    }
+  });
+
+  function initObserver() {
+    const recBar = document.getElementById('voiceRecordingBar');
+    if (recBar) {
+      observer.observe(recBar, { attributes: true, attributeFilter: ['class'] });
+    }
+  }
+
+  // Hover feedback on cancel button highlights the hint text in red
+  document.addEventListener('mouseover', (e) => {
+    if (e.target.closest && e.target.closest('.hg-rec-cancel')) {
+      document.getElementById('voiceRecHint')?.classList.add('is-danger');
+    }
+  });
+  document.addEventListener('mouseout', (e) => {
+    if (e.target.closest && e.target.closest('.hg-rec-cancel')) {
+      document.getElementById('voiceRecHint')?.classList.remove('is-danger');
+    }
+  });
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initObserver);
+  } else {
+    initObserver();
+  }
+})();
+</script>
 </body>
 </html>

@@ -977,12 +977,16 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       <div id="androidAccountSwitcher" class="px-3 py-2.5 border-b border-white/5 space-y-1.5"></div>
       <nav class="flex-1 p-3 space-y-1 text-[#dbdee1]">
         <button onclick="closeDrawer(); openSavedMessagesChat();" class="w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-white/5 text-sm text-[#dbdee1] transition">
-          <span class="w-4 text-center text-[#949ba4]">★</span>
+          <svg class="w-4 h-4 text-[#949ba4]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.5a.56.56 0 011.04 0l2.13 5.11a.56.56 0 00.47.35l5.52.44c.5.04.7.66.32.99l-4.2 3.6a.56.56 0 00-.18.56l1.28 5.39c.12.5-.42.9-.85.63l-4.73-2.89a.56.56 0 00-.58 0l-4.73 2.89c-.43.26-.97-.13-.85-.63l1.28-5.39a.56.56 0 00-.18-.56l-4.2-3.6c-.38-.33-.18-.95.32-.99l5.52-.44a.56.56 0 00.47-.35l2.13-5.11z"/></svg>
           <span>Избранное</span>
         </button>
         <button id="drawerBtnLock" onclick="closeDrawer(); lockScreenNow();" class="hidden w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-white/5 text-sm text-[#dbdee1] transition">
           <svg class="w-4 h-4 text-[#949ba4]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
           <span>Заблокировать экран</span>
+        </button>
+        <button id="drawerBtnUpdates" onclick="closeDrawer(); window.openHgUpdateModal && window.openHgUpdateModal(); window.runManualUpdateCheck && window.runManualUpdateCheck();" class="hidden w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-white/5 text-sm text-[#dbdee1] transition">
+          <svg class="w-4 h-4 text-[#949ba4]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          <span>Обновления</span>
         </button>
         <button id="drawerBtnAdmin" onclick="closeDrawer(); openAdminModal();" class="hidden w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-white/5 text-sm text-[#dbdee1] transition">
           <svg class="w-4 h-4 text-[#949ba4]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>
@@ -5070,7 +5074,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
             ${avatarBoxHtml(meta, 'w-[42px] h-[42px] rounded-full text-sm')}
             <div class="min-w-0 flex-1">
               <div class="flex items-center justify-between gap-2">
-                <div class="font-semibold text-[14px] leading-snug truncate flex items-center gap-1.5">${escapeHtml(meta.title)}${renderBadges(meta.badges, true)}${mutedBadge}${typeTag}</div>
+                <div class="font-semibold text-[14px] leading-snug min-w-0 flex items-center gap-1.5"><span class="truncate min-w-0">${escapeHtml(meta.title)}</span>${renderBadges(meta.badges, true)}${mutedBadge}${typeTag}</div>
                 <span class="text-[11px] ${unread > 0 ? 'hg-accent-text font-bold' : 'text-[#949ba4]'} flex-shrink-0">${time}</span>
               </div>
               <div class="flex items-center justify-between gap-2 mt-0.5">
@@ -8084,7 +8088,7 @@ html,body{font-family:'Roboto Flex','Roboto',system-ui,sans-serif!important;back
 .custom-scroll::-webkit-scrollbar{width:8px;height:8px}.custom-scroll::-webkit-scrollbar-thumb{background:var(--md-olv)!important;border-radius:99px;border:2px solid transparent;background-clip:content-box}
 /* surfaces */
 #app{background:var(--md-s)!important;color:var(--md-os)!important}
-#leftSidebar{background:var(--md-s1)!important;border:0!important;width:360px!important}
+#leftSidebar{background:var(--md-s1)!important;border:0!important;width:360px}
 @media(max-width:767px){#leftSidebar{width:100%!important}}
 #chatArea,#activeChatContainer,#emptyChatState,#messagesContainer,#feedContainer,.chat-wallpaper-dark,.chat-wallpaper-light{background:var(--md-s)!important;background-image:none!important}
 #chatArea{border-radius:28px 0 0 28px;margin:0}
@@ -8095,7 +8099,7 @@ html,body{font-family:'Roboto Flex','Roboto',system-ui,sans-serif!important;back
 header{background:var(--md-s)!important;border:0!important;backdrop-filter:none!important}
 [class*="border-slate-"],[class*="border-[#"],.border-t,.border-b,.border-r,.border-l{border-color:var(--md-olv)!important}
 [class*="divide-"]>*{border-color:var(--md-olv)!important}
-#leftSidebar [class*="border-"],#chatList *{border-color:transparent!important}
+#leftSidebar [class*="border-"]:not(#hgSidebarResizer),#chatList *{border-color:transparent!important}
 [class*="text-[#8d887c]"],[class*="text-[#949ba4]"],[class*="text-[#b5bac1]"],.text-slate-500,.text-slate-400,.text-slate-600,[class*="dark:text-slate-300"]{color:var(--md-osv)!important}
 [class*="text-[#dbdee1]"],[class*="text-slate-100"],[class*="text-slate-900"],[class*="dark:text-white"],#bottomUserName{color:var(--md-os)!important}
 .hg-accent-text,[class*="text-[#949cf7]"]{color:var(--md-p)!important}
@@ -8123,7 +8127,7 @@ button:active:not(:disabled){transform:scale(.95)}
 #chatList>*:hover{background:var(--md-s3)!important}
 .hg-chat-active,#chatList>.hg-chat-active{background:var(--md-sc)!important;color:var(--md-osc)!important;box-shadow:none!important}
 #chatList .rounded-full,#chatList [class*="w-1"][class*="h-1"]{border-radius:16px}
-#bottomProfileBar,#leftSidebar>div:last-child{background:var(--md-s1)!important;border:0!important;padding:10px 12px!important}
+#bottomProfileBar{background:var(--md-s1)!important;border:0!important;padding:10px 12px!important}
 #bottomUserAvatar,#chatHeaderAvatar,#feedComposerAvatar{border-radius:50%!important}
 #chatHeaderAvatar{border-radius:16px!important}
 /* chat header */
@@ -8203,7 +8207,7 @@ input[type=range]{accent-color:var(--md-p);background:transparent!important}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
 /* --- v2 fixes --- */
-#leftSidebar{width:316px!important}
+#leftSidebar{width:316px}
 @media(max-width:767px){#leftSidebar{width:100%!important}}
 #dcRail{width:64px;gap:8px;padding:12px 0}.dcb{width:44px;height:44px;border-radius:14px!important}.dcb.on{border-radius:22px!important}
 @media(min-width:768px){#btnHeaderFeed{display:none!important}}
@@ -8293,7 +8297,7 @@ const LS=localStorage,K='dc_accounts',S='hyperchat_session_v1',P='dc_prefs';
 const J=(k,d)=>{try{return JSON.parse(LS.getItem(k))||d}catch(e){return d}};
 const prefs=Object.assign({theme:'',accent:'#6750a4',font:15,compact:false},J(P,{}));
 const $=s=>document.querySelector(s),el=(h)=>{const d=document.createElement('div');d.innerHTML=h.trim();return d.firstChild};
-const IC={home:'<path d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/>',feed:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 00-.1-1.2l2-1.5-2-3.4-2.4 1a7 7 0 00-2-1.2L14 3h-4l-.4 2.7a7 7 0 00-2 1.2l-2.4-1-2 3.4 2 1.5a7 7 0 000 2.4l-2 1.5 2 3.4 2.4-1a7 7 0 002 1.2L10 21h4l.4-2.7a7 7 0 002-1.2l2.4 1 2-3.4-2-1.5c.1-.4.2-.8.2-1.2z"/>',plus:'<path d="M12 5v14M5 12h14"/>',cam:'<path d="M3 7h12v10H3zM15 11l6-3v8l-6-3"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>',scr:'<rect x="3" y="4" width="18" height="12"/><path d="M8 20h8M12 16v4"/>',end:'<path d="M3 15c5-5 13-5 18 0l-3 3-3-2v-2a10 10 0 00-6 0v2l-3 2z"/>'};
+const IC={upd:'<path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>',home:'<path d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/>',feed:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 00-.1-1.2l2-1.5-2-3.4-2.4 1a7 7 0 00-2-1.2L14 3h-4l-.4 2.7a7 7 0 00-2 1.2l-2.4-1-2 3.4 2 1.5a7 7 0 000 2.4l-2 1.5 2 3.4 2.4-1a7 7 0 002 1.2L10 21h4l.4-2.7a7 7 0 002-1.2l2.4 1 2-3.4-2-1.5c.1-.4.2-.8.2-1.2z"/>',plus:'<path d="M12 5v14M5 12h14"/>',cam:'<path d="M3 7h12v10H3zM15 11l6-3v8l-6-3"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>',scr:'<rect x="3" y="4" width="18" height="12"/><path d="M8 20h8M12 16v4"/>',end:'<path d="M3 15c5-5 13-5 18 0l-3 3-3-2v-2a10 10 0 00-6 0v2l-3 2z"/>'};
 const svg=n=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</svg>`;
 function applyPrefs(){
   document.body.classList.remove('dc-ash','dc-onyx','dc-light');
@@ -8368,6 +8372,10 @@ function renderRail(force){
   });
   if(list.length<3){const b=el('<button class="dcb dcadd" title="Добавить аккаунт">'+svg('plus')+'</button>');b.onclick=addAccount;r.appendChild(b)}
   const sp=el('<div style="flex:1"></div>');r.appendChild(sp);
+  const ub=el('<button class="dcb" id="dcUpd" title="Обновления HYPERCHAT">'+svg('upd')+'</button>');
+  ub.onclick=()=>{if(window.openHgUpdateModal){window.openHgUpdateModal();if(window.runManualUpdateCheck)window.runManualUpdateCheck();}};
+  r.appendChild(ub);
+  if(window.hgSyncUpdBtn)window.hgSyncUpdBtn();
   const g=el('<button class="dcb" title="Профиль и настройки">'+svg('gear')+'</button>');g.onclick=()=>{if(window.openSettingsModal)window.openSettingsModal('profile');else openDc();};r.appendChild(g);
   $('#dcHome').onclick=()=>{if(window.selectChat)window.selectChat(window.activeChatId||'global_chat');const b=$('#btnMobileBack');if(b)b.click()};
   $('#dcFeed').onclick=()=>{if(window.openFeedView)window.openFeedView()};
@@ -10528,7 +10536,20 @@ setInterval(drawer, 1500);
       checkBtn.disabled = info.state === 'checking' || info.state === 'downloading';
       checkBtn.classList.toggle('opacity-60', checkBtn.disabled);
     }
+    window.__hgUpdState = info.state;
+    if (window.hgSyncUpdBtn) window.hgSyncUpdBtn();
   };
+
+  // Индикатор на кнопке обновлений в рейле: точка = есть/скачивается обновление, вращение = идёт проверка
+  window.hgSyncUpdBtn = function () {
+    const st = window.__hgUpdState;
+    const b = document.getElementById('dcUpd');
+    if (b) {
+      b.classList.toggle('has-upd', st === 'available' || st === 'downloading' || st === 'downloaded');
+      b.classList.toggle('busy', st === 'checking' || st === 'downloading');
+    }
+  };
+  if (window.hgDesktop) document.getElementById('drawerBtnUpdates')?.classList.remove('hidden');
 
   window.runManualUpdateCheck = async function () {
     window.applyDesktopUpdateUi({
@@ -10558,6 +10579,7 @@ setInterval(drawer, 1500);
 
   // Add subtle "Обновления" button in left sidebar footer/header so user can open Update Window anytime
   function injectUpdateTriggerButton() {
+    return; // кнопка перенесена в боковой рейл (#dcUpd) и шторку (#drawerBtnUpdates)
     const topRight = document.querySelector('#leftSidebar > div:first-child > div:last-child');
     if (topRight && !document.getElementById('btnOpenUpdateModal')) {
       const btn = document.createElement('button');
@@ -10592,6 +10614,83 @@ setInterval(drawer, 1500);
   }
 })();
 </script>
+
+
+<style id="hgDesignV3">
+/* ===== HYPERCHAT design v3 ===== */
+
+/* --- 1. Кнопки в шапке чата: без «таблетки» с тёмными кружками, в стиле остального интерфейса --- */
+#hgChatHeaderActions{display:flex!important;align-items:center;gap:2px!important;padding:0!important;margin-right:4px;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+#hgChatHeaderActions button{width:40px!important;height:40px!important;min-width:40px;padding:0!important;border:0!important;border-radius:999px!important;background:transparent!important;color:var(--md-osv)!important;box-shadow:none!important;display:inline-flex!important;align-items:center;justify-content:center;transition:background-color .2s,color .2s,transform .25s var(--md-spring)}
+#hgChatHeaderActions button:hover{background:var(--md-s3)!important;color:var(--md-os)!important}
+#hgChatHeaderActions button:active{background:var(--md-s4)!important}
+#hgChatHeaderActions button svg{width:20px!important;height:20px!important;color:inherit}
+#hgChatHeaderActions #btnCall{width:auto!important;min-width:0;height:40px!important;padding:0 10px 0 14px!important;gap:2px!important;background:var(--md-sc)!important;color:var(--md-osc)!important;margin-right:6px}
+#hgChatHeaderActions #btnCall:hover{background:var(--md-sc)!important;filter:brightness(1.12)}
+#hgChatHeaderActions #btnCall svg:first-child{width:18px!important;height:18px!important}
+#hgChatHeaderActions #btnCall svg+svg{width:14px!important;height:14px!important;opacity:.8}
+
+/* --- 2. Боковая панель: ничего не вылезает и не обрезается --- */
+#leftSidebar{overflow:hidden;min-width:0}
+#leftSidebar>*{min-width:0;max-width:100%}
+#hgSidebarResizer{background:transparent!important;padding:0!important;border:0!important;width:6px!important;right:-3px!important}
+#chatList{overflow-x:hidden!important}
+#chatList>*{max-width:100%;min-width:0}
+#chatFilterTabs{scrollbar-width:none}
+#chatFilterTabs::-webkit-scrollbar{display:none}
+#bottomProfileBar{gap:8px}
+#bottomProfileBar>button{flex:none}
+
+/* --- 3. Узкий режим панели (иконки вместо списка) --- */
+body.hg-desktop-mini #leftSidebar>div:first-child{flex-direction:column!important;align-items:center!important;gap:4px!important;padding:12px 0 8px!important}
+body.hg-desktop-mini #leftSidebar>div:first-child>div{display:none!important}
+body.hg-desktop-mini #leftSidebar>div:first-child>button:not(.hidden):not(#btnHeaderFeed){width:44px;height:44px;padding:0!important;display:inline-flex!important;align-items:center;justify-content:center;border-radius:999px!important}
+body.hg-desktop-mini #leftSidebar>div:nth-child(2){display:none!important}
+body.hg-desktop-mini #chatList{padding:6px 0!important;display:flex;flex-direction:column;align-items:center;gap:4px}
+body.hg-desktop-mini #chatList>.hg-chat-row{width:56px!important;height:56px;min-height:56px;margin:0!important;padding:0!important;justify-content:center!important;border-radius:20px!important;flex:none}
+body.hg-desktop-mini #chatList>.hg-chat-row>*:not(:first-child){display:none!important}
+body.hg-desktop-mini #bottomProfileBar{justify-content:center!important;padding:10px 0!important}
+body.hg-desktop-mini #bottomProfileBar>div{flex:none!important;padding:0!important}
+
+/* --- 4. Кнопка «Обновления» в рейле (над шестерёнкой) --- */
+#dcUpd.has-upd::after{content:'';position:absolute;top:8px;right:8px;width:9px;height:9px;border-radius:50%;background:var(--md-p);box-shadow:0 0 0 2px var(--md-s1)}
+#dcUpd.has-upd{color:var(--md-p)}
+#dcUpd.busy svg{animation:hgUpdSpin 1s linear infinite}
+@keyframes hgUpdSpin{to{transform:rotate(360deg)}}
+
+/* --- 5. Шторка (боковое меню) --- */
+#mainDrawer{width:300px!important;max-width:88vw!important;padding:8px 0 12px;background:var(--md-s1)!important;border:0!important;border-radius:0 28px 28px 0!important;box-shadow:var(--md-sh3)}
+#mainDrawer>div:first-child{background:transparent!important;border:0!important;padding:20px 24px 14px!important}
+#drawerAvatar{width:64px!important;height:64px!important;border-radius:50%!important;font-size:24px!important;margin-bottom:14px!important;box-shadow:var(--md-sh1)}
+#drawerName{font-size:20px!important;font-weight:600!important;line-height:1.2}
+#drawerUsername{font-size:13px!important;color:var(--md-osv)!important;margin-top:2px!important}
+#drawerTitle{display:inline-flex!important;align-items:center;margin-top:12px!important;padding:3px 10px;border-radius:8px;background:var(--md-sc);color:var(--md-osc)!important;font-size:11px!important;font-weight:600;letter-spacing:.01em}
+#drawerTitle:empty{display:none!important}
+#androidAccountSwitcher{border:0!important;padding:0 12px 4px!important}
+#androidAccountSwitcher:empty{display:none!important}
+#mainDrawer nav{display:flex;flex-direction:column;gap:2px;padding:8px 12px!important;overflow-y:auto}
+#mainDrawer nav>*{margin-top:0!important}
+#mainDrawer nav>button{width:100%;height:52px;padding:0 16px!important;gap:16px!important;border-radius:999px!important;background:transparent;font-size:15px!important;font-weight:500;color:var(--md-os)!important;text-align:left}
+#mainDrawer nav>button:hover{background:var(--md-s3)!important}
+#mainDrawer nav>button:active{background:var(--md-s4)!important}
+#mainDrawer nav>button>:first-child{flex:none;width:24px!important;height:24px;display:inline-flex!important;align-items:center;justify-content:center;color:var(--md-osv)!important}
+#mainDrawer nav>button svg{width:22px!important;height:22px!important;color:inherit}
+#mainDrawer nav>.my-2{height:0;margin:8px 16px!important;border:0!important;border-top:1px solid var(--md-olv)!important}
+#mainDrawer nav>button:last-child{color:var(--md-er)!important}
+#mainDrawer nav>button:last-child:hover{background:color-mix(in srgb,var(--md-er) 14%,transparent)!important}
+#mainDrawer nav>button:last-child>:first-child{color:var(--md-er)!important}
+/* --- 6. Окно обновлений в палитре темы --- */
+#hgUpdateModal>div{background:var(--md-s2)!important;border:0!important;border-radius:28px!important;box-shadow:var(--md-sh3)}
+#hgUpdateModal>div>div:first-child{background:transparent!important;border:0!important}
+#hgUpdateModal [class*="bg-[#242320]"]{background:var(--md-s3)!important;border:0!important;border-radius:20px!important}
+#hgUpdateModal [class*="bg-[#141312]"]{background:var(--md-s1)!important;border:0!important;border-radius:20px!important}
+#hgUpdateModal .h-2{background:var(--md-s4)!important}
+#hgUpdateModal button{border-radius:999px!important}
+#hgUpdateModal button[onclick*="openReleasesPage"]{background:var(--md-sc)!important;color:var(--md-osc)!important}
+#hgUpdateModal button[onclick*="closeHgUpdateModal"]{background:transparent!important}
+#hgUpdateModal button[onclick*="closeHgUpdateModal"]:hover{background:var(--md-s3)!important}
+</style>
+
 
 </body>
 </html>

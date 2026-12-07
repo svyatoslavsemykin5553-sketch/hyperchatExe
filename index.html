@@ -895,8 +895,8 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
                 <button id="btnEmoji" type="button" onclick="toggleEmojiPopover(event)" title="Эмодзи и стикеры" class="w-8 h-8 rounded-xl hover:bg-slate-200/70 dark:hover:bg-[#2b2d31] text-slate-500 dark:text-[#b5bac1] flex items-center justify-center transition"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M8.5 14.5s1.5 2 3.5 2 3.5-2 3.5-2"/><circle cx="9.5" cy="10" r="1" fill="currentColor"/><circle cx="14.5" cy="10" r="1" fill="currentColor"/></svg></button>
                 <button id="btnVoiceRecord" type="button" onclick="toggleVoiceRecording()" title="Голосовое сообщение" class="w-8 h-8 rounded-xl hover:bg-slate-200/70 dark:hover:bg-[#2b2d31] text-slate-500 dark:text-[#b5bac1] flex items-center justify-center transition"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3a3 3 0 00-3 3v6a3 3 0 006 0V6a3 3 0 00-3-3z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 01-14 0v-2M12 19v3"/></svg></button>
 
-                <div id="emojiPopover" class="hidden absolute bottom-12 right-0 w-[348px] max-w-[calc(100vw-24px)] rounded-2xl bg-[#1e1f22] border border-white/12 shadow-2xl overflow-hidden z-40">
-                  <div class="p-2 bg-[#16171a] border-b border-white/10">
+                <div id="emojiPopover" class="hidden absolute bottom-12 right-0 w-[348px] max-w-[calc(100vw-24px)] rounded-2xl shadow-2xl overflow-hidden z-40">
+                  <div class="hg-ep-header p-2">
                     <div class="hg-ep-tabs">
                       <button type="button" id="epTabEmoji" onclick="window.switchEmojiTab && window.switchEmojiTab('emoji')" class="hg-ep-tab active">
                         <svg class="w-4 h-4 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M8.5 14.5s1.5 2 3.5 2 3.5-2 3.5-2"/><circle cx="9.5" cy="10" r="1" fill="currentColor"/><circle cx="14.5" cy="10" r="1" fill="currentColor"/></svg>
@@ -917,7 +917,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
                     <div id="emojiGrid" class="grid grid-cols-7 gap-1 text-xl max-h-44 overflow-y-auto custom-scroll pr-0.5"></div>
                     <div class="pt-2 border-t border-white/10">
                       <div class="flex items-center justify-between mb-1.5">
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-[#949ba4]">Свои эмодзи</span>
+                        <span class="text-[10px] font-bold uppercase tracking-wider hg-ep-muted">Свои эмодзи</span>
                         <button type="button" onclick="window.addCustomEmojiPrompt && window.addCustomEmojiPrompt()" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white/8 hover:bg-white/15 text-[11px] font-semibold hg-accent-text transition">
                           <svg class="w-3.5 h-3.5 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/></svg>
                           <span>Добавить</span>
@@ -930,8 +930,8 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
                   <div id="epPaneStickers" class="hidden p-3 space-y-2.5">
                     <div class="flex items-center justify-between gap-2">
                       <div>
-                        <div class="text-xs font-bold text-white">Стикеры HYPERCHAT</div>
-                        <div class="text-[10px] text-[#949ba4]">Нажмите на стикер для отправки</div>
+                        <div class="text-xs font-bold hg-ep-title">Стикеры HYPERCHAT</div>
+                        <div class="text-[10px] hg-ep-muted">Нажмите на стикер для отправки</div>
                       </div>
                       <button type="button" onclick="window.triggerCustomStickerUpload && window.triggerCustomStickerUpload()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl hg-accent-bg text-white text-[11px] font-bold transition">
                         <svg class="w-3.5 h-3.5 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/></svg>
@@ -940,7 +940,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
                       <input id="customStickerInput" type="file" accept="image/*" class="hidden" onchange="window.handleCustomStickerUpload && window.handleCustomStickerUpload(event)" />
                     </div>
 
-                    <div class="grid grid-cols-5 gap-1.5 p-1.5 rounded-xl bg-[#141517] border border-white/8 text-2xl">
+                    <div class="hg-ep-grid-box grid grid-cols-5 gap-1.5 p-1.5 rounded-xl text-2xl">
                       <button type="button" onclick="sendStickerMsg('🚀')" class="aspect-square rounded-xl hover:bg-white/10 flex items-center justify-center transition">🚀</button>
                       <button type="button" onclick="sendStickerMsg('🔥')" class="aspect-square rounded-xl hover:bg-white/10 flex items-center justify-center transition">🔥</button>
                       <button type="button" onclick="sendStickerMsg('👑')" class="aspect-square rounded-xl hover:bg-white/10 flex items-center justify-center transition">👑</button>
@@ -954,7 +954,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
                     </div>
 
                     <div class="space-y-1.5 pt-1 border-t border-white/10">
-                      <div class="text-[10px] font-bold uppercase tracking-wider text-[#949ba4]">Мои загруженные стикеры</div>
+                      <div class="text-[10px] font-bold uppercase tracking-wider hg-ep-muted">Мои загруженные стикеры</div>
                       <div id="customStickersList" class="grid grid-cols-4 gap-1.5 max-h-36 overflow-y-auto custom-scroll"></div>
                     </div>
                   </div>
@@ -962,11 +962,11 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
                   <div id="epPaneGif" class="hidden p-3 space-y-2.5">
                     <div class="relative">
                       <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#949ba4] pointer-events-none"><svg class="w-4 h-4 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-3.5-3.5"/></svg></span>
-                      <input id="hgGifSearchInput" type="text" placeholder="Поиск GIF (кот, привет, мем, огонь)..." oninput="window.searchHgGifs && window.searchHgGifs(this.value)" class="w-full pl-8 pr-3 py-1.5 rounded-xl bg-[#141517] border border-white/10 text-xs text-white placeholder-[#949ba4] focus:outline-none" />
+                      <input id="hgGifSearchInput" type="text" placeholder="Поиск GIF (кот, привет, мем, огонь)..." oninput="window.searchHgGifs && window.searchHgGifs(this.value)" class="hg-ep-search w-full pl-8 pr-3 py-1.5 rounded-xl text-xs focus:outline-none" />
                     </div>
                     <div id="hgGifGrid" class="grid grid-cols-2 gap-1.5 max-h-52 overflow-y-auto custom-scroll pr-0.5"></div>
                   </div>
-                </div></div>
+                </div>
               </div>
             </div>
 
@@ -5692,8 +5692,8 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
         // Discord-style floating hover action bar (top right)
         const hoverToolbar = `
           <div class="opacity-0 group-hover:opacity-100 transition-opacity duration-100 absolute -top-3.5 right-3 z-10 flex items-center rounded-lg bg-white dark:bg-[#313338] border border-slate-200 dark:border-[#1e1f22] shadow-md overflow-hidden">
-            <button type="button" onclick="toggleReaction('${msg.id}','❤️')" title="Нравится" class="px-2 py-1 hover:bg-slate-100 dark:hover:bg-[#3f4147] text-rose-400"><svg class="w-4 h-4 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg></button>
-            <button type="button" onclick="toggleReaction('${msg.id}','👍')" title="Супер" class="px-2 py-1 hover:bg-slate-100 dark:hover:bg-[#3f4147] text-sky-400"><svg class="w-4 h-4 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 9V5a3 3 0 00-3-3l-4 9v11h11.28a2 2 0 002-1.7l1.38-9a2 2 0 00-2-2.3H14zM7 22H4a2 2 0 01-2-2v-7a2 2 0 012-2h3"/></svg></button>
+            <button type="button" onclick="toggleReaction('${msg.id}','❤️')" title="Нравится" class="px-2 py-1 hover:bg-slate-100 dark:hover:bg-[#3f4147] text-xs">❤️</button>
+            <button type="button" onclick="toggleReaction('${msg.id}','👍')" title="Супер" class="px-2 py-1 hover:bg-slate-100 dark:hover:bg-[#3f4147] text-xs">👍</button>
             <button type="button" onclick="ctxMsgId='${msg.id}'; ctxReply();" title="Ответить" class="px-2 py-1 hover:bg-slate-100 dark:hover:bg-[#3f4147] text-xs text-slate-600 dark:text-[#b5bac1]">↩</button>
             <button type="button" onclick="openCtxMenu(event, '${msg.id}')" title="Ещё" class="px-2 py-1 hover:bg-slate-100 dark:hover:bg-[#3f4147] text-xs font-bold text-slate-600 dark:text-[#b5bac1]">⋮</button>
           </div>
@@ -8921,11 +8921,11 @@ setInterval(drawer, 1500);
 
   <div id="msgContextMenu" class="hidden fixed z-[9999] w-60 rounded-3xl p-2 shadow-2xl">
     <div class="hg-ctx-reacts">
-      <button type="button" onclick="ctxReact('❤️')" title="Нравится" class="hg-ctx-react-btn text-rose-400"><svg class="w-4 h-4 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg></button>
-      <button type="button" onclick="ctxReact('🔥')" title="Огонь" class="hg-ctx-react-btn text-amber-400"><svg class="w-4 h-4 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2c.5 4-2 6-2 9a4 4 0 008 0c0-2.5-1.5-4.5-3-6 .5 2-.5 3.5-1.5 3.5S12 7 12 2z"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 22a7 7 0 01-7-7c0-3.5 2.5-6.5 5-8.5"/></svg></button>
-      <button type="button" onclick="ctxReact('👍')" title="Класс" class="hg-ctx-react-btn text-sky-400"><svg class="w-4 h-4 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 9V5a3 3 0 00-3-3l-4 9v11h11.28a2 2 0 002-1.7l1.38-9a2 2 0 00-2-2.3H14zM7 22H4a2 2 0 01-2-2v-7a2 2 0 012-2h3"/></svg></button>
-      <button type="button" onclick="ctxReact('😂')" title="Смех" class="hg-ctx-react-btn text-yellow-400"><svg class="w-4 h-4 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M8 14s1.5 3 4 3 4-3 4-3H8zM9 9.5l1.5 1L9 11.5M15 9.5l-1.5 1 1.5 1"/></svg></button>
-      <button type="button" onclick="ctxReact('⚡')" title="Молния" class="hg-ctx-react-btn text-indigo-400"><svg class="w-4 h-4 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg></button>
+      <button type="button" onclick="ctxReact('❤️')" class="hg-ctx-react-btn">❤️</button>
+      <button type="button" onclick="ctxReact('🔥')" class="hg-ctx-react-btn">🔥</button>
+      <button type="button" onclick="ctxReact('👍')" class="hg-ctx-react-btn">👍</button>
+      <button type="button" onclick="ctxReact('😂')" class="hg-ctx-react-btn">😂</button>
+      <button type="button" onclick="ctxReact('⚡')" class="hg-ctx-react-btn">⚡</button>
     </div>
     <div class="hg-ctx-sep"></div>
     <button type="button" onclick="ctxReply()" class="hg-ctx-item">
@@ -9603,16 +9603,36 @@ setInterval(drawer, 1500);
     padding: 8px 4px !important;
   }
 
-  /* Sleek flat segmented media picker (#emojiPopover) */
+  /* Theme-adaptive segmented media picker (#emojiPopover) */
   #emojiPopover {
     width: 348px !important;
     max-width: calc(100vw - 24px) !important;
     padding: 0 !important;
-    border-radius: 20px !important;
-    background: #1a1b1e !important;
-    border: 1px solid rgba(255, 255, 255, 0.12) !important;
-    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55) !important;
+    border-radius: 22px !important;
+    background: var(--md-s2, #211f26) !important;
+    color: var(--md-os, #e6e0e9) !important;
+    border: 1px solid var(--md-olv, #49454f) !important;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.48) !important;
     overflow: hidden !important;
+  }
+  #emojiPopover .hg-ep-header {
+    background: var(--md-s1, #1d1b20) !important;
+    border-bottom: 1px solid var(--md-olv, #49454f) !important;
+  }
+  #emojiPopover .hg-ep-title {
+    color: var(--md-os, #e6e0e9) !important;
+  }
+  #emojiPopover .hg-ep-muted {
+    color: var(--md-osv, #cac4d0) !important;
+  }
+  #emojiPopover .hg-ep-grid-box {
+    background: var(--md-s3, #2b2930) !important;
+    border: 1px solid var(--md-olv, #49454f) !important;
+  }
+  #emojiPopover .hg-ep-search {
+    background: var(--md-s3, #2b2930) !important;
+    color: var(--md-os, #e6e0e9) !important;
+    border: 1px solid var(--md-olv, #49454f) !important;
   }
   #emojiPopover .hg-ep-tabs {
     display: grid !important;
@@ -9620,7 +9640,7 @@ setInterval(drawer, 1500);
     gap: 4px !important;
     padding: 3px !important;
     border-radius: 12px !important;
-    background: #111214 !important;
+    background: var(--md-s3, #2b2930) !important;
   }
   #emojiPopover .hg-ep-tab {
     display: flex !important;
@@ -9635,7 +9655,7 @@ setInterval(drawer, 1500);
     padding: 0 8px !important;
     border-radius: 9px !important;
     background: transparent !important;
-    color: #949ba4 !important;
+    color: var(--md-osv, #cac4d0) !important;
     font-size: 12px !important;
     font-weight: 600 !important;
     white-space: nowrap !important;
@@ -9643,13 +9663,13 @@ setInterval(drawer, 1500);
     transition: background-color 0.16s ease, color 0.16s ease !important;
   }
   #emojiPopover .hg-ep-tab:hover {
-    background: rgba(255, 255, 255, 0.06) !important;
-    color: #ffffff !important;
+    background: var(--md-s4, #36343b) !important;
+    color: var(--md-os, #e6e0e9) !important;
     transform: none !important;
   }
   #emojiPopover .hg-ep-tab.active {
-    background: var(--hg-accent, #4f46e5) !important;
-    color: #ffffff !important;
+    background: var(--md-p, var(--hg-accent, #d0bcff)) !important;
+    color: var(--md-op, #381e72) !important;
   }
   #emojiPopover .hg-ep-tab svg {
     width: 15px !important;

@@ -541,19 +541,15 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       window.__forceOpenAuthFromLoader = function () {
         var l = document.getElementById('sessionLoader');
         var a = document.getElementById('authScreen');
-        if (window.__hgLoggedIn) return;
         if (l) { l.classList.add('hidden'); l.style.setProperty('display', 'none', 'important'); }
         if (a) { a.classList.remove('hidden'); a.style.setProperty('display', 'flex', 'important'); }
       };
-      var __hasSess = false;
-      try { var __s0 = JSON.parse(localStorage.getItem('hyperchat_session_v1') || 'null'); __hasSess = !!(__s0 && __s0.userId); } catch (e) {}
       setTimeout(function () {
         var appEl = document.getElementById('app');
-        if (window.__hgLoggedIn) return;
         if (!appEl || appEl.classList.contains('hidden')) {
           window.__forceOpenAuthFromLoader();
         }
-      }, __hasSess ? 20000 : 2500);
+      }, 2500);
     })();
   </script>
   <script>
@@ -768,7 +764,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
           </div>
           <div class="flex items-center gap-1 flex-shrink-0">
             <button id="btnCyclePin" type="button" onclick="window.cyclePinnedSlot && window.cyclePinnedSlot()" title="Следующий закреп" class="hidden px-2 py-1 rounded-lg hover:bg-slate-100 dark:hover:bg-[#2a2724] text-xs font-bold hg-accent-text">⇅</button>
-            <button id="btnAllPinsList" type="button" onclick="window.toggleAllPinsDropdown && window.toggleAllPinsDropdown()" title="Все закреплённые" class="hidden px-2 py-1 rounded-lg hover:bg-slate-100 dark:hover:bg-[#2a2724] text-xs font-semibold text-slate-400">📌 Все</button>
+            <button id="btnAllPinsList" type="button" onclick="window.toggleAllPinsDropdown && window.toggleAllPinsDropdown()" title="Все закреплённые" class="hidden px-2 py-1 rounded-lg hover:bg-slate-100 dark:hover:bg-[#2a2724] text-xs font-semibold text-slate-400"><svg class="w-3.5 h-3.5 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg><span>Все</span></button>
             <button id="btnUnpinBanner" onclick="unpinCurrentChatMessage()" title="Открепить текущее" class="hidden p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-[#2a2724] text-xs text-slate-400">✕</button>
           </div>
           <div id="allPinsDropdown" class="hidden absolute top-full left-3 right-3 mt-1 rounded-2xl bg-[#1e1f22] border border-white/15 shadow-2xl p-2 z-30 space-y-1 max-h-60 overflow-y-auto custom-scroll"></div>
@@ -809,35 +805,35 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
             <!-- Всплывающее меню вложений (+) -->
             <div id="attachPlusPopover" class="hidden absolute bottom-14 left-0 w-64 rounded-2xl bg-[#1e1f22] border border-white/10 shadow-2xl p-2 z-30 space-y-1">
               <button type="button" onclick="closeAttachPopover(); triggerChatMediaSelect();" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-[#313338] text-xs font-semibold text-left transition">
-                <span class="w-7 h-7 rounded-lg bg-sky-500/20 text-sky-400 flex items-center justify-center text-sm">🖼️</span>
+                <span class="w-7 h-7 rounded-lg bg-sky-500/20 text-sky-400 flex items-center justify-center"><svg class="w-4 h-4 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.5"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 15l-4.5-4.5a2 2 0 00-2.828 0L6 18"/></svg></span>
                 <div>
                   <div>Фото или видео</div>
                   <div class="text-[10px] text-[#949ba4]">Галерея или камера</div>
                 </div>
               </button>
               <button type="button" onclick="closeAttachPopover(); triggerChatDocSelect();" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-[#313338] text-xs font-semibold text-left transition">
-                <span class="w-7 h-7 rounded-lg bg-indigo-500/20 text-indigo-400 flex items-center justify-center text-sm">📄</span>
+                <span class="w-7 h-7 rounded-lg bg-indigo-500/20 text-indigo-400 flex items-center justify-center"><svg class="w-4 h-4 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8l-5-5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M14 3v5h5"/></svg></span>
                 <div>
                   <div>Файл / Документ</div>
                   <div class="text-[10px] text-[#949ba4]">PDF, ZIP, TXT, код и др.</div>
                 </div>
               </button>
               <button type="button" onclick="closeAttachPopover(); openPollModal();" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-[#313338] text-xs font-semibold text-left transition">
-                <span class="w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-sm">📊</span>
+                <span class="w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center"><svg class="w-4 h-4 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 20h16M7 16v-5M12 16V7M17 16v-8"/></svg></span>
                 <div>
                   <div>Создать опрос</div>
                   <div class="text-[10px] text-[#949ba4]">Голосование в чате</div>
                 </div>
               </button>
               <button type="button" onclick="closeAttachPopover(); openCodeSnippetModal();" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-[#313338] text-xs font-semibold text-left transition">
-                <span class="w-7 h-7 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center text-sm">💻</span>
+                <span class="w-7 h-7 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center"><svg class="w-4 h-4 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 9l-4 3 4 3M16 9l4 3-4 3M13 7l-2 10"/></svg></span>
                 <div>
                   <div>Блок кода</div>
                   <div class="text-[10px] text-[#949ba4]">Форматированный фрагмент</div>
                 </div>
               </button>
               <button type="button" onclick="closeAttachPopover(); sendMyContactCard();" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-[#313338] text-xs font-semibold text-left transition">
-                <span class="w-7 h-7 rounded-lg bg-rose-500/20 text-rose-400 flex items-center justify-center text-sm">🪪</span>
+                <span class="w-7 h-7 rounded-lg bg-rose-500/20 text-rose-400 flex items-center justify-center"><svg class="w-4 h-4 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="11" r="2"/><path stroke-linecap="round" d="M6.5 16c.6-1.5 1.8-2.2 2.5-2.2s1.9.7 2.5 2.2M14.5 10h4M14.5 14h3"/></svg></span>
                 <div>
                   <div>Визитка профиля</div>
                   <div class="text-[10px] text-[#949ba4]">Поделиться своим @ником</div>
@@ -895,52 +891,86 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
                 <button id="btnEmoji" type="button" onclick="toggleEmojiPopover(event)" title="Эмодзи и стикеры" class="w-8 h-8 rounded-xl hover:bg-slate-200/70 dark:hover:bg-[#2b2d31] text-slate-500 dark:text-[#b5bac1] flex items-center justify-center transition"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M8.5 14.5s1.5 2 3.5 2 3.5-2 3.5-2"/><circle cx="9.5" cy="10" r="1" fill="currentColor"/><circle cx="14.5" cy="10" r="1" fill="currentColor"/></svg></button>
                 <button id="btnVoiceRecord" type="button" onclick="toggleVoiceRecording()" title="Голосовое сообщение" class="w-8 h-8 rounded-xl hover:bg-slate-200/70 dark:hover:bg-[#2b2d31] text-slate-500 dark:text-[#b5bac1] flex items-center justify-center transition"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3a3 3 0 00-3 3v6a3 3 0 006 0V6a3 3 0 00-3-3z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 01-14 0v-2M12 19v3"/></svg></button>
 
-                <div id="emojiPopover" class="hidden absolute bottom-11 right-0 w-80 rounded-2xl bg-white dark:bg-[#1e1f22] border border-slate-200 dark:border-white/10 shadow-2xl p-3 z-30 space-y-2.5">
-                  <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-[#141517] text-[11px] font-bold">
-                    <button type="button" id="epTabEmoji" onclick="window.switchEmojiTab && window.switchEmojiTab('emoji')" class="py-1 rounded-lg hg-accent-bg text-white transition">😀 Эмодзи</button>
-                    <button type="button" id="epTabStickers" onclick="window.switchEmojiTab && window.switchEmojiTab('stickers')" class="py-1 rounded-lg text-slate-400 transition">🎨 Стикеры</button>
-                    <button type="button" id="epTabGif" onclick="window.switchEmojiTab && window.switchEmojiTab('gif')" class="py-1 rounded-lg text-slate-400 transition">🎬 GIF</button>
+                <div id="emojiPopover" class="hidden absolute bottom-12 right-0 w-[348px] max-w-[calc(100vw-24px)] rounded-2xl bg-[#1e1f22] border border-white/12 shadow-2xl overflow-hidden z-40">
+                  <!-- Top Segmented Tab Bar with crisp SVGs -->
+                  <div class="p-2 bg-[#16171a] border-b border-white/10">
+                    <div class="hg-ep-tabs">
+                      <button type="button" id="epTabEmoji" onclick="window.switchEmojiTab && window.switchEmojiTab('emoji')" class="hg-ep-tab active">
+                        <svg class="w-4 h-4 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M8.5 14.5s1.5 2 3.5 2 3.5-2 3.5-2"/><circle cx="9.5" cy="10" r="1" fill="currentColor"/><circle cx="14.5" cy="10" r="1" fill="currentColor"/></svg>
+                        <span>Эмодзи</span>
+                      </button>
+                      <button type="button" id="epTabStickers" onclick="window.switchEmojiTab && window.switchEmojiTab('stickers')" class="hg-ep-tab">
+                        <svg class="w-4 h-4 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.5 3H8.5A5.5 5.5 0 003 8.5v7A5.5 5.5 0 008.5 21h4.586a2 2 0 001.414-.586l5.914-5.914A2 2 0 0021 13.086V8.5A5.5 5.5 0 0015.5 3z"/><path stroke-linecap="round" stroke-linejoin="round" d="M14 21v-5a2 2 0 012-2h5"/></svg>
+                        <span>Стикеры</span>
+                      </button>
+                      <button type="button" id="epTabGif" onclick="window.switchEmojiTab && window.switchEmojiTab('gif')" class="hg-ep-tab">
+                        <svg class="w-4 h-4 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path stroke-linecap="round" stroke-linejoin="round" d="M8.5 10H6.5v4h2v-1.5H7.8M12 10v4M15 14v-4h2.5M15 12h2"/></svg>
+                        <span>GIF</span>
+                      </button>
+                    </div>
                   </div>
 
-                  <div id="epPaneEmoji" class="space-y-2">
-                    <div id="emojiGrid" class="grid grid-cols-7 gap-1 text-lg max-h-44 overflow-y-auto custom-scroll"></div>
-                    <div class="pt-1.5 border-t border-slate-200 dark:border-white/10">
-                      <div class="flex items-center justify-between mb-1">
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Свои эмодзи</span>
-                        <button type="button" onclick="window.addCustomEmojiPrompt && window.addCustomEmojiPrompt()" class="text-[10px] font-bold hg-accent-text hover:underline">+ Добавить</button>
+                  <!-- PANE 1: EMOJIS -->
+                  <div id="epPaneEmoji" class="p-3 space-y-2.5">
+                    <div class="relative">
+                      <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#949ba4] pointer-events-none"><svg class="w-4 h-4 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-3.5-3.5"/></svg></span>
+                      <input id="hgEmojiFilterInput" type="text" placeholder="Поиск эмодзи..." oninput="window.filterHgEmojis && window.filterHgEmojis(this.value)" class="w-full pl-8 pr-3 py-1.5 rounded-xl bg-[#141517] border border-white/10 text-xs text-white placeholder-[#949ba4] focus:outline-none" />
+                    </div>
+                    <div id="emojiGrid" class="grid grid-cols-7 gap-1 text-xl max-h-44 overflow-y-auto custom-scroll pr-0.5"></div>
+                    <div class="pt-2 border-t border-white/10">
+                      <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-[#949ba4]">Избранные эмодзи</span>
+                        <button type="button" onclick="window.addCustomEmojiPrompt && window.addCustomEmojiPrompt()" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white/8 hover:bg-white/15 text-[11px] font-semibold hg-accent-text transition">
+                          <svg class="w-4 h-4 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/></svg>
+                          <span>Добавить</span>
+                        </button>
                       </div>
                       <div id="customEmojiGrid" class="flex flex-wrap gap-1 text-lg"></div>
                     </div>
                   </div>
 
-                  <div id="epPaneStickers" class="hidden space-y-2">
-                    <div class="flex items-center justify-between">
-                      <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Стикерпак HYPERCHAT</span>
-                      <button type="button" onclick="window.triggerCustomStickerUpload && window.triggerCustomStickerUpload()" class="px-2 py-0.5 rounded-lg hg-accent-bg text-white text-[10px] font-bold">+ Свой стикер</button>
+                  <!-- PANE 2: STICKERS -->
+                  <div id="epPaneStickers" class="hidden p-3 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                      <div>
+                        <div class="text-xs font-bold text-white">Стикеры HYPERCHAT</div>
+                        <div class="text-[10px] text-[#949ba4]">Нажмите на стикер для отправки</div>
+                      </div>
+                      <button type="button" onclick="window.triggerCustomStickerUpload && window.triggerCustomStickerUpload()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl hg-accent-bg text-white text-[11px] font-bold transition">
+                        <svg class="w-4 h-4 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/></svg>
+                        <span>Свой стикер</span>
+                      </button>
                       <input id="customStickerInput" type="file" accept="image/*" class="hidden" onchange="window.handleCustomStickerUpload && window.handleCustomStickerUpload(event)" />
                     </div>
-                    <div class="grid grid-cols-5 gap-1.5 text-2xl">
-                      <button type="button" onclick="sendStickerMsg('🚀')" class="p-1.5 rounded-xl hover:bg-white/10 transition">🚀</button>
-                      <button type="button" onclick="sendStickerMsg('🔥')" class="p-1.5 rounded-xl hover:bg-white/10 transition">🔥</button>
-                      <button type="button" onclick="sendStickerMsg('👑')" class="p-1.5 rounded-xl hover:bg-white/10 transition">👑</button>
-                      <button type="button" onclick="sendStickerMsg('💎')" class="p-1.5 rounded-xl hover:bg-white/10 transition">💎</button>
-                      <button type="button" onclick="sendStickerMsg('🎉')" class="p-1.5 rounded-xl hover:bg-white/10 transition">🎉</button>
-                      <button type="button" onclick="sendStickerMsg('😎')" class="p-1.5 rounded-xl hover:bg-white/10 transition">😎</button>
-                      <button type="button" onclick="sendStickerMsg('❤️‍🔥')" class="p-1.5 rounded-xl hover:bg-white/10 transition">❤️‍🔥</button>
-                      <button type="button" onclick="sendStickerMsg('👾')" class="p-1.5 rounded-xl hover:bg-white/10 transition">👾</button>
-                      <button type="button" onclick="sendStickerMsg('⚡')" class="p-1.5 rounded-xl hover:bg-white/10 transition">⚡</button>
-                      <button type="button" onclick="sendStickerMsg('🏆')" class="p-1.5 rounded-xl hover:bg-white/10 transition">🏆</button>
+
+                    <div class="grid grid-cols-5 gap-1.5 p-1.5 rounded-xl bg-[#141517] border border-white/8 text-2xl">
+                      <button type="button" onclick="sendStickerMsg('🚀')" class="aspect-square rounded-xl hover:bg-white/10 flex items-center justify-center transition">🚀</button>
+                      <button type="button" onclick="sendStickerMsg('🔥')" class="aspect-square rounded-xl hover:bg-white/10 flex items-center justify-center transition">🔥</button>
+                      <button type="button" onclick="sendStickerMsg('👑')" class="aspect-square rounded-xl hover:bg-white/10 flex items-center justify-center transition">👑</button>
+                      <button type="button" onclick="sendStickerMsg('💎')" class="aspect-square rounded-xl hover:bg-white/10 flex items-center justify-center transition">💎</button>
+                      <button type="button" onclick="sendStickerMsg('🎉')" class="aspect-square rounded-xl hover:bg-white/10 flex items-center justify-center transition">🎉</button>
+                      <button type="button" onclick="sendStickerMsg('😎')" class="aspect-square rounded-xl hover:bg-white/10 flex items-center justify-center transition">😎</button>
+                      <button type="button" onclick="sendStickerMsg('❤️‍🔥')" class="aspect-square rounded-xl hover:bg-white/10 flex items-center justify-center transition">❤️‍🔥</button>
+                      <button type="button" onclick="sendStickerMsg('👾')" class="aspect-square rounded-xl hover:bg-white/10 flex items-center justify-center transition">👾</button>
+                      <button type="button" onclick="sendStickerMsg('⚡')" class="aspect-square rounded-xl hover:bg-white/10 flex items-center justify-center transition">⚡</button>
+                      <button type="button" onclick="sendStickerMsg('🏆')" class="aspect-square rounded-xl hover:bg-white/10 flex items-center justify-center transition">🏆</button>
                     </div>
-                    <div id="customStickersList" class="grid grid-cols-4 gap-1.5 max-h-36 overflow-y-auto custom-scroll pt-1 border-t border-white/10"></div>
+
+                    <div class="space-y-1.5 pt-1 border-t border-white/10">
+                      <div class="text-[10px] font-bold uppercase tracking-wider text-[#949ba4]">Мои загруженные стикеры</div>
+                      <div id="customStickersList" class="grid grid-cols-4 gap-1.5 max-h-36 overflow-y-auto custom-scroll"></div>
+                    </div>
                   </div>
 
-                  <div id="epPaneGif" class="hidden space-y-2">
-                    <div class="flex gap-1.5">
-                      <input id="hgGifSearchInput" type="text" placeholder="Поиск GIF (кот, привет, мем, огонь)..." oninput="window.searchHgGifs && window.searchHgGifs(this.value)" class="flex-1 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-[#141517] text-xs focus:outline-none" />
+                  <!-- PANE 3: GIF SEARCH -->
+                  <div id="epPaneGif" class="hidden p-3 space-y-2.5">
+                    <div class="relative">
+                      <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#949ba4] pointer-events-none"><svg class="w-4 h-4 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-3.5-3.5"/></svg></span>
+                      <input id="hgGifSearchInput" type="text" placeholder="Поиск GIF (кот, привет, мем, огонь)..." oninput="window.searchHgGifs && window.searchHgGifs(this.value)" class="w-full pl-8 pr-3 py-1.5 rounded-xl bg-[#141517] border border-white/10 text-xs text-white placeholder-[#949ba4] focus:outline-none" />
                     </div>
-                    <div id="hgGifGrid" class="grid grid-cols-2 gap-1.5 max-h-48 overflow-y-auto custom-scroll"></div>
+                    <div id="hgGifGrid" class="grid grid-cols-2 gap-1.5 max-h-52 overflow-y-auto custom-scroll pr-0.5"></div>
                   </div>
-                </div>
+                </div></div>
               </div>
             </div>
 
@@ -977,16 +1007,12 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       <div id="androidAccountSwitcher" class="px-3 py-2.5 border-b border-white/5 space-y-1.5"></div>
       <nav class="flex-1 p-3 space-y-1 text-[#dbdee1]">
         <button onclick="closeDrawer(); openSavedMessagesChat();" class="w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-white/5 text-sm text-[#dbdee1] transition">
-          <svg class="w-4 h-4 text-[#949ba4]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.5a.56.56 0 011.04 0l2.13 5.11a.56.56 0 00.47.35l5.52.44c.5.04.7.66.32.99l-4.2 3.6a.56.56 0 00-.18.56l1.28 5.39c.12.5-.42.9-.85.63l-4.73-2.89a.56.56 0 00-.58 0l-4.73 2.89c-.43.26-.97-.13-.85-.63l1.28-5.39a.56.56 0 00-.18-.56l-4.2-3.6c-.38-.33-.18-.95.32-.99l5.52-.44a.56.56 0 00.47-.35l2.13-5.11z"/></svg>
+          <span class="w-4 text-center text-[#949ba4]">★</span>
           <span>Избранное</span>
         </button>
         <button id="drawerBtnLock" onclick="closeDrawer(); lockScreenNow();" class="hidden w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-white/5 text-sm text-[#dbdee1] transition">
           <svg class="w-4 h-4 text-[#949ba4]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
           <span>Заблокировать экран</span>
-        </button>
-        <button id="drawerBtnUpdates" onclick="closeDrawer(); window.openHgUpdateModal && window.openHgUpdateModal(); window.runManualUpdateCheck && window.runManualUpdateCheck();" class="hidden w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-white/5 text-sm text-[#dbdee1] transition">
-          <svg class="w-4 h-4 text-[#949ba4]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-          <span>Обновления</span>
         </button>
         <button id="drawerBtnAdmin" onclick="closeDrawer(); openAdminModal();" class="hidden w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-white/5 text-sm text-[#dbdee1] transition">
           <svg class="w-4 h-4 text-[#949ba4]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>
@@ -1139,8 +1165,8 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       <div class="flex items-center justify-between gap-2 w-full">
         <span id="mediaLightboxTitle" class="text-xs text-white/75 truncate"></span>
         <div class="flex items-center gap-2 flex-shrink-0">
-          <button type="button" id="mediaLightboxFsBtn" onclick="toggleLightboxFullscreen()" title="На весь экран браузера" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition">⛶ На весь экран</button>
-          <button type="button" id="mediaLightboxDownload" class="px-3.5 py-1.5 rounded-xl hg-accent-bg text-white text-xs font-bold transition">⬇ Скачать</button>
+          <button type="button" id="mediaLightboxFsBtn" onclick="toggleLightboxFullscreen()" title="На весь экран браузера" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition"><svg class="w-3.5 h-3.5 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 3H5a2 2 0 00-2 2v3m18 0V5a2 2 0 00-2-2h-3m0 18h3a2 2 0 002-2v-3M3 16v3a2 2 0 002 2h3"/></svg><span>На весь экран</span></button>
+          <button type="button" id="mediaLightboxDownload" class="px-3.5 py-1.5 rounded-xl hg-accent-bg text-white text-xs font-bold transition"><svg class="w-3.5 h-3.5 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m0 0l-4-4m4 4l4-4M4 20h16"/></svg><span>Скачать</span></button>
           <button type="button" onclick="closeMediaLightbox()" class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-sm transition">✕</button>
         </div>
       </div>
@@ -1151,7 +1177,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
         <div id="mediaLightboxCodeWrap" class="hidden w-full max-h-[80vh] rounded-2xl bg-[#18191c] border border-white/15 flex flex-col overflow-hidden">
           <div class="px-4 py-2 bg-[#232428] border-b border-white/10 flex items-center justify-between text-xs">
             <span id="mediaLightboxCodeLang" class="font-mono text-emerald-400 font-bold">CODE / TEXT</span>
-            <button type="button" id="mediaLightboxCodeCopy" class="px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white font-semibold transition">📋 Копировать код</button>
+            <button type="button" id="mediaLightboxCodeCopy" class="px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white font-semibold transition"><svg class="w-3.5 h-3.5 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path stroke-linecap="round" stroke-linejoin="round" d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg><span>Копировать код</span></button>
           </div>
           <pre id="mediaLightboxCodePre" class="p-4 overflow-auto custom-scroll text-xs font-mono text-slate-100 leading-relaxed whitespace-pre-wrap break-words"></pre>
         </div>
@@ -1172,7 +1198,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       </div>
       <div class="flex items-center gap-2">
         <span id="callDiagBadge" title="Диагностика WebRTC" class="px-2 py-1 rounded-lg text-[10px] font-mono bg-white/5 text-[#949ba4] border border-white/10">ICE: 0 | SIG: init</span>
-        <button type="button" onclick="openTurnPromptModal()" title="Настроить TURN-сервер для звонков на расстоянии" class="px-2 py-1 rounded-lg text-[10px] font-semibold bg-white/10 hover:bg-white/20 text-white transition">⚙ TURN</button>
+        <button type="button" onclick="openTurnPromptModal()" title="Настроить TURN-сервер для звонков на расстоянии" class="px-2 py-1 rounded-lg text-[10px] font-semibold bg-white/10 hover:bg-white/20 text-white transition"><svg class="w-4 h-4 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.6.77 1 1.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg><span>TURN</span></button>
         <span id="callModeBadge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-400">Звонок</span>
       </div>
     </div>
@@ -1197,11 +1223,11 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
     </div>
 
     <div class="py-4 px-4 bg-[#18191c] border-t border-white/10 flex items-center justify-center gap-3 sm:gap-4 flex-shrink-0">
-      <button id="callBtnMute" onclick="toggleCallMute()" title="Микрофон" class="hidden w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-[#2b2d31] hover:bg-[#383a40] text-white text-xl flex items-center justify-center transition">🎤</button>
-      <button id="callBtnCam" onclick="toggleCallCamera()" title="Камера" class="hidden w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-[#2b2d31] hover:bg-[#383a40] text-white text-xl flex items-center justify-center transition">📹</button>
-      <button id="callBtnScreen" onclick="toggleCallScreenShare()" title="Демонстрация экрана" class="hidden w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-[#2b2d31] hover:bg-[#383a40] text-white text-xl flex items-center justify-center transition">🖥️</button>
-      <button id="callBtnAccept" onclick="acceptCall(false)" title="Ответить (аудио)" class="hidden w-14 h-14 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white text-xl flex items-center justify-center transition">📞</button>
-      <button id="callBtnAcceptVideo" onclick="acceptCall(true)" title="Ответить с видео" class="hidden w-14 h-14 rounded-full bg-sky-500 hover:bg-sky-600 text-white text-xl flex items-center justify-center transition">📹</button>
+      <button id="callBtnMute" onclick="toggleCallMute()" title="Микрофон" class="hidden w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-[#2b2d31] hover:bg-[#383a40] text-white flex items-center justify-center transition"><svg class="w-4 h-4 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path stroke-linecap="round" stroke-linejoin="round" d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button>
+      <button id="callBtnCam" onclick="toggleCallCamera()" title="Камера" class="hidden w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-[#2b2d31] hover:bg-[#383a40] text-white flex items-center justify-center transition"><svg class="w-4 h-4 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="6" width="14" height="12" rx="2.5"/><path stroke-linecap="round" stroke-linejoin="round" d="M16 10l6-3v10l-6-3v-4z"/></svg></button>
+      <button id="callBtnScreen" onclick="toggleCallScreenShare()" title="Демонстрация экрана" class="hidden w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-[#2b2d31] hover:bg-[#383a40] text-white flex items-center justify-center transition"><svg class="w-4 h-4 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path stroke-linecap="round" stroke-linejoin="round" d="M8 20h8M12 16v4"/></svg></button>
+      <button id="callBtnAccept" onclick="acceptCall(false)" title="Ответить (аудио)" class="hidden w-14 h-14 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white flex items-center justify-center transition"><svg class="w-4 h-4 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 2 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg></button>
+      <button id="callBtnAcceptVideo" onclick="acceptCall(true)" title="Ответить с видео" class="hidden w-14 h-14 rounded-full bg-sky-500 hover:bg-sky-600 text-white flex items-center justify-center transition"><svg class="w-4 h-4 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="6" width="14" height="12" rx="2.5"/><path stroke-linecap="round" stroke-linejoin="round" d="M16 10l6-3v10l-6-3v-4z"/></svg></button>
       <button onclick="endCall()" title="Завершить звонок" class="w-14 h-14 rounded-full bg-red-600 hover:bg-red-700 text-white text-xl flex items-center justify-center transition">✕</button>
     </div>
   </div>
@@ -1648,9 +1674,9 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
 
     function getMessagePreviewText(msg) {
       if (!msg) return '';
-      if (msg.poll?.question) return `📊 Опрос: ${msg.poll.question}`;
-      if (msg.voice) return `🎤 Голосовое (${msg.voice.durationSec || 1} сек)`;
-      const prefix = msg.media?.type === 'image' ? '📷 Фото' : (msg.media?.type === 'video' ? '🎬 Видео' : '');
+      if (msg.poll?.question) return `Опрос: ${msg.poll.question}`;
+      if (msg.voice) return `Голосовое (${msg.voice.durationSec || 1} сек)`;
+      const prefix = msg.media?.type === 'image' ? 'Фото' : (msg.media?.type === 'video' ? 'Видео' : '');
       const txt = (msg.text || '').trim();
       if (prefix && txt) return `${prefix}: ${txt}`;
       return prefix || txt;
@@ -1975,7 +2001,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
     };
 
     const SYSTEM_CHAT_IDS = ['global_chat', 'news_channel'];
-    const CHAT_ICON_PRESETS = ['💬','📢','🚀','⚡','🔥','🎮','🎵','💻','🌍','🎨','📚','🛡️'];
+    const CHAT_ICON_PRESETS = ['HC','CH','VIP','DEV','PRO','HUB','ART','LAB','NET','MOD','OPS','APP'];
     const SLOW_MODE_OPTIONS = [
       { sec: 0,  label: 'Выкл' },
       { sec: 5,  label: '5 сек' },
@@ -2090,7 +2116,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       createChatDraft = {
         title: '', handle: '', description: '', isPublic: true,
         avatarColor: tab === 'channel' ? 'bg-sky-500' : 'bg-indigo-500',
-        initials: tab === 'channel' ? '📢' : '💬',
+        initials: tab === 'channel' ? 'CH' : 'HC',
         avatarUrl: '', signPosts: true, slowModeSec: 0, selectedMembers: [], memberSearch: ''
       };
       document.getElementById('createChatModal').classList.remove('hidden');
@@ -2103,8 +2129,8 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
 
     window.setCreateChatTab = function(tab) {
       createChatTab = tab;
-      if (tab === 'channel' && createChatDraft.initials === '💬') createChatDraft.initials = '📢';
-      if (tab === 'group' && createChatDraft.initials === '📢') createChatDraft.initials = '💬';
+      if (tab === 'channel' && createChatDraft.initials === 'HC') createChatDraft.initials = 'CH';
+      if (tab === 'group' && createChatDraft.initials === 'CH') createChatDraft.initials = 'HC';
       renderCreateChatModal();
     };
 
@@ -2958,7 +2984,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
         const authEl = document.getElementById('authScreen');
         if (authEl) {
           authEl.classList.remove('hidden');
-          authEl.style.setProperty('display', 'flex', 'important');
+          authEl.style.display = '';
         }
       }
     }
@@ -3228,7 +3254,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
         title: 'HYPERCHAT Общий чат',
         description: 'Главный глобальный чат всех пользователей HYPERCHAT',
         avatarColor: 'bg-indigo-500',
-        initials: '🌐',
+        initials: 'HC',
         badges: { verified: true, premium: false, staff: false, scam: false },
         createdAt: Date.now()
       });
@@ -3239,7 +3265,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
         title: 'Новости HYPERCHAT',
         description: 'Официальный канал обновлений. Писать может только @Hyperchat.',
         avatarColor: 'bg-sky-500',
-        initials: '📢',
+        initials: 'CH',
         badges: { verified: true, scam: false },
         createdAt: Date.now()
       });
@@ -3272,7 +3298,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
     function reportSyncError(where, err) {
       console.error(where + ' sync error:', err);
       const el = document.getElementById('syncStatusBadge');
-      if (el) el.textContent = '🔴 Firestore: ' + (err.code || err.message || err) + ' — проверь правила базы (Rules)';
+      if (el) el.textContent = `<span class="inline-block w-2 h-2 rounded-full bg-red-500 mr-1.5 align-middle"></span>Firestore: ` + (err.code || err.message || err) + ' — проверь правила базы (Rules)';
     }
 
     async function initBackend() {
@@ -3319,7 +3345,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
             console.warn('Сессия в облаке недоступна:', e);
             cloudSession = null;
           }
-          statusEl.textContent = '🟢 Подключено к облаку HYPERCHAT (Реальное время)';
+          statusEl.textContent = `<span class="inline-block w-2 h-2 rounded-full bg-emerald-500 mr-1.5 align-middle"></span>Подключено к облаку HYPERCHAT (Реальное время)`;
 
           onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'hg_users'), (snap) => {
             const next = {};
@@ -3338,7 +3364,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
             syncTypingSeen(next);
             tryRestoreSession(!snap.metadata.fromCache);
             renderIfLoggedIn();
-          }, (err) => { reportSyncError('Users', err); tryRestoreSession(true); });
+          }, (err) => reportSyncError('Users', err));
 
           onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'hg_chats'), (snap) => {
             const next = {};
@@ -3386,7 +3412,6 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
             renderIfLoggedIn();
           }, (err) => console.warn('Posts sync warning:', err));
 
-          setTimeout(() => { if (!currentUserId && !sessionRestoreDone) tryRestoreSession(true); }, 4000);
           await ensureSeedData();
           return;
         }
@@ -3399,7 +3424,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       loadFallback();
       await ensureSeedData();
       lastKnownMsgCount = messagesList.length;
-      statusEl.textContent = '🟡 Локальный режим (автосохранение в браузере)';
+      statusEl.textContent = `<span class="inline-block w-2 h-2 rounded-full bg-amber-400 mr-1.5 align-middle"></span>Локальный режим (автосохранение в браузере)`;
       tryRestoreSession(true);
     }
 
@@ -3902,10 +3927,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
     function loginSuccess(uid, restored = false) {
       resetReadCursorsCache();
       currentUserId = uid;
-      const __authEl = document.getElementById('authScreen');
-      __authEl.classList.add('hidden');
-      __authEl.style.setProperty('display', 'none', 'important');
-      window.__hgLoggedIn = true;
+      document.getElementById('authScreen').classList.add('hidden');
       document.getElementById('app').classList.remove('hidden');
       document.getElementById('authForm').reset();
       activeChatId = getLastChat(uid);
@@ -4129,7 +4151,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       document.getElementById('callStageName').textContent = peer.displayName;
       document.getElementById('remoteVideoLabel').textContent = peer.displayName;
       document.getElementById('callModeBadge').textContent = isVideoCall ? 'Видеозвонок' : 'Аудиозвонок';
-      document.getElementById('callBtnMute').textContent = '🎤';
+      document.getElementById('callBtnMute').innerHTML = `<svg class="w-4 h-4 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path stroke-linecap="round" stroke-linejoin="round" d="M5 11a7 7 0 0014 0M12 18v3"/></svg>`;
       document.getElementById('callBtnCam').classList.remove('hg-accent-bg');
       document.getElementById('callBtnScreen').classList.remove('hg-accent-bg');
       updateLocalVideoBox(null);
@@ -4305,7 +4327,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       const tracks = call.stream.getAudioTracks();
       const on = !(tracks[0] && tracks[0].enabled);
       tracks.forEach(t => { t.enabled = on; });
-      document.getElementById('callBtnMute').textContent = on ? '🎤' : '🔇';
+      document.getElementById('callBtnMute').innerHTML = on ? `<svg class="w-4 h-4 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path stroke-linecap="round" stroke-linejoin="round" d="M5 11a7 7 0 0014 0M12 18v3"/></svg>` : `<svg class="w-4 h-4 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5a3 3 0 016 0v5a3 3 0 01-.5 1.66M9 9v2a3 3 0 005.12 2.12M5 11a7 7 0 0011.6 5.3M12 18v3M3 3l18 18"/></svg>`;
     };
 
     async function setCallVideoTrack(newTrack, labelText) {
@@ -4638,10 +4660,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       closeSettingsModal();
       closeDrawer();
       document.getElementById('app').classList.add('hidden');
-      window.__hgLoggedIn = false;
-      const __authEl2 = document.getElementById('authScreen');
-      __authEl2.classList.remove('hidden');
-      __authEl2.style.setProperty('display', 'flex', 'important');
+      document.getElementById('authScreen').classList.remove('hidden');
       prefillLastLogin();
       showToast('Вы вышли из аккаунта');
     };
@@ -5034,7 +5053,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
         archiveHeaderHtml = `
           <div onclick="window.toggleArchiveView && window.toggleArchiveView(true)" class="flex items-center justify-between gap-2.5 px-3 py-2 mb-1 rounded-xl bg-slate-100 dark:bg-[#262421] hover:bg-slate-200/70 dark:hover:bg-[#322f2b] cursor-pointer transition">
             <div class="flex items-center gap-2.5 min-w-0">
-              <span class="w-8 h-8 rounded-full bg-slate-500/20 text-slate-300 flex items-center justify-center text-sm">📦</span>
+              <span class="w-8 h-8 rounded-full bg-slate-500/20 text-slate-300 flex items-center justify-center"><svg class="w-4 h-4 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/></svg></span>
               <span class="text-xs font-bold truncate">Архив чатов</span>
             </div>
             <span class="px-2 py-0.5 rounded-full bg-slate-500/25 text-xs font-bold">${archivedCount}</span>
@@ -5048,7 +5067,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
         const lastMsg = messagesList.filter(m => m.chatId === c.id).slice(-1)[0];
         const typingLabel = getTypingLabel(c);
         const draftText = chatDraftsMap[c.id];
-        const mutedBadge = isChatMutedByUser(c.id) ? '<span title="Без звука" class="text-[10px] opacity-70">🔕</span>' : '';
+        const mutedBadge = isChatMutedByUser(c.id) ? '<span title="Без звука" class="inline-flex items-center opacity-70"><svg class="w-4 h-4 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.73 21a2 2 0 01-3.46 0M18.63 13A17.89 17.89 0 0118 8M6.26 6.26A5.86 5.86 0 006 8c0 7-3 9-3 9h14M18 8a6 6 0 00-9.33-5M3 3l18 18"/></svg></span>' : '';
         let previewHtml = 'Нет сообщений';
         if (draftText && c.id !== activeChatId) {
           previewHtml = `<span class="hg-accent-text font-semibold">Черновик: ${escapeHtml(draftText)}</span>`;
@@ -5074,7 +5093,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
             ${avatarBoxHtml(meta, 'w-[42px] h-[42px] rounded-full text-sm')}
             <div class="min-w-0 flex-1">
               <div class="flex items-center justify-between gap-2">
-                <div class="font-semibold text-[14px] leading-snug min-w-0 flex items-center gap-1.5"><span class="truncate min-w-0">${escapeHtml(meta.title)}</span>${renderBadges(meta.badges, true)}${mutedBadge}${typeTag}</div>
+                <div class="font-semibold text-[14px] leading-snug truncate flex items-center gap-1.5">${escapeHtml(meta.title)}${renderBadges(meta.badges, true)}${mutedBadge}${typeTag}</div>
                 <span class="text-[11px] ${unread > 0 ? 'hg-accent-text font-bold' : 'text-[#949ba4]'} flex-shrink-0">${time}</span>
               </div>
               <div class="flex items-center justify-between gap-2 mt-0.5">
@@ -5378,7 +5397,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
 
               ${canDelete ? `
                 <button onclick="deleteFeedPost('${post.id}')" title="Удалить пост" class="p-1.5 rounded-lg hover:bg-red-500/15 text-slate-400 hover:text-red-500 transition text-xs">
-                  🗑
+                  <svg class="w-4 h-4 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3"/></svg>
                 </button>
               ` : ''}
             </div>
@@ -5615,7 +5634,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
         if (!isOut && settings.blockedUsers.includes(msg.senderId)) {
           return `${dateDividerHtml}
             <div id="msg_${msg.id}" class="flex items-center gap-3 px-3 py-1 text-xs text-slate-500 dark:text-[#949ba4] italic">
-              <span>🚫 Сообщение от ${escapeHtml(sender.displayName)} скрыто (в чёрном списке)</span>
+              <span>Сообщение от ${escapeHtml(sender.displayName)} скрыто (в чёрном списке)</span>
             </div>
           `;
         }
@@ -5656,7 +5675,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
               : '<span title="Отправлено" class="inline-block w-1.5 h-1.5 rounded-full bg-slate-400/60 ml-1"></span>')
           : '';
         const viewsCount = chat.type === 'channel' ? Math.max(1, Array.isArray(msg.views) ? msg.views.length : 1) : 0;
-        const viewsHtml = chat.type === 'channel' ? `<span title="Просмотры" class="inline-flex items-center gap-0.5 text-[11px] text-[#949ba4] ml-1.5">👁 ${viewsCount}</span>` : '';
+        const viewsHtml = chat.type === 'channel' ? `<span title="Просмотры" class="inline-flex items-center gap-0.5 text-[11px] text-[#949ba4] ml-1.5"><svg class="w-3.5 h-3.5 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg> ${viewsCount}</span>` : '';
 
         const headerName = chat.type === 'channel' ? chat.title : sender.displayName;
         const headerBadges = chat.type === 'channel' ? chat.badges : sender.badges;
@@ -5666,8 +5685,8 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
         // Discord-style floating hover action bar (top right)
         const hoverToolbar = `
           <div class="opacity-0 group-hover:opacity-100 transition-opacity duration-100 absolute -top-3.5 right-3 z-10 flex items-center rounded-lg bg-white dark:bg-[#313338] border border-slate-200 dark:border-[#1e1f22] shadow-md overflow-hidden">
-            <button type="button" onclick="toggleReaction('${msg.id}','❤️')" title="Нравится" class="px-2 py-1 hover:bg-slate-100 dark:hover:bg-[#3f4147] text-xs">❤️</button>
-            <button type="button" onclick="toggleReaction('${msg.id}','👍')" title="Супер" class="px-2 py-1 hover:bg-slate-100 dark:hover:bg-[#3f4147] text-xs">👍</button>
+            <button type="button" onclick="toggleReaction('${msg.id}','❤️')" title="Нравится" class="px-2 py-1 hover:bg-slate-100 dark:hover:bg-[#3f4147] text-rose-400"><svg class="w-4 h-4 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg></button>
+            <button type="button" onclick="toggleReaction('${msg.id}','👍')" title="Супер" class="px-2 py-1 hover:bg-slate-100 dark:hover:bg-[#3f4147] text-sky-400"><svg class="w-4 h-4 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 9V5a3 3 0 00-3-3l-4 9v11h11.28a2 2 0 002-1.7l1.38-9a2 2 0 00-2-2.3H14zM7 22H4a2 2 0 01-2-2v-7a2 2 0 012-2h3"/></svg></button>
             <button type="button" onclick="ctxMsgId='${msg.id}'; ctxReply();" title="Ответить" class="px-2 py-1 hover:bg-slate-100 dark:hover:bg-[#3f4147] text-xs text-slate-600 dark:text-[#b5bac1]">↩</button>
             <button type="button" onclick="openCtxMenu(event, '${msg.id}')" title="Ещё" class="px-2 py-1 hover:bg-slate-100 dark:hover:bg-[#3f4147] text-xs font-bold text-slate-600 dark:text-[#b5bac1]">⋮</button>
           </div>
@@ -5690,8 +5709,8 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
             <div class="${msg.text ? 'mb-1.5' : ''} mt-1 relative group/media overflow-hidden rounded-xl inline-block">
               <img src="${escapeHtml(msg.media.url)}" alt="" loading="lazy" onclick="openMsgMediaById('${escapeHtml(msg.id)}')" class="max-w-full sm:max-w-md max-h-80 rounded-xl object-cover cursor-pointer hover:opacity-95 transition" />
               <div class="opacity-100 sm:opacity-0 sm:group-hover/media:opacity-100 transition-opacity absolute top-2 right-2 flex items-center gap-1">
-                <button type="button" onclick="event.stopPropagation(); openMsgMediaById('${escapeHtml(msg.id)}')" title="На весь экран" class="w-8 h-8 rounded-full bg-black/75 hover:bg-black text-white text-xs flex items-center justify-center">⛶</button>
-                <button type="button" onclick="event.stopPropagation(); downloadMsgMediaById('${escapeHtml(msg.id)}')" title="Скачать фото" class="w-8 h-8 rounded-full bg-black/75 hover:bg-black text-white text-xs flex items-center justify-center">⬇</button>
+                <button type="button" onclick="event.stopPropagation(); openMsgMediaById('${escapeHtml(msg.id)}')" title="На весь экран" class="w-8 h-8 rounded-full bg-black/75 hover:bg-black text-white text-xs flex items-center justify-center"><svg class="w-3.5 h-3.5 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 3H5a2 2 0 00-2 2v3m18 0V5a2 2 0 00-2-2h-3m0 18h3a2 2 0 002-2v-3M3 16v3a2 2 0 002 2h3"/></svg></button>
+                <button type="button" onclick="event.stopPropagation(); downloadMsgMediaById('${escapeHtml(msg.id)}')" title="Скачать фото" class="w-8 h-8 rounded-full bg-black/75 hover:bg-black text-white text-xs flex items-center justify-center"><svg class="w-3.5 h-3.5 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m0 0l-4-4m4 4l4-4M4 20h16"/></svg></button>
               </div>
             </div>
           ` : ''}
@@ -5699,8 +5718,8 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
             <div class="${msg.text ? 'mb-1.5' : ''} mt-1 relative overflow-hidden rounded-xl inline-block">
               <video src="${escapeHtml(msg.media.url)}" controls playsinline preload="metadata" class="max-w-full sm:max-w-md max-h-80 rounded-xl bg-black"></video>
               <div class="flex items-center gap-1.5 mt-1.5">
-                <button type="button" onclick="event.stopPropagation(); openMsgMediaById('${escapeHtml(msg.id)}')" class="px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-[#2b2d31] hover:bg-slate-300 dark:hover:bg-[#383a40] text-xs font-semibold transition">⛶ На весь экран</button>
-                <button type="button" onclick="event.stopPropagation(); downloadMsgMediaById('${escapeHtml(msg.id)}')" class="px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-[#2b2d31] hover:bg-slate-300 dark:hover:bg-[#383a40] text-xs font-semibold transition">⬇ Скачать видео</button>
+                <button type="button" onclick="event.stopPropagation(); openMsgMediaById('${escapeHtml(msg.id)}')" class="px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-[#2b2d31] hover:bg-slate-300 dark:hover:bg-[#383a40] text-xs font-semibold transition"><svg class="w-3.5 h-3.5 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 3H5a2 2 0 00-2 2v3m18 0V5a2 2 0 00-2-2h-3m0 18h3a2 2 0 002-2v-3M3 16v3a2 2 0 002 2h3"/></svg><span>На весь экран</span></button>
+                <button type="button" onclick="event.stopPropagation(); downloadMsgMediaById('${escapeHtml(msg.id)}')" class="px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-[#2b2d31] hover:bg-slate-300 dark:hover:bg-[#383a40] text-xs font-semibold transition"><svg class="w-3.5 h-3.5 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m0 0l-4-4m4 4l4-4M4 20h16"/></svg><span>Скачать видео</span></button>
               </div>
             </div>
           ` : ''}
@@ -5725,7 +5744,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
                   <div class="hg-voice-top">
                     <span>Голосовое</span>
                     <span id="vtime_${safeId}">0:${String(durSec).padStart(2, '0')}</span>
-                    <button type="button" onclick="event.stopPropagation(); downloadAnyFile(window.__hgVoiceUrls['${safeId}'], 'voice_${safeId}.webm')" title="Скачать голосовое" class="ml-2 px-1.5 py-0.5 rounded bg-black/20 hover:bg-black/35 text-[10px]">⬇</button>
+                    <button type="button" onclick="event.stopPropagation(); downloadAnyFile(window.__hgVoiceUrls['${safeId}'], 'voice_${safeId}.webm')" title="Скачать голосовое" class="ml-2 px-1.5 py-0.5 rounded bg-black/20 hover:bg-black/35 text-[10px]"><svg class="w-3.5 h-3.5 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m0 0l-4-4m4 4l4-4M4 20h16"/></svg></button>
                   </div>
                 </div>
               </div>
@@ -5733,12 +5752,12 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
           })() : ''}
           ${msg.fileAttachment?.url ? `
             <div onclick="event.stopPropagation(); openMsgMediaById('${escapeHtml(msg.id)}')" class="inline-flex items-center gap-3 p-3 my-1 rounded-xl bg-slate-200/70 dark:bg-[#2b2d31] hover:bg-slate-300/70 dark:hover:bg-[#35373c] border border-slate-300/50 dark:border-white/5 cursor-pointer transition max-w-sm">
-              <span class="w-10 h-10 rounded-lg hg-accent-bg text-white flex items-center justify-center text-base flex-shrink-0">📄</span>
+              <span class="w-10 h-10 rounded-lg hg-accent-bg text-white flex items-center justify-center flex-shrink-0"><svg class="w-4 h-4 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8l-5-5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M14 3v5h5"/></svg></span>
               <div class="min-w-0 flex-1">
                 <div class="text-xs font-bold text-sky-500 dark:text-sky-400 hover:underline truncate">${escapeHtml(msg.fileAttachment.name || 'Документ')}</div>
                 <div class="text-[11px] text-slate-500 dark:text-[#949ba4]">${escapeHtml(msg.fileAttachment.sizeLabel || 'Документ')} • Нажмите для предпросмотра</div>
               </div>
-              <button type="button" onclick="event.stopPropagation(); downloadMsgMediaById('${escapeHtml(msg.id)}')" title="Скачать файл" class="px-2.5 py-1.5 rounded-lg hg-accent-bg text-white text-xs font-bold flex-shrink-0">⬇</button>
+              <button type="button" onclick="event.stopPropagation(); downloadMsgMediaById('${escapeHtml(msg.id)}')" title="Скачать файл" class="px-2.5 py-1.5 rounded-lg hg-accent-bg text-white text-xs font-bold flex-shrink-0"><svg class="w-3.5 h-3.5 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m0 0l-4-4m4 4l4-4M4 20h16"/></svg></button>
             </div>
           ` : ''}
           ${msg.sticker ? (
@@ -5765,7 +5784,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
             const myChoice = Array.isArray(votesMap[currentUserId]) ? votesMap[currentUserId] : [];
             return `
               <div class="space-y-2 p-3 my-1 rounded-xl bg-slate-200/70 dark:bg-[#2b2d31] border border-slate-300/50 dark:border-white/5 max-w-sm">
-                <div class="text-xs font-bold">📊 ${escapeHtml(msg.poll.question)}</div>
+                <div class="text-xs font-bold"><svg class="w-4 h-4 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 20h16M7 16v-5M12 16V7M17 16v-8"/></svg> ${escapeHtml(msg.poll.question)}</div>
                 <div class="text-[10px] text-slate-500 dark:text-[#949ba4]">${msg.poll.multiple ? 'Несколько вариантов' : 'Один вариант'} • Голосов: ${totalVotes}</div>
                 <div class="space-y-1.5 pt-0.5">
                   ${(msg.poll.options || []).map((opt, idx) => {
@@ -6289,7 +6308,7 @@ window.__hgSeekVoice = function(e, msgId) {
         } catch (e) {}
 
         if (btn) {
-          btn.textContent = '⏹';
+          btn.innerHTML = `<svg class="w-4 h-4 inline-block flex-shrink-0" fill="currentColor" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>`;
           btn.classList.add('bg-red-600', 'text-white');
         }
 
@@ -6304,7 +6323,7 @@ window.__hgSeekVoice = function(e, msgId) {
           isRecordingVoice = false;
           mediaRecorderRef = null;
           if (btn) {
-            btn.textContent = '🎤';
+            btn.innerHTML = `<svg class="w-4 h-4 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path stroke-linecap="round" stroke-linejoin="round" d="M5 11a7 7 0 0014 0M12 18v3"/></svg>`;
             btn.classList.remove('bg-red-600', 'text-white');
           }
           const durationSec = Math.max(1, Math.round((Date.now() - voiceRecordStartTs) / 1000));
@@ -6339,7 +6358,7 @@ window.__hgSeekVoice = function(e, msgId) {
         isRecordingVoice = false;
         stopVoiceUiEffects();
         if (btn) {
-          btn.textContent = '🎤';
+          btn.innerHTML = `<svg class="w-4 h-4 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path stroke-linecap="round" stroke-linejoin="round" d="M5 11a7 7 0 0014 0M12 18v3"/></svg>`;
           btn.classList.remove('bg-red-600', 'text-white');
         }
         showToast('Нет доступа к микрофону', 'error');
@@ -6710,7 +6729,7 @@ window.__hgSeekVoice = function(e, msgId) {
               ${u.id !== currentUserId ? `
                 <div class="flex items-center gap-1.5 pb-1">
                   <button onclick="startDm('${u.id}'); closeInfoPanel();" title="Написать в ЛС" class="px-3 py-1.5 rounded-full hg-accent-bg text-white text-xs font-semibold transition">Написать</button>
-                  <button onclick="startCall('${u.id}')" title="Позвонить" class="p-1.5 rounded-full bg-[#383a40] hover:bg-[#43464d] text-[#dbdee1] text-xs font-semibold transition">📞</button>
+                  <button onclick="startCall('${u.id}')" title="Позвонить" class="p-2 rounded-full bg-[#383a40] hover:bg-[#43464d] text-[#dbdee1] flex items-center justify-center transition"><svg class="w-4 h-4 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 2 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg></button>
                 </div>
               ` : `
                 <button onclick="closeInfoPanel(); openSettingsModal('profile');" class="px-3 py-1.5 rounded-full bg-[#383a40] hover:bg-[#43464d] text-white text-xs font-semibold transition mb-1">Редактировать</button>
@@ -6745,7 +6764,7 @@ window.__hgSeekVoice = function(e, msgId) {
               </div>
             ` : ''}
 
-            ${u.banned ? `<div class="pt-2 border-t border-white/10 text-xs font-bold text-[#da373c]">🚫 Аккаунт заблокирован</div>` : ''}
+            ${u.banned ? `<div class="pt-2 border-t border-white/10 text-xs font-bold text-[#da373c]"><svg class="w-3.5 h-3.5 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M5.6 5.6l12.8 12.8"/></svg> Аккаунт заблокирован</div>` : ''}
           </div>
 
           ${u.id !== currentUserId ? `
@@ -6934,7 +6953,7 @@ window.__hgSeekVoice = function(e, msgId) {
             <button onclick="joinChatById('${chat.id}')" class="w-full py-2.5 rounded hg-accent-bg text-white text-xs font-bold">${chat.type === 'channel' ? 'Подписаться на канал' : 'Вступить в группу'}</button>
           ` : ''}
           <button onclick="toggleMuteChat('${chat.id}')" class="w-full py-2 rounded bg-[#1e1f22] hover:bg-[#383a40] text-xs font-semibold transition">
-            ${isChatMutedByUser(chat.id) ? '🔔 Включить уведомления чата' : '🔕 Заглушить уведомления чата'}
+            ${isChatMutedByUser(chat.id) ? `<svg class="w-4 h-4 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5m6 0a3 3 0 11-6 0"/></svg> Включить уведомления чата` : `<svg class="w-4 h-4 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.73 21a2 2 0 01-3.46 0M18.63 13A17.89 17.89 0 0118 8M6.26 6.26A5.86 5.86 0 006 8c0 7-3 9-3 9h14M18 8a6 6 0 00-9.33-5M3 3l18 18"/></svg> Заглушить уведомления чата`}
           </button>
           ${(!isSys && isMem && !owner) ? `
             <button onclick="leaveChat('${chat.id}')" class="w-full py-2 rounded bg-red-500/15 text-red-400 text-xs font-semibold">${chat.type === 'channel' ? 'Отписаться от канала' : 'Выйти из группы'}</button>
@@ -6997,7 +7016,7 @@ window.__hgSeekVoice = function(e, msgId) {
       const u = getCurrentUser();
       if (!u) return;
       const settingsBodyEl = document.getElementById('settingsBody');
-      if (!force && settingsBodyEl && settingsBodyEl.querySelector('input:focus, textarea:focus, select:focus')) {
+      if (!force && body && body.querySelector('input:focus, textarea:focus, select:focus')) {
         return;
       }
       const snapSig = JSON.stringify({
@@ -7030,6 +7049,9 @@ window.__hgSeekVoice = function(e, msgId) {
         `;
       }).join('');
 
+      const settingsBodyEl = document.getElementById('settingsBody');
+      const u = getCurrentUser();
+      if (!u) return;
       const supportsCssMask = typeof CSS !== 'undefined' && CSS.supports && CSS.supports('-webkit-text-security', 'disc');
       const secretInputType = supportsCssMask ? 'text' : 'password';
       const secretInputClass = supportsCssMask ? 'hg-secret-input' : '';
@@ -7314,7 +7336,7 @@ window.__hgSeekVoice = function(e, msgId) {
 
             <div class="p-4 rounded-2xl bg-slate-100/70 dark:bg-[#262421] border border-slate-200 dark:border-[#36322e] space-y-2.5">
               <div class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-[#8d887c]">Режим синхронизации</div>
-              <div class="text-sm font-semibold">${useCloud ? '🟢 Облако Firebase Firestore (реальное время)' : '🟡 Локальное хранилище браузера'}</div>
+              <div class="text-sm font-semibold">${useCloud ? `<span class="inline-block w-2 h-2 rounded-full bg-emerald-500 mr-1.5 align-middle"></span>Облако Firebase Firestore (реальное время)` : `<span class="inline-block w-2 h-2 rounded-full bg-amber-400 mr-1.5 align-middle"></span>Локальное хранилище браузера`}</div>
               <div class="text-xs text-slate-500 dark:text-[#8d887c]">Приложение ID: <code class="px-1.5 py-0.5 rounded bg-black/10 dark:bg-white/10">${escapeHtml(appId)}</code></div>
             </div>
 
@@ -7631,8 +7653,8 @@ window.__hgSeekVoice = function(e, msgId) {
                     ${!isSystemChat(c) ? `<button onclick="deleteCustomChat('${c.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-red-500/15 text-red-500">Удалить</button>` : '<span class="px-2.5 py-1 rounded-lg hg-accent-soft hg-accent-text text-[11px] font-bold">Системный</span>'}
                   </div>
                   <div class="flex flex-wrap gap-1.5">
-                    <button onclick="adminToggleChatBadge('${c.id}','verified')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border ${b.verified ? 'bg-sky-500 text-white border-sky-500' : 'border-slate-300 dark:border-[#403b36]'}">✅ Галочка</button>
-                    <button onclick="adminToggleChatBadge('${c.id}','scam')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border ${b.scam ? 'bg-red-500 text-white border-red-500' : 'border-slate-300 dark:border-[#403b36]'}">⚠️ SCAM</button>
+                    <button onclick="adminToggleChatBadge('${c.id}','verified')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border ${b.verified ? 'bg-sky-500 text-white border-sky-500' : 'border-slate-300 dark:border-[#403b36]'}"><svg class="w-3.5 h-3.5 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg><span>Галочка</span></button>
+                    <button onclick="adminToggleChatBadge('${c.id}','scam')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border ${b.scam ? 'bg-red-500 text-white border-red-500' : 'border-slate-300 dark:border-[#403b36]'}"><svg class="w-3.5 h-3.5 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg><span>SCAM</span></button>
                   </div>
                 </div>
               `;
@@ -7645,7 +7667,7 @@ window.__hgSeekVoice = function(e, msgId) {
       if (adminTab === 'broadcast') {
         adminBodyEl.innerHTML = `
           <div class="space-y-3">
-            <div class="p-3 rounded-2xl hg-accent-soft border hg-accent-border text-xs">📢 Сообщение будет опубликовано от имени <b>Hyperchat</b> в канале «Новости HYPERCHAT».</div>
+            <div class="p-3 rounded-2xl hg-accent-soft border hg-accent-border text-xs"><svg class="w-4 h-4 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 11v2a1 1 0 001 1h2l4 5V5L6 10H4a1 1 0 00-1 1zm13-3a5 5 0 010 8m3-10.5a8.5 8.5 0 010 13"/></svg> Сообщение будет опубликовано от имени <b>Hyperchat</b> в канале «Новости HYPERCHAT».</div>
             <textarea id="broadcastInput" rows="4" placeholder="Введите текст новости или объявления..." class="w-full p-3.5 rounded-xl bg-slate-100 dark:bg-[#262421] text-sm focus:outline-none focus:ring-2 focus:ring-sky-500/60"></textarea>
             <button onclick="sendAdminBroadcast()" class="w-full py-3 rounded-xl hg-accent-bg text-white font-semibold text-sm">Опубликовать в Новости</button>
           </div>
@@ -7674,13 +7696,13 @@ window.__hgSeekVoice = function(e, msgId) {
                     </div>
                   </div>
                   ${u.role !== 'admin' ? `
-                    <button onclick="adminToggleBan('${u.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold ${u.banned ? 'bg-emerald-500 text-white' : 'bg-red-500/15 text-red-500'}">${u.banned ? '🔓 Разбанить' : '🚫 Бан'}</button>
+                    <button onclick="adminToggleBan('${u.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold ${u.banned ? 'bg-emerald-500 text-white' : 'bg-red-500/15 text-red-500'}">${u.banned ? `<svg class="w-3.5 h-3.5 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path stroke-linecap="round" d="M8 11V7a4 4 0 017.5-1.9"/></svg> Разбанить` : `<svg class="w-3.5 h-3.5 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M5.6 5.6l12.8 12.8"/></svg> Бан`}</button>
                   ` : '<span class="px-2.5 py-1 rounded-lg hg-accent-soft hg-accent-text text-[11px] font-bold">Админ</span>'}
                 </div>
 
                 <div class="flex flex-wrap gap-1.5">
-                  <button onclick="adminToggleBadge('${u.id}','verified')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border ${b.verified ? 'bg-sky-500 text-white border-sky-500' : 'border-slate-300 dark:border-[#403b36]'}">✅ Галочка</button>
-                  <button onclick="adminToggleBadge('${u.id}','scam')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border ${b.scam ? 'bg-red-500 text-white border-red-500' : 'border-slate-300 dark:border-[#403b36]'}">⚠️ SCAM</button>
+                  <button onclick="adminToggleBadge('${u.id}','verified')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border ${b.verified ? 'bg-sky-500 text-white border-sky-500' : 'border-slate-300 dark:border-[#403b36]'}"><svg class="w-3.5 h-3.5 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg><span>Галочка</span></button>
+                  <button onclick="adminToggleBadge('${u.id}','scam')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border ${b.scam ? 'bg-red-500 text-white border-red-500' : 'border-slate-300 dark:border-[#403b36]'}"><svg class="w-3.5 h-3.5 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg><span>SCAM</span></button>
                 </div>
 
                 <div class="flex flex-wrap items-center gap-1.5">
@@ -7767,7 +7789,7 @@ window.__hgSeekVoice = function(e, msgId) {
       });
       closeAdminModal();
       selectChat('news_channel');
-      showToast('Новость опубликована! 📢', 'success');
+      showToast('Новость опубликована!', 'success');
     };
 
     window.toggleTheme = function() {
@@ -8065,15 +8087,12 @@ window.__hgSeekVoice = function(e, msgId) {
         if (mc && activeChatId) mc.scrollTop = mc.scrollHeight;
       });
     }
-    // Если есть сохранённая сессия — ждём восстановления дольше и НЕ блокируем повторные попытки
-    const __savedSess = readJson(SESSION_KEY, null);
-    const __hasSavedSession = !!(__savedSess && __savedSess.userId);
     setTimeout(() => {
       if (!currentUserId) {
-        if (!__hasSavedSession) sessionRestoreDone = true;
+        sessionRestoreDone = true;
         hideSessionLoader(true);
       }
-    }, __hasSavedSession ? 20000 : 2200);
+    }, 2200);
     initBackend();
   </script>
 
@@ -8088,7 +8107,7 @@ html,body{font-family:'Roboto Flex','Roboto',system-ui,sans-serif!important;back
 .custom-scroll::-webkit-scrollbar{width:8px;height:8px}.custom-scroll::-webkit-scrollbar-thumb{background:var(--md-olv)!important;border-radius:99px;border:2px solid transparent;background-clip:content-box}
 /* surfaces */
 #app{background:var(--md-s)!important;color:var(--md-os)!important}
-#leftSidebar{background:var(--md-s1)!important;border:0!important;width:360px}
+#leftSidebar{background:var(--md-s1)!important;border:0!important;width:360px!important}
 @media(max-width:767px){#leftSidebar{width:100%!important}}
 #chatArea,#activeChatContainer,#emptyChatState,#messagesContainer,#feedContainer,.chat-wallpaper-dark,.chat-wallpaper-light{background:var(--md-s)!important;background-image:none!important}
 #chatArea{border-radius:28px 0 0 28px;margin:0}
@@ -8099,7 +8118,7 @@ html,body{font-family:'Roboto Flex','Roboto',system-ui,sans-serif!important;back
 header{background:var(--md-s)!important;border:0!important;backdrop-filter:none!important}
 [class*="border-slate-"],[class*="border-[#"],.border-t,.border-b,.border-r,.border-l{border-color:var(--md-olv)!important}
 [class*="divide-"]>*{border-color:var(--md-olv)!important}
-#leftSidebar [class*="border-"]:not(#hgSidebarResizer),#chatList *{border-color:transparent!important}
+#leftSidebar [class*="border-"],#chatList *{border-color:transparent!important}
 [class*="text-[#8d887c]"],[class*="text-[#949ba4]"],[class*="text-[#b5bac1]"],.text-slate-500,.text-slate-400,.text-slate-600,[class*="dark:text-slate-300"]{color:var(--md-osv)!important}
 [class*="text-[#dbdee1]"],[class*="text-slate-100"],[class*="text-slate-900"],[class*="dark:text-white"],#bottomUserName{color:var(--md-os)!important}
 .hg-accent-text,[class*="text-[#949cf7]"]{color:var(--md-p)!important}
@@ -8127,7 +8146,7 @@ button:active:not(:disabled){transform:scale(.95)}
 #chatList>*:hover{background:var(--md-s3)!important}
 .hg-chat-active,#chatList>.hg-chat-active{background:var(--md-sc)!important;color:var(--md-osc)!important;box-shadow:none!important}
 #chatList .rounded-full,#chatList [class*="w-1"][class*="h-1"]{border-radius:16px}
-#bottomProfileBar{background:var(--md-s1)!important;border:0!important;padding:10px 12px!important}
+#bottomProfileBar,#leftSidebar>div:last-child{background:var(--md-s1)!important;border:0!important;padding:10px 12px!important}
 #bottomUserAvatar,#chatHeaderAvatar,#feedComposerAvatar{border-radius:50%!important}
 #chatHeaderAvatar{border-radius:16px!important}
 /* chat header */
@@ -8207,7 +8226,7 @@ input[type=range]{accent-color:var(--md-p);background:transparent!important}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
 /* --- v2 fixes --- */
-#leftSidebar{width:316px}
+#leftSidebar{width:316px!important}
 @media(max-width:767px){#leftSidebar{width:100%!important}}
 #dcRail{width:64px;gap:8px;padding:12px 0}.dcb{width:44px;height:44px;border-radius:14px!important}.dcb.on{border-radius:22px!important}
 @media(min-width:768px){#btnHeaderFeed{display:none!important}}
@@ -8297,7 +8316,7 @@ const LS=localStorage,K='dc_accounts',S='hyperchat_session_v1',P='dc_prefs';
 const J=(k,d)=>{try{return JSON.parse(LS.getItem(k))||d}catch(e){return d}};
 const prefs=Object.assign({theme:'',accent:'#6750a4',font:15,compact:false},J(P,{}));
 const $=s=>document.querySelector(s),el=(h)=>{const d=document.createElement('div');d.innerHTML=h.trim();return d.firstChild};
-const IC={upd:'<path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>',home:'<path d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/>',feed:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 00-.1-1.2l2-1.5-2-3.4-2.4 1a7 7 0 00-2-1.2L14 3h-4l-.4 2.7a7 7 0 00-2 1.2l-2.4-1-2 3.4 2 1.5a7 7 0 000 2.4l-2 1.5 2 3.4 2.4-1a7 7 0 002 1.2L10 21h4l.4-2.7a7 7 0 002-1.2l2.4 1 2-3.4-2-1.5c.1-.4.2-.8.2-1.2z"/>',plus:'<path d="M12 5v14M5 12h14"/>',cam:'<path d="M3 7h12v10H3zM15 11l6-3v8l-6-3"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>',scr:'<rect x="3" y="4" width="18" height="12"/><path d="M8 20h8M12 16v4"/>',end:'<path d="M3 15c5-5 13-5 18 0l-3 3-3-2v-2a10 10 0 00-6 0v2l-3 2z"/>'};
+const IC={home:'<path d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/>',feed:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 00-.1-1.2l2-1.5-2-3.4-2.4 1a7 7 0 00-2-1.2L14 3h-4l-.4 2.7a7 7 0 00-2 1.2l-2.4-1-2 3.4 2 1.5a7 7 0 000 2.4l-2 1.5 2 3.4 2.4-1a7 7 0 002 1.2L10 21h4l.4-2.7a7 7 0 002-1.2l2.4 1 2-3.4-2-1.5c.1-.4.2-.8.2-1.2z"/>',plus:'<path d="M12 5v14M5 12h14"/>',cam:'<path d="M3 7h12v10H3zM15 11l6-3v8l-6-3"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>',scr:'<rect x="3" y="4" width="18" height="12"/><path d="M8 20h8M12 16v4"/>',end:'<path d="M3 15c5-5 13-5 18 0l-3 3-3-2v-2a10 10 0 00-6 0v2l-3 2z"/>'};
 const svg=n=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</svg>`;
 function applyPrefs(){
   document.body.classList.remove('dc-ash','dc-onyx','dc-light');
@@ -8372,10 +8391,6 @@ function renderRail(force){
   });
   if(list.length<3){const b=el('<button class="dcb dcadd" title="Добавить аккаунт">'+svg('plus')+'</button>');b.onclick=addAccount;r.appendChild(b)}
   const sp=el('<div style="flex:1"></div>');r.appendChild(sp);
-  const ub=el('<button class="dcb" id="dcUpd" title="Обновления HYPERCHAT">'+svg('upd')+'</button>');
-  ub.onclick=()=>{if(window.openHgUpdateModal){window.openHgUpdateModal();if(window.runManualUpdateCheck)window.runManualUpdateCheck();}};
-  r.appendChild(ub);
-  if(window.hgSyncUpdBtn)window.hgSyncUpdBtn();
   const g=el('<button class="dcb" title="Профиль и настройки">'+svg('gear')+'</button>');g.onclick=()=>{if(window.openSettingsModal)window.openSettingsModal('profile');else openDc();};r.appendChild(g);
   $('#dcHome').onclick=()=>{if(window.selectChat)window.selectChat(window.activeChatId||'global_chat');const b=$('#btnMobileBack');if(b)b.click()};
   $('#dcFeed').onclick=()=>{if(window.openFeedView)window.openFeedView()};
@@ -8895,11 +8910,11 @@ setInterval(drawer, 1500);
 
   <div id="msgContextMenu" class="hidden fixed z-[9999] w-60 rounded-3xl p-2 shadow-2xl">
     <div class="hg-ctx-reacts">
-      <button type="button" onclick="ctxReact('❤️')" class="hg-ctx-react-btn">❤️</button>
-      <button type="button" onclick="ctxReact('🔥')" class="hg-ctx-react-btn">🔥</button>
-      <button type="button" onclick="ctxReact('👍')" class="hg-ctx-react-btn">👍</button>
-      <button type="button" onclick="ctxReact('😂')" class="hg-ctx-react-btn">😂</button>
-      <button type="button" onclick="ctxReact('⚡')" class="hg-ctx-react-btn">⚡</button>
+      <button type="button" onclick="ctxReact('❤️')" title="Нравится" class="hg-ctx-react-btn text-rose-400"><svg class="w-4 h-4 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg></button>
+      <button type="button" onclick="ctxReact('🔥')" title="Огонь" class="hg-ctx-react-btn text-amber-400"><svg class="w-4 h-4 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2c.5 4-2 6-2 9a4 4 0 008 0c0-2.5-1.5-4.5-3-6 .5 2-.5 3.5-1.5 3.5S12 7 12 2z"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 22a7 7 0 01-7-7c0-3.5 2.5-6.5 5-8.5"/></svg></button>
+      <button type="button" onclick="ctxReact('👍')" title="Класс" class="hg-ctx-react-btn text-sky-400"><svg class="w-4 h-4 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 9V5a3 3 0 00-3-3l-4 9v11h11.28a2 2 0 002-1.7l1.38-9a2 2 0 00-2-2.3H14zM7 22H4a2 2 0 01-2-2v-7a2 2 0 012-2h3"/></svg></button>
+      <button type="button" onclick="ctxReact('😂')" title="Смех" class="hg-ctx-react-btn text-yellow-400"><svg class="w-4 h-4 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M8 14s1.5 3 4 3 4-3 4-3H8zM9 9.5l1.5 1L9 11.5M15 9.5l-1.5 1 1.5 1"/></svg></button>
+      <button type="button" onclick="ctxReact('⚡')" title="Молния" class="hg-ctx-react-btn text-indigo-400"><svg class="w-4 h-4 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg></button>
     </div>
     <div class="hg-ctx-sep"></div>
     <button type="button" onclick="ctxReply()" class="hg-ctx-item">
@@ -9577,34 +9592,58 @@ setInterval(drawer, 1500);
     padding: 8px 4px !important;
   }
 
-  /* Fix Emoji / Stickers / GIF popover tabs so they never wrap into tall ovals */
+  /* Sleek flat segmented media picker (#emojiPopover) — immune to #dcTheme pill overrides */
   #emojiPopover {
-    width: 336px !important;
+    width: 348px !important;
     max-width: calc(100vw - 24px) !important;
-    padding: 12px !important;
+    padding: 0 !important;
     border-radius: 20px !important;
+    background: #1a1b1e !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55) !important;
+    overflow: hidden !important;
   }
-  #emojiPopover .grid-cols-3 {
+  #emojiPopover .hg-ep-tabs {
     display: grid !important;
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    grid-template-columns: repeat(3, 1fr) !important;
     gap: 4px !important;
-    padding: 4px !important;
-    border-radius: 14px !important;
+    padding: 3px !important;
+    border-radius: 12px !important;
+    background: #111214 !important;
   }
-  #epTabEmoji, #epTabStickers, #epTabGif {
-    display: inline-flex !important;
+  #emojiPopover .hg-ep-tab {
+    display: flex !important;
+    flex-direction: row !important;
     align-items: center !important;
     justify-content: center !important;
-    gap: 5px !important;
-    white-space: nowrap !important;
-    height: 32px !important;
-    min-height: 32px !important;
+    gap: 6px !important;
+    width: 100% !important;
+    height: 34px !important;
+    min-height: 34px !important;
+    max-height: 34px !important;
     padding: 0 8px !important;
-    border-radius: 10px !important;
-    font-size: 11px !important;
-    font-weight: 700 !important;
-    line-height: 1 !important;
-    transition: background-color 0.18s ease, color 0.18s ease, transform 0.15s ease !important;
+    border-radius: 9px !important;
+    background: transparent !important;
+    color: #949ba4 !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+    transition: background-color 0.16s ease, color 0.16s ease !important;
+  }
+  #emojiPopover .hg-ep-tab:hover {
+    background: rgba(255, 255, 255, 0.06) !important;
+    color: #ffffff !important;
+    transform: none !important;
+  }
+  #emojiPopover .hg-ep-tab.active {
+    background: var(--hg-accent, #4f46e5) !important;
+    color: #ffffff !important;
+  }
+  #emojiPopover .hg-ep-tab svg {
+    width: 15px !important;
+    height: 15px !important;
+    flex-shrink: 0 !important;
   }
   #epTabEmoji:active, #epTabStickers:active, #epTabGif:active {
     transform: scale(0.96);
@@ -9705,7 +9744,7 @@ setInterval(drawer, 1500);
 </style>
 
 <div id="hgDropOverlay">
-  <div style="font-size:36px;">📎</div>
+  <div class="hg-accent-text"><svg class="w-7 h-7 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg></div>
   <div style="font-weight:800;font-size:16px;">Отпустите файл, чтобы отправить в чат</div>
   <div style="font-size:12px;color:#949ba4;">Поддерживаются фото, видео и документы</div>
 </div>
@@ -9841,16 +9880,16 @@ setInterval(drawer, 1500);
     if (!list) return;
     const query = (q || '').trim().toLowerCase();
     const items = [
-      { label: '📰 Лента постов HYPERCHAT', sub: 'Открыть общую ленту', run: () => window.openFeedView && window.openFeedView() },
-      { label: '★ Избранное', sub: 'Личные заметки', run: () => window.openSavedMessagesChat && window.openSavedMessagesChat() },
-      { label: '⚙️ Настройки', sub: 'Профиль, оформление, приватность', run: () => window.openSettingsModal && window.openSettingsModal('profile') }
+      { label: 'Лента постов HYPERCHAT', sub: 'Открыть общую ленту', run: () => window.openFeedView && window.openFeedView() },
+      { label: 'Избранное', sub: 'Личные заметки', run: () => window.openSavedMessagesChat && window.openSavedMessagesChat() },
+      { label: 'Настройки', sub: 'Профиль, оформление, приватность', run: () => window.openSettingsModal && window.openSettingsModal('profile') }
     ];
 
     document.querySelectorAll('#chatList .hg-chat-row').forEach(row => {
       const title = row.querySelector('.font-semibold')?.textContent?.trim() || 'Чат';
       const sub = row.querySelector('.text-\[12px\]')?.textContent?.trim() || '';
       items.push({
-        label: '💬 ' + title,
+        label: title,
         sub,
         run: () => row.click()
       });
@@ -10024,10 +10063,10 @@ setInterval(drawer, 1500);
       <button type="button" onclick="window.closeChatGallery()" class="p-2 rounded-xl hover:bg-slate-200/70 dark:hover:bg-[#2a2724] text-sm">✕</button>
     </div>
     <div class="px-4 pt-2.5 pb-2 border-b border-slate-200 dark:border-[#2e2b28] flex gap-1.5 flex-shrink-0 overflow-x-auto">
-      <button type="button" id="galTab_media" onclick="window.openChatGallery('media')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold hg-accent-bg text-white transition">🖼️ Медиа</button>
-      <button type="button" id="galTab_files" onclick="window.openChatGallery('files')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-400 transition">📄 Файлы</button>
-      <button type="button" id="galTab_links" onclick="window.openChatGallery('links')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-400 transition">🔗 Ссылки</button>
-      <button type="button" id="galTab_voice" onclick="window.openChatGallery('voice')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-400 transition">🎤 Голосовые</button>
+      <button type="button" id="galTab_media" onclick="window.openChatGallery('media')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold hg-accent-bg text-white transition"><svg class="w-4 h-4 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.5"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 15l-4.5-4.5a2 2 0 00-2.828 0L6 18"/></svg><span>Медиа</span></button>
+      <button type="button" id="galTab_files" onclick="window.openChatGallery('files')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-400 transition"><svg class="w-4 h-4 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8l-5-5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M14 3v5h5"/></svg><span>Файлы</span></button>
+      <button type="button" id="galTab_links" onclick="window.openChatGallery('links')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-400 transition"><svg class="w-4 h-4 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 14a5 5 0 007.07 0l2.83-2.83a5 5 0 00-7.07-7.07L11 5.93M14 10a5 5 0 00-7.07 0L4.1 12.83a5 5 0 007.07 7.07L13 18.07"/></svg><span>Ссылки</span></button>
+      <button type="button" id="galTab_voice" onclick="window.openChatGallery('voice')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-400 transition"><svg class="w-4 h-4 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path stroke-linecap="round" stroke-linejoin="round" d="M5 11a7 7 0 0014 0M12 18v3"/></svg><span>Голосовые</span></button>
     </div>
     <div id="hgChatGalleryBody" class="flex-1 overflow-y-auto custom-scroll p-4"></div>
   </div>
@@ -10045,7 +10084,7 @@ setInterval(drawer, 1500);
   </div>
   <form onsubmit="event.preventDefault(); window.submitWinQuickReply();" class="flex items-center gap-1.5">
     <input id="hgWinQrInput" type="text" placeholder="Ответить прямо отсюда..." class="flex-1 px-3 py-1.5 rounded-xl bg-[#141517] border border-white/10 text-xs text-white placeholder-[#949ba4] focus:outline-none" />
-    <button type="submit" class="px-3 py-1.5 rounded-xl hg-accent-bg text-white text-xs font-bold">→</button>
+    <button type="submit" class="px-3 py-1.5 rounded-xl hg-accent-bg text-white flex items-center justify-center"><svg class="w-4 h-4 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></button>
   </form>
 </div>
 
@@ -10081,7 +10120,7 @@ setInterval(drawer, 1500);
       if (window.showToast) window.showToast('Чат возвращён из архива', 'success');
     } else {
       list.add(targetId);
-      if (window.showToast) window.showToast('Чат перемещён в архив 📦', 'info');
+      if (window.showToast) window.showToast('Чат перемещён в архив', 'info');
     }
     localStorage.setItem(ARCHIVE_KEY, JSON.stringify(Array.from(list)));
     if (window.renderChatList) window.renderChatList();
@@ -10137,13 +10176,13 @@ setInterval(drawer, 1500);
         return `
           <div onclick="window.closeChatGallery(); ${m.fileAttachment ? `window.openMsgMediaById('${m.id}')` : `window.scrollToMsg('${m.id}')`}" class="p-3 rounded-xl bg-slate-100 dark:bg-[#262421] hover:bg-slate-200 dark:hover:bg-[#322f2b] flex items-center justify-between gap-3 cursor-pointer transition">
             <div class="flex items-center gap-3 min-w-0">
-              <span class="w-9 h-9 rounded-lg hg-accent-bg text-white flex items-center justify-center text-sm flex-shrink-0">📄</span>
+              <span class="w-9 h-9 rounded-lg hg-accent-bg text-white flex items-center justify-center flex-shrink-0"><svg class="w-4 h-4 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8l-5-5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M14 3v5h5"/></svg></span>
               <div class="min-w-0">
                 <div class="text-xs font-bold truncate">${name.replace(/</g,'&lt;')}</div>
                 <div class="text-[11px] text-slate-400">${size} • Нажмите для просмотра</div>
               </div>
             </div>
-            ${m.fileAttachment ? `<button type="button" onclick="event.stopPropagation(); window.downloadMsgMediaById('${m.id}')" class="px-2.5 py-1 rounded-lg hg-accent-bg text-white text-xs font-bold">⬇</button>` : ''}
+            ${m.fileAttachment ? `<button type="button" onclick="event.stopPropagation(); window.downloadMsgMediaById('${m.id}')" class="px-2.5 py-1 rounded-lg hg-accent-bg text-white text-xs font-bold"><svg class="w-3.5 h-3.5 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m0 0l-4-4m4 4l4-4M4 20h16"/></svg></button>` : ''}
           </div>
         `;
       }).join('')}</div>`;
@@ -10198,20 +10237,35 @@ setInterval(drawer, 1500);
   const CUSTOM_STICKERS_KEY = 'hg_custom_stickers_v1';
   const CUSTOM_EMOJIS_KEY = 'hg_custom_emojis_v1';
 
+  const HG_EMOJI_CATALOG = [
+    ['😀','улыбка радость'],['😂','смех слезы'],['😍','любовь сердца'],['🥰','нежность'],['😎','крутой очки'],['🤔','думаю вопрос'],['😢','грусть слеза'],['😭','плач'],
+    ['🔥','огонь топ'],['⚡','молния энергия'],['❤️','сердце любовь'],['💜','фиолетовое сердце'],['👍','лайк класс'],['👎','дизлайк'],['🙏','спасибо просьба'],['🤝','рукопожатие'],
+    ['🎉','праздник салют'],['🚀','ракета старт'],['💎','алмаз премиум'],['👑','корона король'],['🛡️','щит защита'],['💯','сто процентов'],['✨','искры магия'],['✅','галочка готово'],
+    ['🎮','игра геймпад'],['🎵','музыка нота'],['💻','ноутбук код'],['📱','телефон'],['📷','камера фото'],['🎬','видео кино'],['🏆','кубок победа'],['🌟','звезда']
+  ];
+
+  window.filterHgEmojis = function (q) {
+    const grid = document.getElementById('emojiGrid');
+    if (!grid) return;
+    const query = (q || '').trim().toLowerCase();
+    const list = HG_EMOJI_CATALOG.filter(([em, tags]) => !query || em.includes(query) || tags.includes(query));
+    grid.innerHTML = list.map(([e]) =>
+      `<button type="button" onclick="insertEmoji('${e}')" class="w-9 h-9 rounded-xl hover:bg-white/10 flex items-center justify-center text-xl transition">${e}</button>`
+    ).join('') || `<div class="col-span-7 text-center py-3 text-xs text-[#949ba4]">Ничего не найдено</div>`;
+  };
+
   window.switchEmojiTab = function (tab) {
     ['emoji', 'stickers', 'gif'].forEach(t => {
       const btn = document.getElementById('epTab' + t.charAt(0).toUpperCase() + t.slice(1));
       const pane = document.getElementById('epPane' + t.charAt(0).toUpperCase() + t.slice(1));
-      if (btn) {
-        btn.className = t === tab
-          ? 'py-1 rounded-lg hg-accent-bg text-white transition'
-          : 'py-1 rounded-lg text-slate-400 transition';
-      }
+      if (btn) btn.classList.toggle('active', t === tab);
       if (pane) pane.classList.toggle('hidden', t !== tab);
     });
+    if (tab === 'emoji') window.filterHgEmojis(document.getElementById('hgEmojiFilterInput')?.value || '');
     if (tab === 'stickers') window.renderCustomStickers();
-    if (tab === 'gif') window.searchHgGifs('');
+    if (tab === 'gif') window.searchHgGifs(document.getElementById('hgGifSearchInput')?.value || '');
   };
+  setTimeout(() => window.filterHgEmojis && window.filterHgEmojis(''), 100);
 
   window.renderCustomEmojis = function () {
     const grid = document.getElementById('customEmojiGrid');
@@ -10462,11 +10516,11 @@ setInterval(drawer, 1500);
 
       <div class="flex flex-col sm:flex-row gap-2 pt-1">
         <button type="button" id="hgBtnCheckUpdateNow" onclick="window.runManualUpdateCheck && window.runManualUpdateCheck()" class="flex-1 py-2.5 px-4 rounded-xl hg-accent-bg hover:opacity-95 text-white text-xs font-bold transition flex items-center justify-center gap-1.5">
-          <span>🔍</span>
+          <svg class="w-4 h-4 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-3.5-3.5"/></svg>
           <span>Проверить сейчас</span>
         </button>
         <button type="button" id="hgBtnInstallReadyUpdate" onclick="window.hgDesktop && window.hgDesktop.installUpdate && window.hgDesktop.installUpdate()" class="hidden flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
-          ⚡ Перезапустить и обновить
+          <svg class="w-4 h-4 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg><span>Перезапустить и обновить</span>
         </button>
         <button type="button" onclick="window.openReleasesPage && window.openReleasesPage()" class="py-2.5 px-3.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold text-slate-200 transition">
           GitHub Releases ↗
@@ -10536,20 +10590,7 @@ setInterval(drawer, 1500);
       checkBtn.disabled = info.state === 'checking' || info.state === 'downloading';
       checkBtn.classList.toggle('opacity-60', checkBtn.disabled);
     }
-    window.__hgUpdState = info.state;
-    if (window.hgSyncUpdBtn) window.hgSyncUpdBtn();
   };
-
-  // Индикатор на кнопке обновлений в рейле: точка = есть/скачивается обновление, вращение = идёт проверка
-  window.hgSyncUpdBtn = function () {
-    const st = window.__hgUpdState;
-    const b = document.getElementById('dcUpd');
-    if (b) {
-      b.classList.toggle('has-upd', st === 'available' || st === 'downloading' || st === 'downloaded');
-      b.classList.toggle('busy', st === 'checking' || st === 'downloading');
-    }
-  };
-  if (window.hgDesktop) document.getElementById('drawerBtnUpdates')?.classList.remove('hidden');
 
   window.runManualUpdateCheck = async function () {
     window.applyDesktopUpdateUi({
@@ -10579,7 +10620,6 @@ setInterval(drawer, 1500);
 
   // Add subtle "Обновления" button in left sidebar footer/header so user can open Update Window anytime
   function injectUpdateTriggerButton() {
-    return; // кнопка перенесена в боковой рейл (#dcUpd) и шторку (#drawerBtnUpdates)
     const topRight = document.querySelector('#leftSidebar > div:first-child > div:last-child');
     if (topRight && !document.getElementById('btnOpenUpdateModal')) {
       const btn = document.createElement('button');
@@ -10614,83 +10654,6 @@ setInterval(drawer, 1500);
   }
 })();
 </script>
-
-
-<style id="hgDesignV3">
-/* ===== HYPERCHAT design v3 ===== */
-
-/* --- 1. Кнопки в шапке чата: без «таблетки» с тёмными кружками, в стиле остального интерфейса --- */
-#hgChatHeaderActions{display:flex!important;align-items:center;gap:2px!important;padding:0!important;margin-right:4px;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
-#hgChatHeaderActions button{width:40px!important;height:40px!important;min-width:40px;padding:0!important;border:0!important;border-radius:999px!important;background:transparent!important;color:var(--md-osv)!important;box-shadow:none!important;display:inline-flex!important;align-items:center;justify-content:center;transition:background-color .2s,color .2s,transform .25s var(--md-spring)}
-#hgChatHeaderActions button:hover{background:var(--md-s3)!important;color:var(--md-os)!important}
-#hgChatHeaderActions button:active{background:var(--md-s4)!important}
-#hgChatHeaderActions button svg{width:20px!important;height:20px!important;color:inherit}
-#hgChatHeaderActions #btnCall{width:auto!important;min-width:0;height:40px!important;padding:0 10px 0 14px!important;gap:2px!important;background:var(--md-sc)!important;color:var(--md-osc)!important;margin-right:6px}
-#hgChatHeaderActions #btnCall:hover{background:var(--md-sc)!important;filter:brightness(1.12)}
-#hgChatHeaderActions #btnCall svg:first-child{width:18px!important;height:18px!important}
-#hgChatHeaderActions #btnCall svg+svg{width:14px!important;height:14px!important;opacity:.8}
-
-/* --- 2. Боковая панель: ничего не вылезает и не обрезается --- */
-#leftSidebar{overflow:hidden;min-width:0}
-#leftSidebar>*{min-width:0;max-width:100%}
-#hgSidebarResizer{background:transparent!important;padding:0!important;border:0!important;width:6px!important;right:-3px!important}
-#chatList{overflow-x:hidden!important}
-#chatList>*{max-width:100%;min-width:0}
-#chatFilterTabs{scrollbar-width:none}
-#chatFilterTabs::-webkit-scrollbar{display:none}
-#bottomProfileBar{gap:8px}
-#bottomProfileBar>button{flex:none}
-
-/* --- 3. Узкий режим панели (иконки вместо списка) --- */
-body.hg-desktop-mini #leftSidebar>div:first-child{flex-direction:column!important;align-items:center!important;gap:4px!important;padding:12px 0 8px!important}
-body.hg-desktop-mini #leftSidebar>div:first-child>div{display:none!important}
-body.hg-desktop-mini #leftSidebar>div:first-child>button:not(.hidden):not(#btnHeaderFeed){width:44px;height:44px;padding:0!important;display:inline-flex!important;align-items:center;justify-content:center;border-radius:999px!important}
-body.hg-desktop-mini #leftSidebar>div:nth-child(2){display:none!important}
-body.hg-desktop-mini #chatList{padding:6px 0!important;display:flex;flex-direction:column;align-items:center;gap:4px}
-body.hg-desktop-mini #chatList>.hg-chat-row{width:56px!important;height:56px;min-height:56px;margin:0!important;padding:0!important;justify-content:center!important;border-radius:20px!important;flex:none}
-body.hg-desktop-mini #chatList>.hg-chat-row>*:not(:first-child){display:none!important}
-body.hg-desktop-mini #bottomProfileBar{justify-content:center!important;padding:10px 0!important}
-body.hg-desktop-mini #bottomProfileBar>div{flex:none!important;padding:0!important}
-
-/* --- 4. Кнопка «Обновления» в рейле (над шестерёнкой) --- */
-#dcUpd.has-upd::after{content:'';position:absolute;top:8px;right:8px;width:9px;height:9px;border-radius:50%;background:var(--md-p);box-shadow:0 0 0 2px var(--md-s1)}
-#dcUpd.has-upd{color:var(--md-p)}
-#dcUpd.busy svg{animation:hgUpdSpin 1s linear infinite}
-@keyframes hgUpdSpin{to{transform:rotate(360deg)}}
-
-/* --- 5. Шторка (боковое меню) --- */
-#mainDrawer{width:300px!important;max-width:88vw!important;padding:8px 0 12px;background:var(--md-s1)!important;border:0!important;border-radius:0 28px 28px 0!important;box-shadow:var(--md-sh3)}
-#mainDrawer>div:first-child{background:transparent!important;border:0!important;padding:20px 24px 14px!important}
-#drawerAvatar{width:64px!important;height:64px!important;border-radius:50%!important;font-size:24px!important;margin-bottom:14px!important;box-shadow:var(--md-sh1)}
-#drawerName{font-size:20px!important;font-weight:600!important;line-height:1.2}
-#drawerUsername{font-size:13px!important;color:var(--md-osv)!important;margin-top:2px!important}
-#drawerTitle{display:inline-flex!important;align-items:center;margin-top:12px!important;padding:3px 10px;border-radius:8px;background:var(--md-sc);color:var(--md-osc)!important;font-size:11px!important;font-weight:600;letter-spacing:.01em}
-#drawerTitle:empty{display:none!important}
-#androidAccountSwitcher{border:0!important;padding:0 12px 4px!important}
-#androidAccountSwitcher:empty{display:none!important}
-#mainDrawer nav{display:flex;flex-direction:column;gap:2px;padding:8px 12px!important;overflow-y:auto}
-#mainDrawer nav>*{margin-top:0!important}
-#mainDrawer nav>button{width:100%;height:52px;padding:0 16px!important;gap:16px!important;border-radius:999px!important;background:transparent;font-size:15px!important;font-weight:500;color:var(--md-os)!important;text-align:left}
-#mainDrawer nav>button:hover{background:var(--md-s3)!important}
-#mainDrawer nav>button:active{background:var(--md-s4)!important}
-#mainDrawer nav>button>:first-child{flex:none;width:24px!important;height:24px;display:inline-flex!important;align-items:center;justify-content:center;color:var(--md-osv)!important}
-#mainDrawer nav>button svg{width:22px!important;height:22px!important;color:inherit}
-#mainDrawer nav>.my-2{height:0;margin:8px 16px!important;border:0!important;border-top:1px solid var(--md-olv)!important}
-#mainDrawer nav>button:last-child{color:var(--md-er)!important}
-#mainDrawer nav>button:last-child:hover{background:color-mix(in srgb,var(--md-er) 14%,transparent)!important}
-#mainDrawer nav>button:last-child>:first-child{color:var(--md-er)!important}
-/* --- 6. Окно обновлений в палитре темы --- */
-#hgUpdateModal>div{background:var(--md-s2)!important;border:0!important;border-radius:28px!important;box-shadow:var(--md-sh3)}
-#hgUpdateModal>div>div:first-child{background:transparent!important;border:0!important}
-#hgUpdateModal [class*="bg-[#242320]"]{background:var(--md-s3)!important;border:0!important;border-radius:20px!important}
-#hgUpdateModal [class*="bg-[#141312]"]{background:var(--md-s1)!important;border:0!important;border-radius:20px!important}
-#hgUpdateModal .h-2{background:var(--md-s4)!important}
-#hgUpdateModal button{border-radius:999px!important}
-#hgUpdateModal button[onclick*="openReleasesPage"]{background:var(--md-sc)!important;color:var(--md-osc)!important}
-#hgUpdateModal button[onclick*="closeHgUpdateModal"]{background:transparent!important}
-#hgUpdateModal button[onclick*="closeHgUpdateModal"]:hover{background:var(--md-s3)!important}
-</style>
-
 
 </body>
 </html>

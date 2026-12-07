@@ -1,7 +1,7 @@
 {
   "name": "hyperchat-desktop",
   "productName": "HYPERCHAT",
-  "version": "1.0.93",
+  "version": "1.0.94",
   "description": "HYPERCHAT Desktop — нативный клиент мессенджера с автообновлениями",
   "main": "main.js",
   "scripts": {

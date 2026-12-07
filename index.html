@@ -644,26 +644,32 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
 
       <!-- ЛЕНТА ПОСТОВ (X / INSTAGRAM STYLE) -->
       <div id="feedContainer" class="hidden flex-1 flex flex-col h-full min-h-0">
-        <header class="h-16 px-3 sm:px-5 flex items-center justify-between gap-2 bg-white/95 dark:bg-[#1a1917]/95  border-b border-slate-200 dark:border-[#2e2b28] flex-shrink-0">
+        <header id="feedHeader" class="min-h-16 px-3 sm:px-5 py-2.5 flex items-center justify-between gap-3 bg-white/95 dark:bg-[#1a1917]/95 border-b border-slate-200 dark:border-[#2e2b28] flex-shrink-0">
           <div class="flex items-center gap-2.5 min-w-0">
             <button onclick="mobileBackToList()" class="md:hidden p-2 -ml-1 rounded-xl hover:bg-slate-100 dark:hover:bg-[#2a2724]">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
               </svg>
             </button>
-            <div>
+            <div class="min-w-0">
               <div class="font-display font-extrabold text-base sm:text-lg leading-tight flex items-center gap-2">
                 <span>Лента HYPERCHAT</span>
                 <span id="feedTotalBadge" class="text-[11px] px-2 py-0.5 rounded-full hg-accent-soft hg-accent-text font-bold">0</span>
               </div>
-              <div class="text-[11px] text-slate-500 dark:text-[#8d887c]">Публикации, фото и обсуждения</div>
+              <div class="text-[11px] text-slate-500 dark:text-[#8d887c] truncate">Публикации, фото, темы и хэштеги</div>
             </div>
           </div>
 
-          <div class="flex items-center gap-1">
-            <button onclick="setFeedFilter('all')" id="feedTabAll" class="px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold hg-accent-bg text-white transition">Все</button>
-            <button onclick="setFeedFilter('verified')" id="feedTabVerified" class="px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-500 dark:text-[#8d887c] hover:bg-slate-100 dark:hover:bg-[#2a2724] transition">С галочкой</button>
-            <button onclick="setFeedFilter('mine')" id="feedTabMine" class="px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-500 dark:text-[#8d887c] hover:bg-slate-100 dark:hover:bg-[#2a2724] transition">Мои</button>
+          <div class="flex items-center gap-2 flex-wrap justify-end">
+            <div class="relative w-44 sm:w-56">
+              <svg class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+              <input id="feedSearchInput" type="search" oninput="window.onFeedSearchInput && window.onFeedSearchInput(this.value)" placeholder="Поиск по теме, #тегу, тексту..." class="w-full pl-8 pr-3 py-1.5 rounded-xl bg-slate-100 dark:bg-[#262421] text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/40 transition" />
+            </div>
+            <div class="flex items-center gap-1">
+              <button onclick="setFeedFilter('all')" id="feedTabAll" class="px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold hg-accent-bg text-white transition">Все</button>
+              <button onclick="setFeedFilter('verified')" id="feedTabVerified" class="px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-500 dark:text-[#8d887c] hover:bg-slate-100 dark:hover:bg-[#2a2724] transition">С галочкой</button>
+              <button onclick="setFeedFilter('mine')" id="feedTabMine" class="px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-500 dark:text-[#8d887c] hover:bg-slate-100 dark:hover:bg-[#2a2724] transition">Мои</button>
+            </div>
           </div>
         </header>
 
@@ -675,6 +681,17 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
                 <div id="feedComposerAvatar" class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-white text-sm flex-shrink-0"></div>
                 <div class="flex-1 min-w-0 space-y-2.5">
                   <div id="feedComposerName" class="text-sm font-bold truncate flex items-center gap-1"></div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <select id="feedTopicSelect" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-[#141517] text-slate-900 dark:text-slate-100 text-xs font-semibold focus:outline-none">
+                      <option value="Общее">Тема: Общее</option>
+                      <option value="Технологии">Тема: Технологии</option>
+                      <option value="Игры и RP">Тема: Игры и RP</option>
+                      <option value="Жизнь и мысли">Тема: Жизнь и мысли</option>
+                      <option value="Новости">Тема: Новости</option>
+                      <option value="Юмор">Тема: Юмор</option>
+                    </select>
+                    <input id="feedHashtagsInput" type="text" maxlength="120" placeholder="#хэштеги (например: #desktop #hyperchat)" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-[#141517] text-slate-900 dark:text-slate-100 placeholder-slate-400 text-xs focus:outline-none" />
+                  </div>
                   <textarea id="feedPostInput" rows="3" maxlength="500" oninput="updateFeedCharCount()" placeholder="Что нового? Поделитесь мыслями или фото..." class="w-full p-3 rounded-xl bg-slate-100 dark:bg-[#141517] text-slate-900 dark:text-slate-100 placeholder-slate-400 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-sky-500/50 transition"></textarea>
                   
                   <div id="feedImagePreviewWrap" class="hidden relative rounded-xl overflow-hidden border border-slate-200 dark:border-[#36322e] bg-black/20">
@@ -5257,10 +5274,21 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
         showToast('Напишите текст или добавьте фото', 'error');
         return;
       }
+      const topicVal = (document.getElementById('feedTopicSelect')?.value || 'Общее').trim();
+      const rawTags = (document.getElementById('feedHashtagsInput')?.value || '').trim();
+      const parsedTags = Array.from(new Set(
+        rawTags
+          .split(/[\s,;]+/)
+          .map(t => t.trim().replace(/^#+/, '').toLowerCase())
+          .filter(Boolean)
+      )).slice(0, 8);
+
       const id = 'post_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
       const postObj = {
         id,
         authorId: currentUserId,
+        topic: topicVal,
+        hashtags: parsedTags,
         text: applyEmoticons(text),
         imageUrl: feedPendingImage || '',
         likes: [],
@@ -5268,6 +5296,8 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
         timestamp: Date.now()
       };
       if (inp) inp.value = '';
+      const tagsInp = document.getElementById('feedHashtagsInput');
+      if (tagsInp) tagsInp.value = '';
       updateFeedCharCount();
       clearFeedPostImage();
       await dbSet('hg_posts', id, postObj);
@@ -5330,6 +5360,18 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       showToast('Пост удалён');
     };
 
+    window.onFeedSearchInput = function(val) {
+      window.__hgFeedSearchQuery = val || '';
+      renderFeedView();
+    };
+
+    window.setFeedSearchFilter = function(q) {
+      const inp = document.getElementById('feedSearchInput');
+      if (inp) inp.value = q || '';
+      window.__hgFeedSearchQuery = q || '';
+      renderFeedView();
+    };
+
     window.shareFeedPost = function(postId) {
       const post = postsList.find(p => p.id === postId);
       if (!post) return;
@@ -5369,6 +5411,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
           : 'px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-500 dark:text-[#8d887c] hover:bg-slate-100 dark:hover:bg-[#2a2724] transition';
       });
 
+      const fq = (window.__hgFeedSearchQuery || '').trim().toLowerCase();
       const sorted = [...postsList].sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
       const filtered = sorted.filter(p => {
         if (settings.blockedUsers.includes(p.authorId)) return false;
@@ -5376,6 +5419,31 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
         if (feedFilter === 'verified') return !!author?.badges?.verified;
         if (feedFilter === 'mine') return p.authorId === currentUserId;
         return true;
+      }).filter(p => {
+        if (!fq) return true;
+        const author = usersMap[p.authorId];
+        const cleanQ = fq.replace(/^[#@]+/, '');
+        const pTopic = String(p.topic || '').toLowerCase();
+        const pText = String(p.text || '').toLowerCase();
+        const pTags = (Array.isArray(p.hashtags) ? p.hashtags : []).map(t => String(t).toLowerCase());
+        const textTags = (pText.match(/#[a-z0-9_а-яё]+/gi) || []).map(t => t.replace(/^#+/, '').toLowerCase());
+        const allTags = [...pTags, ...textTags];
+        const uHandle = String(author?.username || '').toLowerCase();
+        const uName = String(author?.displayName || '').toLowerCase();
+
+        if (fq.startsWith('#')) {
+          return allTags.some(t => t.includes(cleanQ)) || pText.includes(fq);
+        }
+        if (fq.startsWith('@')) {
+          return uHandle.includes(fq) || uName.includes(cleanQ);
+        }
+        return (
+          pText.includes(fq) ||
+          pTopic.includes(fq) ||
+          allTags.some(t => t.includes(cleanQ)) ||
+          uHandle.includes(fq) ||
+          uName.includes(fq)
+        );
       });
 
       const totalBadge = document.getElementById('feedTotalBadge');
@@ -5433,6 +5501,14 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
                 </button>
               ` : ''}
             </div>
+
+            <!-- Тема и хэштеги поста -->
+            ${(post.topic || (Array.isArray(post.hashtags) && post.hashtags.length)) ? `
+              <div class="px-4 pb-2 flex items-center gap-1.5 flex-wrap">
+                ${post.topic ? `<span onclick="window.setFeedSearchFilter && window.setFeedSearchFilter('${escapeHtml(post.topic)}')" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold hg-accent-soft hg-accent-text cursor-pointer hover:opacity-85 transition">${escapeHtml(post.topic)}</span>` : ''}
+                ${(Array.isArray(post.hashtags) ? post.hashtags : []).map(tag => `<span onclick="window.setFeedSearchFilter && window.setFeedSearchFilter('#${escapeHtml(tag)}')" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 dark:bg-[#2b2d31] text-sky-400 cursor-pointer hover:opacity-85 transition">#${escapeHtml(tag)}</span>`).join('')}
+              </div>
+            ` : ''}
 
             <!-- Текст поста -->
             ${post.text ? `

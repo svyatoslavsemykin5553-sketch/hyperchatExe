@@ -667,7 +667,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
             </div>
             <div class="flex items-center gap-1">
               <button onclick="setFeedFilter('all')" id="feedTabAll" class="px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold hg-accent-bg text-white transition">Все</button>
-              <button onclick="setFeedFilter('verified')" id="feedTabVerified" class="px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-500 dark:text-[#8d887c] hover:bg-slate-100 dark:hover:bg-[#2a2724] transition">С галочкой</button>
+
               <button onclick="setFeedFilter('mine')" id="feedTabMine" class="px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-500 dark:text-[#8d887c] hover:bg-slate-100 dark:hover:bg-[#2a2724] transition">Мои</button>
             </div>
           </div>
@@ -5100,12 +5100,14 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
         `;
       } else if (!q && archivedCount > 0) {
         archiveHeaderHtml = `
-          <div onclick="window.toggleArchiveView && window.toggleArchiveView(true)" class="flex items-center justify-between gap-2.5 px-3 py-2 mb-1 rounded-xl bg-slate-100 dark:bg-[#262421] hover:bg-slate-200/70 dark:hover:bg-[#322f2b] cursor-pointer transition">
+          <div onclick="window.toggleArchiveView && window.toggleArchiveView(true)" class="hg-archive-entry flex items-center justify-between gap-2.5 px-3 py-2 mb-1 rounded-xl hg-accent-soft border hg-accent-border hover:brightness-110 cursor-pointer transition">
             <div class="flex items-center gap-2.5 min-w-0">
-              <span class="w-8 h-8 rounded-full bg-slate-500/20 text-slate-300 flex items-center justify-center text-sm">📦</span>
-              <span class="text-xs font-bold truncate">Архив чатов</span>
+              <span class="w-8 h-8 rounded-full hg-accent-bg text-white flex items-center justify-center flex-shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+              </span>
+              <span class="text-xs font-bold truncate text-slate-900 dark:text-white">Архив чатов</span>
             </div>
-            <span class="px-2 py-0.5 rounded-full bg-slate-500/25 text-xs font-bold">${archivedCount}</span>
+            <span class="px-2 py-0.5 rounded-full hg-accent-bg text-white text-xs font-bold flex-shrink-0">${archivedCount}</span>
           </div>
         `;
       }
@@ -5663,7 +5665,11 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       setHtmlIfChanged(document.getElementById('chatHeaderTitle'), `<span class="truncate">${escapeHtml(meta.title)}</span>${renderBadges(meta.badges, false)}`);
       updateActiveChatHeaderStatus();
       const callWrap = document.getElementById('callMenuWrap');
-      if (callWrap) callWrap.classList.toggle('hidden', !(chat.type === 'dm' && (chat.participants || []).some(id => id !== currentUserId)));
+      if (callWrap) {
+        const isDmPeer = chat.type === 'dm' && (chat.participants || []).some(id => id !== currentUserId);
+        const isGroupCallAllowed = chat.type === 'group';
+        callWrap.classList.toggle('hidden', !(isDmPeer || isGroupCallAllowed));
+      }
 
       const perm = canWriteToChat(chat);
       const joinBarEl = document.getElementById('composerJoinBar');
@@ -11276,5 +11282,481 @@ body.hg-desktop-mini #bottomProfileBar>div{flex:none!important;padding:0!importa
     bottom: 62px !important;
   }
 </style>
+
+<!-- ГРУППОВОЙ ЗВОНОК (МОДАЛЬНОЕ ОКНО КОМНАТЫ) -->
+<div id="hgGroupCallModal" class="hidden fixed inset-0 z-[80] bg-black/85 flex items-center justify-center p-4">
+  <div class="w-full max-w-2xl rounded-3xl bg-[#18191c] border border-white/10 p-5 space-y-4">
+    <div class="flex items-center justify-between gap-2 border-b border-white/10 pb-3">
+      <div>
+        <div id="hgGroupCallTitle" class="font-display font-bold text-lg text-white">Групповой звонок</div>
+        <div id="hgGroupCallMeta" class="text-xs text-[#949ba4]">Активные участники и голосовой канал</div>
+      </div>
+      <span id="hgGroupCallTimer" class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400 text-xs font-mono font-bold">00:00</span>
+    </div>
+
+    <div id="hgGroupCallParticipants" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-72 overflow-y-auto custom-scroll py-1"></div>
+
+    <div class="flex items-center justify-center gap-3 pt-2 border-t border-white/10">
+      <button type="button" id="hgGrpMuteBtn" onclick="window.toggleHgGroupMute && window.toggleHgGroupMute()" class="px-4 py-2.5 rounded-full bg-[#2b2d31] hover:bg-[#383a40] text-white text-xs font-bold transition">Микрофон вкл</button>
+      <button type="button" id="hgGrpCamBtn" onclick="window.toggleHgGroupCam && window.toggleHgGroupCam()" class="px-4 py-2.5 rounded-full bg-[#2b2d31] hover:bg-[#383a40] text-white text-xs font-bold transition">Камера</button>
+      <button type="button" onclick="window.leaveHgGroupCall && window.leaveHgGroupCall()" class="px-5 py-2.5 rounded-full bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition">Выйти из звонка</button>
+    </div>
+  </div>
+</div>
+
+<style id="hgDesktopAllPolishV6">
+  /* 1) Suppress Electron / native File-Edit-View-Window-Help menu bar & Alt-menu shortcuts */
+  @media print {
+    .menubar, [role="menubar"] { display: none !important; }
+  }
+
+  /* 2) Smooth animations everywhere (archive, modals, feed cards, chat rows, settings tabs) */
+  @keyframes hgArchiveEnter {
+    0% { opacity: 0; transform: translateY(12px) scale(0.98); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes hgSoftPop {
+    0% { opacity: 0; transform: scale(0.96) translateY(6px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  body:not(.hg-no-anim) .hg-archive-animate {
+    animation: hgArchiveEnter 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  body:not(.hg-no-anim) #settingsModal:not(.hidden) > div,
+  body:not(.hg-no-anim) #adminModal:not(.hidden) > div,
+  body:not(.hg-no-anim) #createChatModal:not(.hidden) > div,
+  body:not(.hg-no-anim) #hgGroupCallModal:not(.hidden) > div,
+  body:not(.hg-no-anim) #rightInfoPanel:not(.hidden) {
+    animation: hgSoftPop 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  body:not(.hg-no-anim) #chatList > div {
+    transition: background-color 0.18s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease;
+  }
+  body:not(.hg-no-anim) #chatList > div:active {
+    transform: scale(0.985);
+  }
+  body:not(.hg-no-anim) #feedPostsList > article {
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
+  }
+  body:not(.hg-no-anim) #feedPostsList > article:hover {
+    transform: translateY(-1px);
+  }
+
+  /* Feed topic/tag filter bar & tag picker */
+  .hg-feed-filter-pills {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 8px 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    background: rgba(18, 17, 16, 0.55);
+  }
+  .hg-pill-chip {
+    padding: 5px 11px;
+    border-radius: 9999px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.05);
+    color: #cbd5e1;
+    transition: all 0.16s ease;
+  }
+  .hg-pill-chip.active {
+    background: var(--hg-accent) !important;
+    color: #ffffff !important;
+    border-color: var(--hg-accent) !important;
+  }
+</style>
+
+<script id="hgDesktopAllPolishControllerV6">
+(function () {
+  const LS = window.localStorage;
+  const TAGS_KEY = 'hg_known_hashtags_v1';
+  const FEED_FILTER_KEY = 'hg_feed_topic_tag_filter_v1';
+
+  /* === 1. BLOCK ANY NATIVE / ELECTRON MENU BAR (File, Edit, View, Window, Help) === */
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'Alt' || e.altKey) {
+      // Prevent Alt from focusing or opening a native menu bar
+      if (e.key === 'Alt') {
+        e.preventDefault();
+      }
+    }
+  }, true);
+
+  function hideAnyMenuBars() {
+    document.querySelectorAll('[role="menubar"], .menubar, .titlebar-menu, #menuBar').forEach(el => {
+      el.style.setProperty('display', 'none', 'important');
+    });
+    try {
+      if (window.electronAPI && typeof window.electronAPI.setMenuBarVisibility === 'function') {
+        window.electronAPI.setMenuBarVisibility(false);
+      }
+      if (window.require) {
+        const electron = window.require('electron');
+        const win = electron?.remote?.getCurrentWindow ? electron.remote.getCurrentWindow() : null;
+        if (win) {
+          win.setMenuBarVisibility && win.setMenuBarVisibility(false);
+          win.setAutoHideMenuBar && win.setAutoHideMenuBar(true);
+        }
+      }
+    } catch (e) {}
+  }
+  hideAnyMenuBars();
+
+  /* === 2. TAGS & TOPICS REGISTRY + SELECTIVE FEED VISIBILITY === */
+  function loadKnownTags() {
+    try {
+      const arr = JSON.parse(LS.getItem(TAGS_KEY) || '[]');
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+  }
+  function saveKnownTags(arr) {
+    try { LS.setItem(TAGS_KEY, JSON.stringify(Array.from(new Set(arr)).slice(0, 200))); } catch (e) {}
+  }
+  function collectAllTagsFromPostsAndStorage() {
+    const set = new Set(loadKnownTags());
+    const posts = window.__hgPostsRef || [];
+    posts.forEach(p => {
+      if (Array.isArray(p.hashtags)) {
+        p.hashtags.forEach(t => {
+          const clean = String(t || '').trim().replace(/^#+/, '').toLowerCase();
+          if (clean) set.add(clean);
+        });
+      }
+      const txtMatches = String(p.text || '').match(/#[a-z0-9_а-яё]+/gi) || [];
+      txtMatches.forEach(m => {
+        const clean = m.replace(/^#+/, '').toLowerCase();
+        if (clean) set.add(clean);
+      });
+    });
+    const sorted = Array.from(set).sort();
+    saveKnownTags(sorted);
+    return sorted;
+  }
+
+  function getFeedVisibilityFilter() {
+    try {
+      return Object.assign({ mode: 'all', topics: [], tags: [] }, JSON.parse(LS.getItem(FEED_FILTER_KEY) || '{}'));
+    } catch (e) { return { mode: 'all', topics: [], tags: [] }; }
+  }
+  function setFeedVisibilityFilter(next) {
+    try { LS.setItem(FEED_FILTER_KEY, JSON.stringify(next)); } catch (e) {}
+    renderFeedTopicTagBar();
+    if (typeof window.renderIfLoggedIn === 'function') window.renderIfLoggedIn();
+  }
+
+  // Capture hashtags automatically when a post is published
+  const origPublishPost = window.publishFeedPost;
+  if (typeof origPublishPost === 'function') {
+    window.publishFeedPost = async function () {
+      const rawTags = (document.getElementById('feedHashtagsInput')?.value || '');
+      const bodyTxt = (document.getElementById('feedPostInput')?.value || '');
+      const found = [
+        ...rawTags.split(/[\s,;]+/),
+        ...(bodyTxt.match(/#[a-z0-9_а-яё]+/gi) || [])
+      ].map(s => s.trim().replace(/^#+/, '').toLowerCase()).filter(Boolean);
+      if (found.length) {
+        saveKnownTags([...loadKnownTags(), ...found]);
+      }
+      return await origPublishPost.apply(this, arguments);
+    };
+  }
+
+  function renderFeedTopicTagBar() {
+    const feedScroll = document.getElementById('feedScrollArea');
+    const feedContainer = document.getElementById('feedContainer');
+    if (!feedScroll || !feedContainer) return;
+
+    let bar = document.getElementById('hgFeedTopicTagBar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'hgFeedTopicTagBar';
+      bar.className = 'hg-feed-filter-pills';
+      feedContainer.insertBefore(bar, feedScroll);
+    }
+
+    const vis = getFeedVisibilityFilter();
+    const topics = ['Общее', 'Технологии', 'Игры и RP', 'Жизнь и мысли', 'Новости', 'Юмор'];
+
+    bar.innerHTML = `
+      <button type="button" data-fmode="all" class="hg-pill-chip ${vis.mode === 'all' ? 'active' : ''}">Все темы и теги</button>
+      ${topics.map(tp => {
+        const active = vis.mode === 'topics' && Array.isArray(vis.topics) && vis.topics.includes(tp);
+        return `<button type="button" data-ftopic="${tp}" class="hg-pill-chip ${active ? 'active' : ''}">${tp}</button>`;
+      }).join('')}
+      <button type="button" id="hgOpenTagFilterModalBtn" class="hg-pill-chip ${vis.mode === 'tags' ? 'active' : ''}"># Теги (${(vis.tags || []).length})</button>
+    `;
+
+    bar.querySelector('[data-fmode="all"]').onclick = () => {
+      setFeedVisibilityFilter({ mode: 'all', topics: [], tags: [] });
+    };
+    bar.querySelectorAll('[data-ftopic]').forEach(btn => {
+      btn.onclick = () => {
+        const tp = btn.dataset.ftopic;
+        const cur = getFeedVisibilityFilter();
+        let nextTopics = cur.mode === 'topics' && Array.isArray(cur.topics) ? [...cur.topics] : [];
+        if (nextTopics.includes(tp)) nextTopics = nextTopics.filter(x => x !== tp);
+        else nextTopics.push(tp);
+        if (!nextTopics.length) {
+          setFeedVisibilityFilter({ mode: 'all', topics: [], tags: [] });
+        } else {
+          setFeedVisibilityFilter({ mode: 'topics', topics: nextTopics, tags: [] });
+        }
+      };
+    });
+    bar.querySelector('#hgOpenTagFilterModalBtn').onclick = () => {
+      openTagPickerModal();
+    };
+  }
+
+  function openTagPickerModal() {
+    let modal = document.getElementById('hgTagPickerModal');
+    if (!modal) {
+      modal = document.createElement('div');
+      modal.id = 'hgTagPickerModal';
+      modal.className = 'fixed inset-0 z-[85] bg-black/70 flex items-center justify-center p-4';
+      modal.onclick = (e) => { if (e.target === modal) modal.remove(); };
+      document.body.appendChild(modal);
+    }
+
+    const allTags = collectAllTagsFromPostsAndStorage();
+    const vis = getFeedVisibilityFilter();
+    const selected = new Set(vis.mode === 'tags' && Array.isArray(vis.tags) ? vis.tags : []);
+
+    modal.innerHTML = `
+      <div class="w-full max-w-md rounded-3xl bg-[#1a1917] border border-[#36322e] p-5 space-y-3.5" onclick="event.stopPropagation()">
+        <div class="flex items-center justify-between">
+          <div class="font-display font-bold text-base text-white">Фильтр по хэштегам</div>
+          <button type="button" onclick="document.getElementById('hgTagPickerModal')?.remove()" class="p-1.5 rounded-lg text-slate-400 hover:text-white">✕</button>
+        </div>
+        <input id="hgTagSearchBox" type="search" placeholder="Поиск тега..." class="w-full px-3.5 py-2 rounded-xl bg-[#262421] border border-[#36322e] text-xs text-white focus:outline-none" />
+        <div id="hgTagCheckList" class="max-h-56 overflow-y-auto custom-scroll space-y-1.5 pr-1"></div>
+        <div class="flex items-center justify-between gap-2 pt-2 border-t border-[#2e2b28]">
+          <button type="button" id="hgClearTagFilterBtn" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold text-white">Показать все</button>
+          <button type="button" id="hgApplyTagFilterBtn" class="px-4 py-2 rounded-xl hg-accent-bg text-white text-xs font-bold">Применить</button>
+        </div>
+      </div>
+    `;
+
+    function drawList(q = '') {
+      const box = modal.querySelector('#hgTagCheckList');
+      const ql = q.trim().toLowerCase().replace(/^#+/, '');
+      const list = allTags.filter(t => !ql || t.includes(ql));
+      box.innerHTML = list.length ? list.map(tag => {
+        const checked = selected.has(tag);
+        return `
+          <div data-tag-row="${tag}" class="flex items-center justify-between px-3 py-2 rounded-xl cursor-pointer transition ${checked ? 'hg-accent-soft border hg-accent-border' : 'bg-[#262421] hover:bg-[#322f2b]'}">
+            <span class="text-xs font-bold text-sky-400">#${tag}</span>
+            <span class="w-5 h-5 rounded flex items-center justify-center text-xs font-bold ${checked ? 'hg-accent-bg text-white' : 'border border-slate-500'}">${checked ? '✓' : ''}</span>
+          </div>
+        `;
+      }).join('') : `<div class="text-xs text-slate-400 text-center py-4">Тегов пока нет</div>`;
+
+      box.querySelectorAll('[data-tag-row]').forEach(row => {
+        row.onclick = () => {
+          const tg = row.dataset.tagRow;
+          if (selected.has(tg)) selected.delete(tg);
+          else selected.add(tg);
+          drawList(modal.querySelector('#hgTagSearchBox')?.value || '');
+        };
+      });
+    }
+
+    drawList('');
+    modal.querySelector('#hgTagSearchBox').oninput = (e) => drawList(e.target.value);
+    modal.querySelector('#hgClearTagFilterBtn').onclick = () => {
+      setFeedVisibilityFilter({ mode: 'all', topics: [], tags: [] });
+      modal.remove();
+    };
+    modal.querySelector('#hgApplyTagFilterBtn').onclick = () => {
+      const arr = Array.from(selected);
+      if (!arr.length) {
+        setFeedVisibilityFilter({ mode: 'all', topics: [], tags: [] });
+      } else {
+        setFeedVisibilityFilter({ mode: 'tags', topics: [], tags: arr });
+      }
+      modal.remove();
+    };
+  }
+
+  /* === 3. GROUP CALL ROOM SUPPORT FOR GROUP CHATS === */
+  let groupCallState = null;
+  let groupCallInterval = null;
+
+  function openHgGroupCall(chat) {
+    const modal = document.getElementById('hgGroupCallModal');
+    if (!modal || !chat) return;
+    groupCallState = {
+      chatId: chat.id,
+      title: chat.title || 'Групповой звонок',
+      startedAt: Date.now(),
+      muted: false,
+      camOn: false,
+      stream: null,
+      camStream: null
+    };
+
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      navigator.mediaDevices.getUserMedia({ audio: true }).then(st => {
+        if (groupCallState) groupCallState.stream = st;
+      }).catch(() => {});
+    }
+
+    document.getElementById('hgGroupCallTitle').textContent = `Звонок в группе «${chat.title}»`;
+    renderGroupCallParticipants(chat);
+    modal.classList.remove('hidden');
+
+    if (groupCallInterval) clearInterval(groupCallInterval);
+    groupCallInterval = setInterval(() => {
+      if (!groupCallState) return;
+      const sec = Math.max(0, Math.floor((Date.now() - groupCallState.startedAt) / 1000));
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      const tEl = document.getElementById('hgGroupCallTimer');
+      if (tEl) tEl.textContent = `${m}:${s}`;
+    }, 500);
+  }
+
+  function renderGroupCallParticipants(chat) {
+    const grid = document.getElementById('hgGroupCallParticipants');
+    if (!grid) return;
+    const apiObj = window.__hgExposeApi && window.__hgExposeApi();
+    const uMap = apiObj?.usersMap || {};
+    const curId = apiObj?.getCurrentUser?.()?.id || '';
+    const memberIds = Array.isArray(chat.members) && chat.members.length ? chat.members : Object.keys(uMap);
+    const participants = memberIds.slice(0, 9).map(id => uMap[id] || { id, displayName: id, initials: id.slice(0, 2).toUpperCase() });
+    if (!participants.some(p => p.id === curId) && uMap[curId]) {
+      participants.unshift(uMap[curId]);
+    }
+
+    grid.innerHTML = participants.map(p => {
+      const isMe = p.id === curId;
+      const micBadge = isMe && groupCallState?.muted ? '🔇 Выкл' : '🎤 В сети';
+      return `
+        <div class="p-3 rounded-2xl bg-[#262421] border border-white/10 flex flex-col items-center text-center gap-1.5">
+          <div class="w-12 h-12 rounded-full hg-accent-bg text-white font-bold flex items-center justify-center text-sm">${(p.initials || p.displayName || 'HG').slice(0, 2).toUpperCase()}</div>
+          <div class="text-xs font-bold text-white truncate max-w-full">${p.displayName || p.id}${isMe ? ' (Вы)' : ''}</div>
+          <div class="text-[10px] text-emerald-400 font-semibold">${micBadge}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  window.toggleHgGroupMute = function () {
+    if (!groupCallState) return;
+    groupCallState.muted = !groupCallState.muted;
+    if (groupCallState.stream) {
+      groupCallState.stream.getAudioTracks().forEach(t => { t.enabled = !groupCallState.muted; });
+    }
+    const btn = document.getElementById('hgGrpMuteBtn');
+    if (btn) btn.textContent = groupCallState.muted ? 'Микрофон выкл' : 'Микрофон вкл';
+    const apiObj = window.__hgExposeApi && window.__hgExposeApi();
+    const chat = apiObj?.chatsMap?.[groupCallState.chatId];
+    if (chat) renderGroupCallParticipants(chat);
+  };
+
+  window.toggleHgGroupCam = async function () {
+    if (!groupCallState) return;
+    const btn = document.getElementById('hgGrpCamBtn');
+    if (groupCallState.camOn) {
+      groupCallState.camOn = false;
+      if (groupCallState.camStream) {
+        groupCallState.camStream.getTracks().forEach(t => t.stop());
+        groupCallState.camStream = null;
+      }
+      if (btn) btn.textContent = 'Камера';
+      return;
+    }
+    try {
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        groupCallState.camStream = await navigator.mediaDevices.getUserMedia({ video: true });
+      }
+      groupCallState.camOn = true;
+      if (btn) btn.textContent = 'Камера вкл';
+    } catch (e) {
+      if (window.showToast) window.showToast('Камера недоступна', 'error');
+    }
+  };
+
+  window.leaveHgGroupCall = function () {
+    if (groupCallInterval) { clearInterval(groupCallInterval); groupCallInterval = null; }
+    if (groupCallState?.stream) groupCallState.stream.getTracks().forEach(t => t.stop());
+    if (groupCallState?.camStream) groupCallState.camStream.getTracks().forEach(t => t.stop());
+    groupCallState = null;
+    document.getElementById('hgGroupCallModal')?.classList.add('hidden');
+  };
+
+  const origCallActiveChat = window.callActiveChat;
+  window.callActiveChat = function (withVideo = false, withScreen = false) {
+    const apiObj = window.__hgExposeApi && window.__hgExposeApi();
+    const chat = apiObj?.chatsMap?.[window.activeChatId];
+    if (chat && chat.type === 'group') {
+      openHgGroupCall(chat);
+      return;
+    }
+    if (typeof origCallActiveChat === 'function') return origCallActiveChat(withVideo, withScreen);
+  };
+
+  /* === 4. FIX ADMIN SEARCH INPUT LOSING FOCUS ON RE-RENDER === */
+  let adminSavedFocus = null;
+  document.addEventListener('focusin', (e) => {
+    const adminBody = document.getElementById('adminModalBody');
+    if (adminBody && adminBody.contains(e.target) && e.target.id) {
+      adminSavedFocus = {
+        id: e.target.id,
+        selStart: e.target.selectionStart,
+        selEnd: e.target.selectionEnd
+      };
+    }
+  }, true);
+
+  const origRenderAdmin = window.renderAdminModal;
+  if (typeof origRenderAdmin === 'function') {
+    window.renderAdminModal = function () {
+      const activeEl = document.activeElement;
+      const wasInAdmin = activeEl && document.getElementById('adminModalBody')?.contains(activeEl);
+      const savedId = wasInAdmin ? activeEl.id : (adminSavedFocus?.id || null);
+      const sStart = wasInAdmin && typeof activeEl.selectionStart === 'number' ? activeEl.selectionStart : null;
+      const sEnd = wasInAdmin && typeof activeEl.selectionEnd === 'number' ? activeEl.selectionEnd : null;
+
+      origRenderAdmin.apply(this, arguments);
+
+      if (savedId) {
+        const target = document.getElementById(savedId);
+        if (target && document.activeElement !== target) {
+          target.focus({ preventScroll: true });
+          if (sStart !== null && sEnd !== null && typeof target.setSelectionRange === 'function') {
+            try { target.setSelectionRange(sStart, sEnd); } catch (e) {}
+          }
+        }
+      }
+    };
+  }
+
+  /* === 5. ARCHIVE ANIMATIONS + FEED TOPIC/TAG FILTERING === */
+  const origToggleArchive = window.toggleArchiveView;
+  window.toggleArchiveView = function (force) {
+    if (typeof origToggleArchive === 'function') origToggleArchive(force);
+    const list = document.getElementById('chatList');
+    if (list) {
+      list.classList.remove('hg-archive-animate');
+      void list.offsetWidth;
+      list.classList.add('hg-archive-animate');
+    }
+  };
+
+  // Periodically keep topic/tag bar rendered when feed is open
+  setInterval(() => {
+    const fc = document.getElementById('feedContainer');
+    if (fc && !fc.classList.contains('hidden')) {
+      renderFeedTopicTagBar();
+    }
+  }, 600);
+})();
+</script>
 </body>
 </html>

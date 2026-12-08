@@ -11614,8 +11614,19 @@ body.hg-desktop-mini #bottomProfileBar>div{flex:none!important;padding:0!importa
 
   try {
     if (window.hgDesktop && typeof window.hgDesktop.onEvent === 'function') {
-      window.hgDesktop.onEvent(function (channel, payload) {
-        if ((channel === 'hg:open-chat' || channel === 'hg:notif-reply') && payload && payload.chatId) {
+      window.hgDesktop.onEvent(async function (channel, payload) {
+        if (!payload || !payload.chatId) return;
+        if (channel === 'hg:notif-reply' && payload.replyText && String(payload.replyText).trim()) {
+          const replyStr = String(payload.replyText).trim();
+          if (typeof window.selectChat === 'function') window.selectChat(payload.chatId);
+          const inp = document.getElementById('messageInput');
+          if (inp && typeof window.sendMessage === 'function') {
+            inp.value = replyStr;
+            await window.sendMessage();
+          }
+          return;
+        }
+        if (channel === 'hg:open-chat' || channel === 'hg:notif-reply') {
           jumpToNotificationChat(payload.chatId);
         }
       });
@@ -11639,59 +11650,20 @@ body.hg-desktop-mini #bottomProfileBar>div{flex:none!important;padding:0!importa
     const initials = (senderObj?.initials || senderName.slice(0, 2) || 'HG').toUpperCase();
     const avUrl = senderObj?.avatarUrl || '';
 
-    const stack = ensureBottomRightStack();
-    // Keep at most 3 stacked popups in bottom-right
-    while (stack.children.length >= 3) {
-      stack.removeChild(stack.firstElementChild);
-    }
-
-    const card = document.createElement('div');
-    card.className = 'hg-tg-desk-toast';
-    const avInner = (avUrl && /^(data:image\/|https?:\/\/)/i.test(avUrl))
-      ? `<img src="${avUrl.replace(/"/g, '&quot;')}" alt="" />`
-      : initials.replace(/[<>&]/g, '');
-
-    card.innerHTML = `
-      <div class="hg-tg-toast-av">${avInner}</div>
-      <div class="hg-tg-toast-body">
-        <div class="hg-tg-toast-top">
-          <span class="hg-tg-toast-sender">${senderName.replace(/[<>&]/g, '')}</span>
-          <button type="button" class="hg-tg-toast-close" title="Закрыть">✕</button>
-        </div>
-        <div class="hg-tg-toast-chat">${chatTitle.replace(/[<>&]/g, '')}</div>
-        <div class="hg-tg-toast-msg">${msgText.replace(/[<>&]/g, '')}</div>
-      </div>
-      <div class="hg-tg-toast-progress"></div>
-    `;
-
-    let closed = false;
-    function dismissToast() {
-      if (closed) return;
-      closed = true;
-      card.classList.add('is-closing');
-      setTimeout(() => { card.remove(); }, 200);
-    }
-
-    card.querySelector('.hg-tg-toast-close').onclick = function (ev) {
-      ev.stopPropagation();
-      dismissToast();
-    };
-
-    card.onclick = function () {
-      jumpToNotificationChat(chatId);
-      dismissToast();
-    };
-
-    stack.appendChild(card);
-    setTimeout(dismissToast, 5500);
-
-    // Also trigger native Windows OS notification via Electron preload OR Web Notification API
+    // Trigger ONLY the native Windows OS notification (Telegram-style custom toast in main.js)
+    const accentHex = getComputedStyle(document.documentElement).getPropertyValue('--hg-accent').trim() || '#4f46e5';
     try {
       if (window.hgDesktop && typeof window.hgDesktop.showNativeNotification === 'function') {
         window.hgDesktop.showNativeNotification({
           chatId: chatId,
+          senderId: payload.senderId || '',
+          senderName: senderName,
+          chatTitle: chatTitle,
           title: `${senderName} • ${chatTitle}`,
-          body: msgText
+          body: msgText,
+          avatarUrl: avUrl,
+          initials: initials,
+          accentHex: accentHex
         });
       } else if ('Notification' in window) {
         const fireNative = () => {

@@ -428,6 +428,44 @@ ipcMain.on('hg:always-on-top', (_event, flag) => {
   }
 });
 
+function escapeXml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
+function buildSenderAvatarPng(data) {
+  try {
+    const dir = path.join(app.getPath('userData'), 'notif-avatars');
+    fs.mkdirSync(dir, { recursive: true });
+    const safeKey = String(data.senderId || data.senderName || 'user').replace(/[^a-z0-9_-]/gi, '_').slice(0, 32);
+    const outFile = path.join(dir, `av_${safeKey}.png`);
+
+    if (data.avatarUrl && typeof data.avatarUrl === 'string' && data.avatarUrl.startsWith('data:image/')) {
+      const img = nativeImage.createFromDataURL(data.avatarUrl);
+      if (!img.isEmpty()) {
+        fs.writeFileSync(outFile, img.resize({ width: 96, height: 96 }).toPNG());
+        return outFile;
+      }
+    }
+
+    const bgHex = /^#[0-9a-fA-F]{6}$/.test(data.accentHex || '') ? data.accentHex : '#4f46e5';
+    const initials = escapeXml(String(data.initials || (data.senderName || 'H').slice(0, 2)).toUpperCase());
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">
+      <rect x="0" y="0" width="96" height="96" rx="48" fill="${bgHex}"/>
+      <text x="48" y="61" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="36" fill="#ffffff">${initials}</text>
+    </svg>`;
+    const img = nativeImage.createFromDataURL('data:image/svg+xml;base64,' + Buffer.from(svg).toString('base64')).resize({ width: 96, height: 96 });
+    fs.writeFileSync(outFile, img.toPNG());
+    return outFile;
+  } catch (e) {
+    return getAppPngIconPath();
+  }
+}
+
 ipcMain.on('hg:notify', (_event, data) => {
   if (!data) return;
   try {
@@ -435,23 +473,74 @@ ipcMain.on('hg:notify', (_event, data) => {
       mainWindow.flashFrame(true);
     }
     if (!Notification.isSupported()) return;
-    const iconPath = getAppPngIconPath();
+
+    const senderName = String(data.senderName || data.title || 'HYPERCHAT').slice(0, 80);
+    const chatTitle = String(data.chatTitle || '').slice(0, 80);
+    const bodyText = String(data.body || 'Новое сообщение').slice(0, 240);
+    const avatarPath = buildSenderAvatarPng(data);
+
     const notifOpts = {
-      title: String(data.title || 'HYPERCHAT').slice(0, 80),
-      body: String(data.body || 'Новое сообщение').slice(0, 240),
+      title: senderName,
+      subtitle: chatTitle && chatTitle !== senderName ? chatTitle : '',
+      body: bodyText,
       silent: false
     };
-    if (iconPath) notifOpts.icon = iconPath;
+    if (avatarPath) notifOpts.icon = avatarPath;
+
+    // Telegram-style Windows 10/11 custom Toast XML with circular avatar & inline quick-reply input
+    if (process.platform === 'win32') {
+      const imgTag = avatarPath
+        ? `<image placement="appLogoOverride" hint-crop="circle" src="file:///${avatarPath.replace(/\\/g, '/')}"/>`
+        : '';
+      const attrTag = (chatTitle && chatTitle !== senderName)
+        ? `<text placement="attribution">${escapeXml(chatTitle)}</text>`
+        : `<text placement="attribution">HYPERCHAT</text>`;
+
+      notifOpts.toastXml = `
+        <toast launch="openChat:${escapeXml(data.chatId || '')}">
+          <visual>
+            <binding template="ToastGeneric">
+              ${imgTag}
+              <text>${escapeXml(senderName)}</text>
+              <text>${escapeXml(bodyText)}</text>
+              ${attrTag}
+            </binding>
+          </visual>
+          <actions>
+            <input id="replyInput" type="text" placeHolderContent="Написать ответ..."/>
+            <action content="Отправить" activationType="foreground" arguments="reply:${escapeXml(data.chatId || '')}" hint-inputId="replyInput"/>
+          </actions>
+        </toast>
+      `;
+    }
+
     const notif = new Notification(notifOpts);
+
     notif.on('click', () => {
       if (mainWindow && !mainWindow.isDestroyed()) {
         if (mainWindow.isMinimized()) mainWindow.restore();
         if (!mainWindow.isVisible()) mainWindow.show();
         mainWindow.focus();
       }
-      sendToRenderer('hg:notif-reply', { chatId: data.chatId, replyText: '' });
       sendToRenderer('hg:open-chat', { chatId: data.chatId });
     });
+
+    notif.on('action', (_ev, index) => {
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        if (mainWindow.isMinimized()) mainWindow.restore();
+        if (!mainWindow.isVisible()) mainWindow.show();
+        mainWindow.focus();
+      }
+      sendToRenderer('hg:open-chat', { chatId: data.chatId });
+    });
+
+    notif.on('reply', (_ev, replyText) => {
+      sendToRenderer('hg:notif-reply', {
+        chatId: data.chatId,
+        replyText: String(replyText || '')
+      });
+    });
+
     notif.show();
   } catch (err) {
     console.warn('Windows Notification error:', err);

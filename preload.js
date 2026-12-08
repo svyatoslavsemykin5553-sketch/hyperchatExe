@@ -9,6 +9,7 @@ contextBridge.exposeInMainWorld('hgDesktop', {
   getUpdateState: () => ipcRenderer.invoke('hg:get-update-state'),
   openReleasesPage: (url) => ipcRenderer.send('hg:open-external', url || 'https://github.com/svyatoslavsemykin5553-sketch/hyperchatExe/releases'),
   installUpdate: () => ipcRenderer.send('hg:install-update'),
+  focusWindow: () => ipcRenderer.send('hg:focus-window'),
   onEvent: (callback) => {
     ipcRenderer.on('hg:event', (_event, data) => {
       if (data && data.channel) callback(data.channel, data.payload);

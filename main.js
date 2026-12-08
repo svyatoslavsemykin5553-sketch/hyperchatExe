@@ -403,6 +403,14 @@ function createTray() {
   });
 }
 
+ipcMain.on('hg:focus-window', () => {
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    if (mainWindow.isMinimized()) mainWindow.restore();
+    if (!mainWindow.isVisible()) mainWindow.show();
+    mainWindow.focus();
+  }
+});
+
 ipcMain.on('hg:set-unread', (_event, count) => {
   const n = Number(count) || 0;
   if (tray) {
@@ -436,12 +444,13 @@ ipcMain.on('hg:notify', (_event, data) => {
     if (iconPath) notifOpts.icon = iconPath;
     const notif = new Notification(notifOpts);
     notif.on('click', () => {
-      if (mainWindow) {
+      if (mainWindow && !mainWindow.isDestroyed()) {
         if (mainWindow.isMinimized()) mainWindow.restore();
-        mainWindow.show();
+        if (!mainWindow.isVisible()) mainWindow.show();
         mainWindow.focus();
       }
       sendToRenderer('hg:notif-reply', { chatId: data.chatId, replyText: '' });
+      sendToRenderer('hg:open-chat', { chatId: data.chatId });
     });
     notif.show();
   } catch (err) {
@@ -464,9 +473,11 @@ ipcMain.on('hg:open-external', (_event, targetUrl) => {
 });
 
 ipcMain.on('hg:install-update', () => {
+  isQuitting = true;
   if (app.isPackaged) {
-    isQuitting = true;
-    autoUpdater.quitAndInstall();
+    autoUpdater.quitAndInstall(false, true);
+  } else {
+    app.exit(0);
   }
 });
 
@@ -510,7 +521,7 @@ app.on('before-quit', () => {
 });
 
 app.on('window-all-closed', () => {
-  if (process.platform !== 'darwin' && isQuitting) {
-    app.quit();
+  if (process.platform !== 'darwin') {
+    app.exit(0);
   }
 });

@@ -3422,30 +3422,39 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
             const next = [];
             snap.forEach(d => { next.push(d.data()); });
             next.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
-            const hadMore = lastKnownMsgCount > 0 && next.length > lastKnownMsgCount;
-            const latest = next[next.length - 1];
             window.__rawMsgs = next;
             messagesList = next.filter(m => !(m.deliverAt && m.deliverAt > Date.now() && m.senderId !== currentUserId));
+            const seenIds = window.__hgSeenMsgIds || (window.__hgSeenMsgIds = new Set());
+            const isInitialSnap = !window.__hgInitialMsgsLoaded;
+            if (isInitialSnap) {
+              next.forEach(m => { if (m && m.id) seenIds.add(m.id); });
+              window.__hgInitialMsgsLoaded = true;
+            } else {
+              const newlyAdded = next.filter(m => m && m.id && !seenIds.has(m.id));
+              newlyAdded.forEach(m => seenIds.add(m.id));
+              newlyAdded.forEach(latest => {
+                if (latest.chatId && (settings.hiddenChats || []).includes(latest.chatId)) {
+                  persistHiddenChats((settings.hiddenChats || []).filter(id => id !== latest.chatId));
+                }
+                if (!latest.quiet && !(latest.deliverAt && latest.deliverAt > Date.now()) && latest.senderId !== currentUserId && !settings.blockedUsers.includes(latest.senderId) && !isChatMutedByUser(latest.chatId)) {
+                  playSound('receive');
+                  const sName = usersMap[latest.senderId]?.displayName || latest.senderId;
+                  const previewTxt = getMessagePreviewText(latest) || 'Новое сообщение';
+                  if (window.triggerDesktopQuickReplyToast) {
+                    window.triggerDesktopQuickReplyToast({
+                      chatId: latest.chatId,
+                      senderId: latest.senderId,
+                      senderName: sName,
+                      text: previewTxt
+                    });
+                  }
+                  if ((latest.chatId !== activeChatId || document.hidden) && !(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())) {
+                    showToast(`${sName}: ${previewTxt}`, 'info');
+                  }
+                }
+              });
+            }
             lastKnownMsgCount = next.length;
-            if (hadMore && latest && latest.chatId && (settings.hiddenChats || []).includes(latest.chatId)) {
-              persistHiddenChats((settings.hiddenChats || []).filter(id => id !== latest.chatId));
-            }
-            if (hadMore && latest && !latest.quiet && !(latest.deliverAt && latest.deliverAt > Date.now()) && latest.senderId !== currentUserId && !settings.blockedUsers.includes(latest.senderId) && !isChatMutedByUser(latest.chatId)) {
-              playSound('receive');
-              const sName = usersMap[latest.senderId]?.displayName || latest.senderId;
-              const previewTxt = getMessagePreviewText(latest) || 'Новое сообщение';
-              if (window.triggerDesktopQuickReplyToast) {
-                window.triggerDesktopQuickReplyToast({
-                  chatId: latest.chatId,
-                  senderId: latest.senderId,
-                  senderName: sName,
-                  text: previewTxt
-                });
-              }
-              if ((latest.chatId !== activeChatId || document.hidden) && !(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())) {
-                showToast(`${sName}: ${previewTxt}`, 'info');
-              }
-            }
             renderIfLoggedIn();
           }, (err) => reportSyncError('Messages', err));
 
@@ -11591,6 +11600,9 @@ body.hg-desktop-mini #bottomProfileBar>div{flex:none!important;padding:0!importa
     if (!chatId) return;
     try { window.focus && window.focus(); } catch (e) {}
     try {
+      if (window.hgDesktop && typeof window.hgDesktop.focusWindow === 'function') {
+        window.hgDesktop.focusWindow();
+      }
       if (window.electronAPI && typeof window.electronAPI.showWindow === 'function') {
         window.electronAPI.showWindow();
       }
@@ -11599,6 +11611,16 @@ body.hg-desktop-mini #bottomProfileBar>div{flex:none!important;padding:0!importa
       window.selectChat(chatId);
     }
   }
+
+  try {
+    if (window.hgDesktop && typeof window.hgDesktop.onEvent === 'function') {
+      window.hgDesktop.onEvent(function (channel, payload) {
+        if ((channel === 'hg:open-chat' || channel === 'hg:notif-reply') && payload && payload.chatId) {
+          jumpToNotificationChat(payload.chatId);
+        }
+      });
+    }
+  } catch (e) {}
 
   window.triggerDesktopQuickReplyToast = function (payload) {
     if (!payload || !payload.chatId) return;
@@ -11663,9 +11685,15 @@ body.hg-desktop-mini #bottomProfileBar>div{flex:none!important;padding:0!importa
     stack.appendChild(card);
     setTimeout(dismissToast, 5500);
 
-    // Also trigger native browser/Electron notification when available & permitted
+    // Also trigger native Windows OS notification via Electron preload OR Web Notification API
     try {
-      if ('Notification' in window) {
+      if (window.hgDesktop && typeof window.hgDesktop.showNativeNotification === 'function') {
+        window.hgDesktop.showNativeNotification({
+          chatId: chatId,
+          title: `${senderName} • ${chatTitle}`,
+          body: msgText
+        });
+      } else if ('Notification' in window) {
         const fireNative = () => {
           const n = new Notification(`${senderName} • ${chatTitle}`, {
             body: msgText,
@@ -12082,6 +12110,19 @@ body.hg-desktop-mini #bottomProfileBar>div{flex:none!important;padding:0!importa
   };
 
   setTimeout(updateFilterToggleBtnState, 150);
+
+  // Request Notification permission on first user gesture so OS notifications work reliably
+  function reqNotifPermOnce() {
+    try {
+      if ('Notification' in window && Notification.permission === 'default') {
+        Notification.requestPermission().catch(() => {});
+      }
+    } catch (e) {}
+    window.removeEventListener('click', reqNotifPermOnce);
+    window.removeEventListener('keydown', reqNotifPermOnce);
+  }
+  window.addEventListener('click', reqNotifPermOnce, { once: true });
+  window.addEventListener('keydown', reqNotifPermOnce, { once: true });
 })();
 </script>
 </body>

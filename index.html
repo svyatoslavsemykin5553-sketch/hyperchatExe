@@ -11332,13 +11332,153 @@ body.hg-desktop-mini #bottomProfileBar>div{flex:none!important;padding:0!importa
   </div>
 </div>
 
-<style id="hgDesktopAllPolishV7">
+<style id="hgDesktopAllPolishV8">
   /* 1) Suppress Electron / native File-Edit-View-Window-Help menu bar */
   @media print {
     .menubar, [role="menubar"] { display: none !important; }
   }
 
-  /* 2) Distinct, smooth Archive slide-in & staggered chat row animations */
+  /* 2) Bottom-right Telegram-style desktop notification stack (above taskbar) */
+  #hgBottomRightToastStack {
+    position: fixed;
+    right: 16px;
+    bottom: 20px;
+    z-index: 2147483640;
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 10px;
+    width: 340px;
+    max-width: calc(100vw - 32px);
+    pointer-events: none;
+  }
+
+  @keyframes hgTgToastIn {
+    0% { opacity: 0; transform: translateY(18px) scale(0.96); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes hgTgToastOut {
+    0% { opacity: 1; transform: translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateY(10px) scale(0.96); }
+  }
+
+  .hg-tg-desk-toast {
+    pointer-events: auto;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 18px;
+    background: var(--md-s2, #222126);
+    border: 1px solid color-mix(in srgb, var(--hg-accent, #5865f2) 32%, rgba(255, 255, 255, 0.1));
+    color: var(--md-os, #f4f4f6);
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    animation: hgTgToastIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+    transition: transform 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+  }
+  html:not(.dark) .hg-tg-desk-toast {
+    background: #ffffff;
+    color: #0f172a;
+    border-color: rgba(15, 23, 42, 0.12);
+  }
+  .hg-tg-desk-toast:hover {
+    transform: translateY(-2px);
+    border-color: var(--hg-accent, #5865f2);
+  }
+  .hg-tg-desk-toast.is-closing {
+    animation: hgTgToastOut 0.2s ease forwards;
+  }
+
+  .hg-tg-toast-av {
+    width: 40px;
+    height: 40px;
+    border-radius: 9999px;
+    background: var(--hg-accent, #5865f2);
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+  .hg-tg-toast-av img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .hg-tg-toast-body {
+    flex: 1;
+    min-width: 0;
+  }
+  .hg-tg-toast-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .hg-tg-toast-sender {
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .hg-tg-toast-chat {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--hg-accent, #818cf8);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-top: 1px;
+  }
+  .hg-tg-toast-msg {
+    font-size: 12.5px;
+    line-height: 1.35;
+    margin-top: 4px;
+    color: inherit;
+    opacity: 0.9;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    word-break: break-word;
+  }
+  .hg-tg-toast-close {
+    width: 22px;
+    height: 22px;
+    border-radius: 9999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    opacity: 0.65;
+    flex-shrink: 0;
+    transition: opacity 0.14s ease, background-color 0.14s ease;
+  }
+  .hg-tg-toast-close:hover {
+    opacity: 1;
+    background: rgba(255, 255, 255, 0.1);
+  }
+  .hg-tg-toast-progress {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 2.5px;
+    width: 100%;
+    background: var(--hg-accent, #5865f2);
+    transform-origin: left;
+    animation: hgTgBarShrink 5.5s linear forwards;
+  }
+  @keyframes hgTgBarShrink {
+    0% { transform: scaleX(1); }
+    100% { transform: scaleX(0); }
+  }
+
+  /* 3) Distinct, smooth Archive slide-in & staggered chat row animations */
   @keyframes hgArchiveSlideForward {
     0% { opacity: 0; transform: translateX(22px); }
     100% { opacity: 1; transform: translateX(0); }
@@ -11383,7 +11523,7 @@ body.hg-desktop-mini #bottomProfileBar>div{flex:none!important;padding:0!importa
     animation: hgSoftPop 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
-  /* 3) Theme-reactive Feed Topic & Hashtag Filter Bar */
+  /* 4) Theme-reactive Feed Topic & Hashtag Filter Bar */
   .hg-feed-filter-pills {
     display: flex;
     align-items: center;
@@ -11429,14 +11569,126 @@ body.hg-desktop-mini #bottomProfileBar>div{flex:none!important;padding:0!importa
   }
 </style>
 
-<script id="hgDesktopAllPolishControllerV7">
+<script id="hgDesktopAllPolishControllerV8">
 (function () {
   const LS = window.localStorage;
   const TAGS_KEY = 'hg_known_hashtags_v1';
   const FEED_FILTER_KEY = 'hg_feed_topic_tag_filter_v1';
   let isTopicTagBarOpen = false;
 
-  /* === 1. BLOCK NATIVE / ELECTRON MENU BAR === */
+  /* === 1. TELEGRAM-STYLE BOTTOM-RIGHT POPUP + SYSTEM/ELECTRON NOTIFICATION === */
+  function ensureBottomRightStack() {
+    let stack = document.getElementById('hgBottomRightToastStack');
+    if (!stack) {
+      stack = document.createElement('div');
+      stack.id = 'hgBottomRightToastStack';
+      document.body.appendChild(stack);
+    }
+    return stack;
+  }
+
+  function jumpToNotificationChat(chatId) {
+    if (!chatId) return;
+    try { window.focus && window.focus(); } catch (e) {}
+    try {
+      if (window.electronAPI && typeof window.electronAPI.showWindow === 'function') {
+        window.electronAPI.showWindow();
+      }
+    } catch (e) {}
+    if (typeof window.selectChat === 'function') {
+      window.selectChat(chatId);
+    }
+  }
+
+  window.triggerDesktopQuickReplyToast = function (payload) {
+    if (!payload || !payload.chatId) return;
+    const chatId = String(payload.chatId);
+    // Do not show popup if already viewing that exact chat while window is focused
+    if (chatId === window.activeChatId && !document.hidden && document.hasFocus()) {
+      return;
+    }
+
+    const senderName = String(payload.senderName || 'Пользователь');
+    const msgText = String(payload.text || 'Новое сообщение');
+    const apiObj = window.__hgExposeApi && window.__hgExposeApi();
+    const chatObj = apiObj?.chatsMap?.[chatId];
+    const senderObj = apiObj?.usersMap?.[payload.senderId];
+    const chatTitle = chatObj?.title || (chatObj?.type === 'dm' ? senderName : 'Чат');
+    const initials = (senderObj?.initials || senderName.slice(0, 2) || 'HG').toUpperCase();
+    const avUrl = senderObj?.avatarUrl || '';
+
+    const stack = ensureBottomRightStack();
+    // Keep at most 3 stacked popups in bottom-right
+    while (stack.children.length >= 3) {
+      stack.removeChild(stack.firstElementChild);
+    }
+
+    const card = document.createElement('div');
+    card.className = 'hg-tg-desk-toast';
+    const avInner = (avUrl && /^(data:image\/|https?:\/\/)/i.test(avUrl))
+      ? `<img src="${avUrl.replace(/"/g, '&quot;')}" alt="" />`
+      : initials.replace(/[<>&]/g, '');
+
+    card.innerHTML = `
+      <div class="hg-tg-toast-av">${avInner}</div>
+      <div class="hg-tg-toast-body">
+        <div class="hg-tg-toast-top">
+          <span class="hg-tg-toast-sender">${senderName.replace(/[<>&]/g, '')}</span>
+          <button type="button" class="hg-tg-toast-close" title="Закрыть">✕</button>
+        </div>
+        <div class="hg-tg-toast-chat">${chatTitle.replace(/[<>&]/g, '')}</div>
+        <div class="hg-tg-toast-msg">${msgText.replace(/[<>&]/g, '')}</div>
+      </div>
+      <div class="hg-tg-toast-progress"></div>
+    `;
+
+    let closed = false;
+    function dismissToast() {
+      if (closed) return;
+      closed = true;
+      card.classList.add('is-closing');
+      setTimeout(() => { card.remove(); }, 200);
+    }
+
+    card.querySelector('.hg-tg-toast-close').onclick = function (ev) {
+      ev.stopPropagation();
+      dismissToast();
+    };
+
+    card.onclick = function () {
+      jumpToNotificationChat(chatId);
+      dismissToast();
+    };
+
+    stack.appendChild(card);
+    setTimeout(dismissToast, 5500);
+
+    // Also trigger native browser/Electron notification when available & permitted
+    try {
+      if ('Notification' in window) {
+        const fireNative = () => {
+          const n = new Notification(`${senderName} • ${chatTitle}`, {
+            body: msgText,
+            tag: 'hg_msg_' + chatId
+          });
+          n.onclick = function () {
+            jumpToNotificationChat(chatId);
+            n.close();
+          };
+          setTimeout(() => { try { n.close(); } catch (e) {} }, 6000);
+        };
+        if (Notification.permission === 'granted') {
+          fireNative();
+        } else if (Notification.permission === 'default') {
+          Notification.requestPermission().then(perm => {
+            if (perm === 'granted') fireNative();
+          }).catch(() => {});
+        }
+      }
+    } catch (e) {}
+  };
+
+  /* === 2. BLOCK NATIVE / ELECTRON MENU BAR === */
   window.addEventListener('keydown', function (e) {
     if (e.key === 'Alt') {
       e.preventDefault();
@@ -11463,7 +11715,7 @@ body.hg-desktop-mini #bottomProfileBar>div{flex:none!important;padding:0!importa
   }
   hideAnyMenuBars();
 
-  /* === 2. TAGS & TOPICS REGISTRY + SELECTIVE FEED VISIBILITY === */
+  /* === 3. TAGS & TOPICS REGISTRY + SELECTIVE FEED VISIBILITY === */
   function loadKnownTags() {
     try {
       const arr = JSON.parse(LS.getItem(TAGS_KEY) || '[]');
@@ -11524,7 +11776,6 @@ body.hg-desktop-mini #bottomProfileBar>div{flex:none!important;padding:0!importa
     renderFeedTopicTagBar();
   };
 
-  // Capture hashtags automatically when a post is published
   const origPublishPost = window.publishFeedPost;
   if (typeof origPublishPost === 'function') {
     window.publishFeedPost = async function () {
@@ -11663,7 +11914,7 @@ body.hg-desktop-mini #bottomProfileBar>div{flex:none!important;padding:0!importa
     };
   }
 
-  /* === 3. GROUP CALL ROOM SUPPORT === */
+  /* === 4. GROUP CALL ROOM SUPPORT === */
   let groupCallState = null;
   let groupCallInterval = null;
 
@@ -11781,7 +12032,7 @@ body.hg-desktop-mini #bottomProfileBar>div{flex:none!important;padding:0!importa
     if (typeof origCallActiveChat === 'function') return origCallActiveChat(withVideo, withScreen);
   };
 
-  /* === 4. FIX ADMIN SEARCH INPUT LOSING FOCUS ON RE-RENDER === */
+  /* === 5. FIX ADMIN SEARCH INPUT LOSING FOCUS ON RE-RENDER === */
   let adminSavedFocus = null;
   document.addEventListener('focusin', (e) => {
     const adminBody = document.getElementById('adminModalBody');
@@ -11817,7 +12068,7 @@ body.hg-desktop-mini #bottomProfileBar>div{flex:none!important;padding:0!importa
     };
   }
 
-  /* === 5. DISTINCT SLIDE + STAGGER ARCHIVE ANIMATION === */
+  /* === 6. DISTINCT SLIDE + STAGGER ARCHIVE ANIMATION === */
   const origToggleArchive = window.toggleArchiveView;
   window.toggleArchiveView = function (force) {
     const entering = typeof force === 'boolean' ? force : !window.__hgViewingArchive;

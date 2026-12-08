@@ -3448,7 +3448,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
                       text: previewTxt
                     });
                   }
-                  if ((latest.chatId !== activeChatId || document.hidden) && !(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())) {
+                  if ((latest.chatId !== activeChatId || document.hidden) && !(window.hgDesktop && window.hgDesktop.isDesktop) && !(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())) {
                     showToast(`${sName}: ${previewTxt}`, 'info');
                   }
                 }
@@ -11652,6 +11652,7 @@ body.hg-desktop-mini #bottomProfileBar>div{flex:none!important;padding:0!importa
 
     // Trigger ONLY the native Windows OS notification (Telegram-style custom toast in main.js)
     const accentHex = getComputedStyle(document.documentElement).getPropertyValue('--hg-accent').trim() || '#4f46e5';
+    const isDarkTheme = document.documentElement.classList.contains('dark');
     try {
       if (window.hgDesktop && typeof window.hgDesktop.showNativeNotification === 'function') {
         window.hgDesktop.showNativeNotification({
@@ -11663,7 +11664,8 @@ body.hg-desktop-mini #bottomProfileBar>div{flex:none!important;padding:0!importa
           body: msgText,
           avatarUrl: avUrl,
           initials: initials,
-          accentHex: accentHex
+          accentHex: accentHex,
+          isDark: isDarkTheme
         });
       } else if ('Notification' in window) {
         const fireNative = () => {

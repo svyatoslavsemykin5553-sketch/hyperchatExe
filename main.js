@@ -428,43 +428,392 @@ ipcMain.on('hg:always-on-top', (_event, flag) => {
   }
 });
 
-function escapeXml(str) {
+const { screen } = require('electron');
+let activeToastWindows = [];
+
+function repositionToastWindows() {
+  try {
+    const wa = screen.getPrimaryDisplay().workArea;
+    const marginX = 16;
+    const marginBottom = 14;
+    const gap = 10;
+    let curY = wa.y + wa.height - marginBottom;
+
+    for (let i = activeToastWindows.length - 1; i >= 0; i--) {
+      const win = activeToastWindows[i];
+      if (!win || win.isDestroyed()) {
+        activeToastWindows.splice(i, 1);
+        continue;
+      }
+      const [, h] = win.getSize();
+      curY -= h;
+      win.setPosition(Math.round(wa.x + wa.width - 376 - marginX), Math.round(curY), false);
+      curY -= gap;
+    }
+  } catch (e) {}
+}
+
+function escapeHtmlMain(str) {
   return String(str || '')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&apos;');
+    .replace(/"/g, '&quot;');
 }
 
-function buildSenderAvatarPng(data) {
-  try {
-    const dir = path.join(app.getPath('userData'), 'notif-avatars');
-    fs.mkdirSync(dir, { recursive: true });
-    const safeKey = String(data.senderId || data.senderName || 'user').replace(/[^a-z0-9_-]/gi, '_').slice(0, 32);
-    const outFile = path.join(dir, `av_${safeKey}.png`);
+function spawnTelegramDesktopToast(data) {
+  const senderName = escapeHtmlMain(String(data.senderName || data.title || 'HYPERCHAT').slice(0, 60));
+  const chatTitle = escapeHtmlMain(String(data.chatTitle || '').slice(0, 60));
+  const bodyText = escapeHtmlMain(String(data.body || 'Новое сообщение').slice(0, 260));
+  const chatId = String(data.chatId || '');
+  const isDark = data.isDark !== false;
+  const accent = /^#[0-9a-fA-F]{6}$/.test(data.accentHex || '') ? data.accentHex : '#5865f2';
+  const initials = escapeHtmlMain(String(data.initials || (data.senderName || 'H').slice(0, 2)).toUpperCase());
+  const avatarUrl = (data.avatarUrl && /^(data:image\/|https?:\/\/)/i.test(data.avatarUrl)) ? data.avatarUrl : '';
 
-    if (data.avatarUrl && typeof data.avatarUrl === 'string' && data.avatarUrl.startsWith('data:image/')) {
-      const img = nativeImage.createFromDataURL(data.avatarUrl);
-      if (!img.isEmpty()) {
-        fs.writeFileSync(outFile, img.resize({ width: 96, height: 96 }).toPNG());
-        return outFile;
-      }
+  while (activeToastWindows.length >= 3) {
+    const oldest = activeToastWindows.shift();
+    if (oldest && !oldest.isDestroyed()) {
+      try { oldest.close(); } catch (e) {}
+    }
+  }
+
+  const toastWin = new BrowserWindow({
+    width: 376,
+    height: 126,
+    frame: false,
+    transparent: true,
+    resizable: false,
+    movable: false,
+    minimizable: false,
+    maximizable: false,
+    skipTaskbar: true,
+    alwaysOnTop: true,
+    focusable: true,
+    show: false,
+    hasShadow: false,
+    webPreferences: {
+      nodeIntegration: true,
+      contextIsolation: false
+    }
+  });
+
+  toastWin.setAlwaysOnTop(true, 'screen-saver');
+
+  const bgCard = isDark ? '#1c1d21' : '#ffffff';
+  const borderCol = isDark ? 'rgba(255,255,255,0.11)' : 'rgba(15,23,42,0.12)';
+  const textMain = isDark ? '#f3f4f6' : '#0f172a';
+  const textBody = isDark ? '#d1d5db' : '#334155';
+  const inputBg = isDark ? '#27292e' : '#f1f5f9';
+  const inputBorder = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.10)';
+
+  const avatarHtml = avatarUrl
+    ? `<img src="${escapeHtmlMain(avatarUrl)}" alt="" />`
+    : `<span>${initials}</span>`;
+
+  const showSubtitle = chatTitle && chatTitle !== senderName;
+
+  const toastHtml = `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+  html, body { width: 376px; height: 126px; background: transparent; overflow: hidden; }
+  @keyframes slideIn {
+    0% { opacity: 0; transform: translateX(28px) scale(0.97); }
+    100% { opacity: 1; transform: translateX(0) scale(1); }
+  }
+  @keyframes slideOut {
+    0% { opacity: 1; transform: translateX(0) scale(1); }
+    100% { opacity: 0; transform: translateX(28px) scale(0.97); }
+  }
+  @keyframes shrinkBar {
+    0% { transform: scaleX(1); }
+    100% { transform: scaleX(0); }
+  }
+  .card {
+    position: relative;
+    width: 368px;
+    height: 118px;
+    margin: 4px;
+    border-radius: 16px;
+    background: ${bgCard};
+    border: 1px solid ${borderCol};
+    color: ${textMain};
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 11px 13px 10px 15px;
+    cursor: pointer;
+    overflow: hidden;
+    animation: slideIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .card.closing {
+    animation: slideOut 0.18s ease forwards;
+  }
+  .accent-strip {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background: ${accent};
+  }
+  .top-row {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 0;
+  }
+  .avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: ${accent};
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+  .avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .meta {
+    flex: 1;
+    min-width: 0;
+  }
+  .title-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .sender {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: ${textMain};
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .chat-pill {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: ${accent};
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-top: 1px;
+  }
+  .msg-text {
+    font-size: 12.5px;
+    color: ${textBody};
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-top: 2px;
+  }
+  .close-btn {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    color: ${textBody};
+    font-size: 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    opacity: 0.7;
+  }
+  .close-btn:hover {
+    opacity: 1;
+    background: rgba(128,128,128,0.18);
+  }
+  .reply-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 7px;
+  }
+  .reply-input {
+    flex: 1;
+    height: 28px;
+    border-radius: 9px;
+    border: 1px solid ${inputBorder};
+    background: ${inputBg};
+    color: ${textMain};
+    font-size: 12px;
+    padding: 0 10px;
+    outline: none;
+    user-select: text;
+  }
+  .reply-input:focus {
+    border-color: ${accent};
+  }
+  .send-btn {
+    height: 28px;
+    padding: 0 11px;
+    border-radius: 9px;
+    border: none;
+    background: ${accent};
+    color: #ffffff;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .send-btn:hover {
+    filter: brightness(1.08);
+  }
+  .timer-bar {
+    position: absolute;
+    left: 4px;
+    right: 0;
+    bottom: 0;
+    height: 2.5px;
+    background: ${accent};
+    transform-origin: left;
+    animation: shrinkBar 6s linear forwards;
+  }
+</style>
+</head>
+<body>
+  <div id="card" class="card">
+    <div class="accent-strip"></div>
+    <div class="top-row">
+      <div class="avatar">${avatarHtml}</div>
+      <div class="meta">
+        <div class="title-line">
+          <div class="sender">${senderName}</div>
+          <button id="closeBtn" class="close-btn" title="Закрыть">✕</button>
+        </div>
+        ${showSubtitle ? `<div class="chat-pill">${chatTitle}</div>` : ''}
+        <div class="msg-text">${bodyText}</div>
+      </div>
+    </div>
+    <div class="reply-row" id="replyBox">
+      <input id="replyInput" class="reply-input" type="text" placeholder="Быстрый ответ..." />
+      <button id="sendBtn" class="send-btn">Отправить</button>
+    </div>
+    <div id="timerBar" class="timer-bar"></div>
+  </div>
+  <script>
+    const { ipcRenderer } = require('electron');
+    const chatId = ${JSON.stringify(chatId)};
+    const card = document.getElementById('card');
+    const input = document.getElementById('replyInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const closeBtn = document.getElementById('closeBtn');
+    const timerBar = document.getElementById('timerBar');
+    let hovered = false;
+    let closed = false;
+
+    function dismiss() {
+      if (closed) return;
+      closed = true;
+      card.classList.add('closing');
+      setTimeout(() => ipcRenderer.send('hg:toast-close'), 180);
     }
 
-    const bgHex = /^#[0-9a-fA-F]{6}$/.test(data.accentHex || '') ? data.accentHex : '#4f46e5';
-    const initials = escapeXml(String(data.initials || (data.senderName || 'H').slice(0, 2)).toUpperCase());
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">
-      <rect x="0" y="0" width="96" height="96" rx="48" fill="${bgHex}"/>
-      <text x="48" y="61" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="36" fill="#ffffff">${initials}</text>
-    </svg>`;
-    const img = nativeImage.createFromDataURL('data:image/svg+xml;base64,' + Buffer.from(svg).toString('base64')).resize({ width: 96, height: 96 });
-    fs.writeFileSync(outFile, img.toPNG());
-    return outFile;
-  } catch (e) {
-    return getAppPngIconPath();
-  }
+    let autoTimer = setTimeout(() => { if (!hovered && document.activeElement !== input) dismiss(); }, 6000);
+
+    card.addEventListener('mouseenter', () => {
+      hovered = true;
+      clearTimeout(autoTimer);
+      timerBar.style.animationPlayState = 'paused';
+    });
+    card.addEventListener('mouseleave', () => {
+      hovered = false;
+      if (document.activeElement !== input) {
+        autoTimer = setTimeout(dismiss, 3500);
+      }
+    });
+
+    closeBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      dismiss();
+    });
+
+    document.getElementById('replyBox').addEventListener('click', (e) => e.stopPropagation());
+
+    function submitReply() {
+      const val = (input.value || '').trim();
+      if (!val) return;
+      ipcRenderer.send('hg:toast-reply', { chatId, replyText: val });
+      dismiss();
+    }
+
+    sendBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      submitReply();
+    });
+
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        submitReply();
+      } else if (e.key === 'Escape') {
+        dismiss();
+      }
+    });
+
+    card.addEventListener('click', () => {
+      ipcRenderer.send('hg:toast-click', { chatId });
+      dismiss();
+    });
+  </script>
+</body>
+</html>`;
+
+  toastWin.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(toastHtml));
+
+  toastWin.once('ready-to-show', () => {
+    if (toastWin.isDestroyed()) return;
+    activeToastWindows.push(toastWin);
+    repositionToastWindows();
+    toastWin.showInactive();
+  });
+
+  toastWin.on('closed', () => {
+    activeToastWindows = activeToastWindows.filter(w => w !== toastWin);
+    repositionToastWindows();
+  });
 }
+
+ipcMain.on('hg:toast-close', (event) => {
+  const win = BrowserWindow.fromWebContents(event.sender);
+  if (win && !win.isDestroyed()) win.close();
+});
+
+ipcMain.on('hg:toast-click', (_event, data) => {
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    if (mainWindow.isMinimized()) mainWindow.restore();
+    if (!mainWindow.isVisible()) mainWindow.show();
+    mainWindow.focus();
+  }
+  if (data && data.chatId) {
+    sendToRenderer('hg:open-chat', { chatId: data.chatId });
+  }
+});
+
+ipcMain.on('hg:toast-reply', (_event, data) => {
+  if (data && data.chatId && data.replyText) {
+    sendToRenderer('hg:notif-reply', {
+      chatId: data.chatId,
+      replyText: String(data.replyText)
+    });
+  }
+});
 
 ipcMain.on('hg:notify', (_event, data) => {
   if (!data) return;
@@ -472,78 +821,9 @@ ipcMain.on('hg:notify', (_event, data) => {
     if (mainWindow && (!mainWindow.isVisible() || !mainWindow.isFocused())) {
       mainWindow.flashFrame(true);
     }
-    if (!Notification.isSupported()) return;
-
-    const senderName = String(data.senderName || data.title || 'HYPERCHAT').slice(0, 80);
-    const chatTitle = String(data.chatTitle || '').slice(0, 80);
-    const bodyText = String(data.body || 'Новое сообщение').slice(0, 240);
-    const avatarPath = buildSenderAvatarPng(data);
-
-    const notifOpts = {
-      title: senderName,
-      subtitle: chatTitle && chatTitle !== senderName ? chatTitle : '',
-      body: bodyText,
-      silent: false
-    };
-    if (avatarPath) notifOpts.icon = avatarPath;
-
-    // Telegram-style Windows 10/11 custom Toast XML with circular avatar & inline quick-reply input
-    if (process.platform === 'win32') {
-      const imgTag = avatarPath
-        ? `<image placement="appLogoOverride" hint-crop="circle" src="file:///${avatarPath.replace(/\\/g, '/')}"/>`
-        : '';
-      const attrTag = (chatTitle && chatTitle !== senderName)
-        ? `<text placement="attribution">${escapeXml(chatTitle)}</text>`
-        : `<text placement="attribution">HYPERCHAT</text>`;
-
-      notifOpts.toastXml = `
-        <toast launch="openChat:${escapeXml(data.chatId || '')}">
-          <visual>
-            <binding template="ToastGeneric">
-              ${imgTag}
-              <text>${escapeXml(senderName)}</text>
-              <text>${escapeXml(bodyText)}</text>
-              ${attrTag}
-            </binding>
-          </visual>
-          <actions>
-            <input id="replyInput" type="text" placeHolderContent="Написать ответ..."/>
-            <action content="Отправить" activationType="foreground" arguments="reply:${escapeXml(data.chatId || '')}" hint-inputId="replyInput"/>
-          </actions>
-        </toast>
-      `;
-    }
-
-    const notif = new Notification(notifOpts);
-
-    notif.on('click', () => {
-      if (mainWindow && !mainWindow.isDestroyed()) {
-        if (mainWindow.isMinimized()) mainWindow.restore();
-        if (!mainWindow.isVisible()) mainWindow.show();
-        mainWindow.focus();
-      }
-      sendToRenderer('hg:open-chat', { chatId: data.chatId });
-    });
-
-    notif.on('action', (_ev, index) => {
-      if (mainWindow && !mainWindow.isDestroyed()) {
-        if (mainWindow.isMinimized()) mainWindow.restore();
-        if (!mainWindow.isVisible()) mainWindow.show();
-        mainWindow.focus();
-      }
-      sendToRenderer('hg:open-chat', { chatId: data.chatId });
-    });
-
-    notif.on('reply', (_ev, replyText) => {
-      sendToRenderer('hg:notif-reply', {
-        chatId: data.chatId,
-        replyText: String(replyText || '')
-      });
-    });
-
-    notif.show();
+    spawnTelegramDesktopToast(data);
   } catch (err) {
-    console.warn('Windows Notification error:', err);
+    console.warn('Custom Desktop Toast error:', err);
   }
 });
 

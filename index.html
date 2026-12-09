@@ -235,7 +235,7 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
       setTimeout(function () { var b = document.getElementById('hgBoot'); if (b) b.remove(); }, 2500);
     })();
   </script>
-  <title>HYPERCHAT — Мессенджер</title>
+  <title>HYPERMES — Мессенджер</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -410,7 +410,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
   <div id="pinLockScreen" class="hidden fixed inset-0 z-[70] flex items-center justify-center p-4 chat-wallpaper-dark wp-lines">
     <div class="w-full max-w-xs bg-white dark:bg-[#1a1917] border border-slate-300 dark:border-[#36322e] p-6 space-y-5 text-center msg-animate">
       <div>
-        <div class="font-display text-3xl font-extrabold leading-none">hyperchat<span class="hg-accent-text">.</span></div>
+        <div class="font-display text-3xl font-extrabold leading-none">hypermes<span class="hg-accent-text">.</span></div>
         <p class="text-[11px] uppercase tracking-[0.14em] text-slate-500 dark:text-[#8d887c] mt-1.5">Введите PIN-код</p>
       </div>
 
@@ -455,7 +455,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
   <div id="authScreen" class="fixed inset-0 z-50 flex items-center justify-center p-4 chat-wallpaper-dark wp-lines">
     <div class="w-full max-w-sm bg-white dark:bg-[#1a1917] border border-slate-300 dark:border-[#36322e] p-7 sm:p-9 space-y-7 msg-animate">
       <div class="space-y-1.5">
-        <div class="font-display text-4xl font-extrabold leading-none">hyperchat<span class="hg-accent-text">.</span></div>
+        <div class="font-display text-4xl font-extrabold leading-none">hypermes<span class="hg-accent-text">.</span></div>
         <p class="text-[11px] uppercase tracking-[0.14em] text-slate-500 dark:text-[#8d887c]">мессенджер в реальном времени</p>
       </div>
 
@@ -483,7 +483,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
         <div id="authError" class="hidden p-3 rounded-xl bg-red-500/15 border border-red-500/30 text-red-400 text-xs font-medium text-center"></div>
 
         <button id="authSubmitBtn" type="submit" class="w-full py-3 rounded-xl hg-accent-bg text-white font-semibold text-sm tracking-wide transition active:translate-y-px">
-          Войти в HYPERCHAT
+          Войти в HYPERMES
         </button>
       </form>
 
@@ -500,7 +500,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
 
   <!-- ОСНОВНОЙ ИНТЕРФЕЙС МЕССЕНДЖЕРА -->
   <div id="sessionLoader" style="display:none;" class="fixed inset-0 z-[9999] flex-col items-center justify-center gap-4 bg-[#121110] p-4 text-center">
-    <div class="font-display text-4xl font-extrabold text-white">hyperchat<span class="hg-accent-text">.</span></div>
+    <div class="font-display text-4xl font-extrabold text-white">hypermes<span class="hg-accent-text">.</span></div>
     <div id="hgLoaderStatusText" class="text-xs text-[#949ba4]">Загрузка интерфейса и подключение...</div>
     <div class="flex flex-wrap items-center justify-center gap-2 mt-2">
       <button type="button" onclick="window.__toggleLoaderErrors()" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold text-white transition">
@@ -579,7 +579,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
 
         <div class="flex items-center gap-2 flex-1 min-w-0">
           <div class="truncate">
-            <div class="font-display font-extrabold text-xl leading-none">hyperchat<span class="hg-accent-text">.</span></div>
+            <div class="font-display font-extrabold text-xl leading-none">hypermes<span class="hg-accent-text">.</span></div>
             <div id="sidebarUserSubtitle" class="text-[11px] text-slate-500 dark:text-[#8d887c] truncate mt-1"></div>
           </div>
         </div>
@@ -636,7 +636,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
     <!-- ЦЕНТРАЛЬНАЯ ОБЛАСТЬ ЧАТА -->
     <main id="chatArea" class="hidden md:flex flex-1 flex-col h-full relative min-w-0">
       <div id="emptyChatState" class="flex-1 flex flex-col items-center justify-center p-6 text-center chat-wallpaper-dark wp-lines">
-        <div class="font-display text-5xl font-extrabold mb-4">hyperchat<span class="hg-accent-text">.</span></div>
+        <div class="font-display text-5xl font-extrabold mb-4">hypermes<span class="hg-accent-text">.</span></div>
         <h2 class="text-lg font-bold">Выберите чат или откройте ленту</h2>
         <p class="text-xs text-slate-500 dark:text-[#8d887c] mt-1 max-w-xs">Откройте общий чат, ленту постов или найдите любого пользователя по @нику в поиске слева.</p>
         <button onclick="openFeedView()" class="mt-4 px-5 py-2.5 rounded-xl hg-accent-bg text-white text-xs font-bold transition">Открыть ленту постов</button>
@@ -653,7 +653,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
             </button>
             <div class="min-w-0">
               <div class="font-display font-extrabold text-base sm:text-lg leading-tight flex items-center gap-2">
-                <span>Лента HYPERCHAT</span>
+                <span>Лента HYPERMES</span>
                 <span id="feedTotalBadge" class="text-[11px] px-2 py-0.5 rounded-full hg-accent-soft hg-accent-text font-bold">0</span>
               </div>
               <div class="text-[11px] text-slate-500 dark:text-[#8d887c] truncate">Публикации, фото, темы и хэштеги</div>
@@ -693,7 +693,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
                       <option value="Новости">Тема: Новости</option>
                       <option value="Юмор">Тема: Юмор</option>
                     </select>
-                    <input id="feedHashtagsInput" type="text" maxlength="120" placeholder="#хэштеги (например: #desktop #hyperchat)" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-[#141517] text-slate-900 dark:text-slate-100 placeholder-slate-400 text-xs focus:outline-none" />
+                    <input id="feedHashtagsInput" type="text" maxlength="120" placeholder="#хэштеги (например: #desktop #hypermes)" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-[#141517] text-slate-900 dark:text-slate-100 placeholder-slate-400 text-xs focus:outline-none" />
                   </div>
                   <textarea id="feedPostInput" rows="3" maxlength="500" oninput="updateFeedCharCount()" placeholder="Что нового? Поделитесь мыслями или фото..." class="w-full p-3 rounded-xl bg-slate-100 dark:bg-[#141517] text-slate-900 dark:text-slate-100 placeholder-slate-400 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-sky-500/50 transition"></textarea>
                   
@@ -962,7 +962,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
                   <div id="epPaneStickers" class="hidden p-3 space-y-2.5">
                     <div class="flex items-center justify-between gap-2">
                       <div>
-                        <div class="text-xs font-bold hg-ep-title">Стикеры HYPERCHAT</div>
+                        <div class="text-xs font-bold hg-ep-title">Стикеры HYPERMES</div>
                         <div class="text-[10px] hg-ep-muted">Нажмите на стикер для отправки</div>
                       </div>
                       <button type="button" onclick="window.triggerCustomStickerUpload && window.triggerCustomStickerUpload()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl hg-accent-bg text-white text-[11px] font-bold transition">
@@ -1073,7 +1073,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
 
 
 
-    <!-- МОДАЛЬНОЕ ОКНО: НАСТРОЙКИ HYPERCHAT -->
+    <!-- МОДАЛЬНОЕ ОКНО: НАСТРОЙКИ HYPERMES -->
     <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/60  flex items-center justify-center p-2 sm:p-4">
       <div class="w-full max-w-4xl h-[88vh] max-h-[720px] rounded-3xl bg-white dark:bg-[#1a1917] border border-slate-200 dark:border-[#36322e] shadow-2xl flex flex-col overflow-hidden msg-animate">
         <div class="px-5 py-4 bg-slate-100 dark:bg-[#262421] border-b border-slate-200 dark:border-[#2e2b28] flex items-center justify-between flex-shrink-0">
@@ -1099,14 +1099,14 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       </div>
     </div>
 
-    <!-- МОДАЛЬНОЕ ОКНО: АДМИН-ПАНЕЛЬ HYPERCHAT -->
+    <!-- МОДАЛЬНОЕ ОКНО: АДМИН-ПАНЕЛЬ HYPERMES -->
     <div id="adminModal" class="hidden fixed inset-0 z-50 bg-black/60  flex items-center justify-center p-2 sm:p-4">
       <div class="w-full max-w-3xl max-h-[90vh] rounded-3xl bg-white dark:bg-[#1a1917] border border-slate-200 dark:border-[#36322e] shadow-2xl flex flex-col overflow-hidden">
         <div class="px-5 py-4 bg-slate-100 dark:bg-[#262421] border-b border-slate-200 dark:border-[#2e2b28] flex items-center justify-between">
           <div class="flex items-center gap-3">
             <div class="w-10 h-10 rounded-xl hg-accent-bg flex items-center justify-center text-white font-display font-bold">A</div>
             <div>
-              <h3 class="font-bold text-base">Админ-панель Hyperchat</h3>
+              <h3 class="font-bold text-base">Админ-панель Hypermes</h3>
               <p class="text-xs text-slate-500 dark:text-[#8d887c]">Верификация, баны, титулы и новости</p>
             </div>
           </div>
@@ -1148,7 +1148,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
     </div>
 
     <div id="bannedBanner" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-40 px-4 py-2.5 rounded-xl bg-red-600 text-white text-xs font-bold shadow-2xl flex items-center gap-2">
-      <span>Ваш аккаунт заблокирован администратором @Hyperchat. Вы не можете отправлять сообщения.</span>
+      <span>Ваш аккаунт заблокирован администратором @Hypermes. Вы не можете отправлять сообщения.</span>
     </div>
   </div>
 
@@ -1282,9 +1282,8 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
 
   <!-- ЛОГИКА ПРИЛОЖЕНИЯ -->
   <script type="module">
-    let initializeApp, getAuth, signInAnonymously, signInWithCustomToken;
-    let getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc, collection, onSnapshot, query, orderBy, limit, where;
-    let fbStorage = null, storageModRef = null;
+    const API_URL = 'api.php';
+    let apiPollTimer = null;
 
     const AVATAR_GRADIENTS = [
       'bg-[#4f46e5]',
@@ -1445,22 +1444,13 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
 
     let db = null;
     let auth = null;
-    let appId = 'hypergram-default';
+    let appId = 'hypermes-jino';
 
-    const FIREBASE_CONFIG = {
-      apiKey: 'AIzaSyBIKMAfnM-9Mt23btqTh0pxIi5o63w-P_Y',
-      authDomain: 'hypergram-5f5ee.firebaseapp.com',
-      projectId: 'hypergram-5f5ee',
-      storageBucket: 'hypergram-5f5ee.firebasestorage.app',
-      messagingSenderId: '587088350954',
-      appId: '1:587088350954:web:ddc1e420ad995858695193'
+    const ADMIN_IDS = ['hypermes', 'danya', 'hyperchat', 'hypergram'];
+    const AUTO_ADMIN_TITLES = {
+      hypermes: 'Главный администратор',
+      danya: 'Администратор'
     };
-
-    const ADMIN_IDS = ['hyperchat', 'hypergram', 'danya'];
-    const ADMIN_SALT = 'hyperchat-admin';
-    const ADMIN_HASH = '807bf9b0444fba2506169bbd8185aab79066bd33275218725fbc2d7f78557c61';
-    const DANYA_SALT = 'hyperchat-admin-danya';
-    const DANYA_HASH = 'd4df6168b8dee3a73198cc42318df2aed1c2f44fb1ab7af5d177962578d19b69';
     const HASH_ROUNDS = 5000;
     const MESSAGES_LIMIT = 300;
     const textEnc = new TextEncoder();
@@ -1777,16 +1767,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
     }
 
     async function uploadVideoToCloudStorage(file) {
-      if (!useCloud || !db) throw new Error('NO_CLOUD');
-      if (!storageModRef) {
-        storageModRef = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-storage.js');
-        fbStorage = storageModRef.getStorage();
-      }
-      const ext = (file.name.split('.').pop() || 'mp4').replace(/[^a-z0-9]/gi, '').slice(0, 6) || 'mp4';
-      const path = `artifacts/${appId}/public/media/${Date.now()}_${Math.random().toString(36).slice(2, 7)}.${ext}`;
-      const r = storageModRef.ref(fbStorage, path);
-      await storageModRef.uploadBytes(r, file, { contentType: file.type || 'video/mp4' });
-      return await storageModRef.getDownloadURL(r);
+      throw new Error('NO_STORAGE');
     }
 
     window.triggerChatMediaSelect = function() {
@@ -1877,7 +1858,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
 
     window.downloadAnyFile = async function(url, filename = 'file') {
       if (!url) { showToast('Файл недоступен для скачивания', 'error'); return; }
-      const safeName = String(filename || 'hyperchat-file').replace(/[\\/:*?"<>|]/g, '_');
+      const safeName = String(filename || 'hypermes-file').replace(/[\\/:*?"<>|]/g, '_');
       try {
         if (url.startsWith('data:')) {
           const res = await fetch(url);
@@ -1973,7 +1954,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       const codeCopy = document.getElementById('mediaLightboxCodeCopy');
       const dlBtn = document.getElementById('mediaLightboxDownload');
       const titleEl = document.getElementById('mediaLightboxTitle');
-      const defaultName = fileName || (isVid ? 'hyperchat-video.mp4' : (isPdf ? 'document.pdf' : 'hyperchat-photo.jpg'));
+      const defaultName = fileName || (isVid ? 'hypermes-video.mp4' : (isPdf ? 'document.pdf' : 'hypermes-photo.jpg'));
 
       imgEl.classList.add('hidden'); imgEl.src = '';
       vidEl.pause(); vidEl.classList.add('hidden'); vidEl.src = '';
@@ -2110,7 +2091,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
     function canWriteToChat(chat, uid = currentUserId) {
       if (!chat || !uid) return { ok: false, reason: '' };
       const u = usersMap[uid];
-      if (u?.banned) return { ok: false, reason: '🚫 Ваш аккаунт заблокирован администратором @Hyperchat.' };
+      if (u?.banned) return { ok: false, reason: '🚫 Ваш аккаунт заблокирован администратором @Hypermes.' };
       if (chat.type === 'dm') {
         const peerId = (chat.participants || []).find(id => id !== uid);
         if (peerId && settings.blockedUsers.includes(peerId)) {
@@ -2123,7 +2104,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       }
       if (chat.type === 'channel') {
         if (chat.id === 'news_channel') {
-          return isAdmin() ? { ok: true, reason: '' } : { ok: false, reason: '📢 Писать в канал «Новости HYPERCHAT» может только администратор Hyperchat.' };
+          return isAdmin() ? { ok: true, reason: '' } : { ok: false, reason: '📢 Писать в канал «Новости HYPERMES» может только администратор Hypermes.' };
         }
         return isChatAdmin(chat, uid)
           ? { ok: true, reason: '' }
@@ -3015,10 +2996,6 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       } catch (e) {}
     }
 
-    function sessionDocRef() {
-      return doc(db, 'artifacts', appId, 'public', 'data', 'hg_sessions', cloudUid);
-    }
-
     function hideSessionLoader(showAuth) {
       const l = document.getElementById('sessionLoader');
       if (l) {
@@ -3034,7 +3011,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       }
     }
 
-    function saveSession(uid, restored = false) {
+    function saveSession(uid) {
       const prev = readJson(SESSION_KEY, null);
       const data = {
         userId: uid,
@@ -3043,19 +3020,10 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       };
       writeJson(SESSION_KEY, data);
       store.set(LAST_LOGIN_KEY, uid);
-      if (useCloud && db && cloudUid) {
-        const sameInCloud = cloudSession && cloudSession.userId === uid;
-        if (restored && (sameInCloud || !cloudSession)) return;
-        cloudSession = data;
-        setDoc(sessionDocRef(), data).catch(e => console.warn('Не удалось сохранить сессию в облаке:', e));
-      }
     }
     function clearSession() {
       removeKey(SESSION_KEY);
       cloudSession = null;
-      if (useCloud && db && cloudUid) {
-        deleteDoc(sessionDocRef()).catch(e => console.warn('Не удалось удалить сессию в облаке:', e));
-      }
     }
     function saveLastChat() {
       if (!currentUserId || !activeChatId) return;
@@ -3092,19 +3060,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
         loginSuccess(matchedUser.id, true);
         return;
       }
-      if (useCloud && db && !window.__hgSessionFetchTried) {
-        window.__hgSessionFetchTried = true;
-        try {
-          const snap = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'hg_users', sid));
-          if (snap.exists()) {
-            const uData = snap.data();
-            usersMap[uData.id || sid] = uData;
-            sessionRestoreDone = true;
-            loginSuccess(uData.id || sid, true);
-            return;
-          }
-        } catch (e) {}
-      }
+
       if (authoritative && Object.keys(usersMap).length > 0) {
         sessionRestoreDone = true;
         hideSessionLoader(true);
@@ -3132,33 +3088,94 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
     }
 
     const HG_DB_ENDPOINT_KEY = 'hyperchat_db_endpoint_v1';
-    let hgExternalDb = readJson(HG_DB_ENDPOINT_KEY, null);
+    let hgExternalDb = { url: API_URL };
 
-    async function syncExternalDb(op, colName, docId, payload) {
-      if (!hgExternalDb || !hgExternalDb.url) return;
-      try {
-        const headers = { 'Content-Type': 'application/json' };
-        if (hgExternalDb.apiKey) headers['Authorization'] = 'Bearer ' + hgExternalDb.apiKey;
-        await fetch(hgExternalDb.url, {
-          method: 'POST',
-          headers,
-          body: JSON.stringify({ op, collection: colName, id: docId, data: payload, ts: Date.now() })
-        });
-      } catch (e) {
-        console.warn('External DB sync failed:', e);
-      }
+    async function apiRequest(payload) {
+      const resp = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      const json = await resp.json();
+      if (!json.ok) throw new Error(json.error || 'API error');
+      return json;
     }
 
-    window.setHypergramDatabase = function(url, apiKey = '') {
-      if (!url) {
-        hgExternalDb = null;
-        removeKey(HG_DB_ENDPOINT_KEY);
-        showToast('Внешняя БД отключена', 'info');
-        return;
+    function applyServerSnapshot(data, isInitial = false) {
+      if (!data) return;
+
+      const nextUsers = data.hg_users || {};
+      Object.entries(nextUsers).forEach(([id, row]) => {
+        if (!row.premiumStyle && id === currentUserId) {
+          try {
+            const cachedSt = JSON.parse(localStorage.getItem('hg_prem_style_' + id) || 'null');
+            if (cachedSt) row.premiumStyle = cachedSt;
+          } catch (e) {}
+        }
+      });
+      usersMap = nextUsers;
+      syncPresenceSeen(nextUsers);
+      syncTypingSeen(nextUsers);
+
+      chatsMap = data.hg_chats || {};
+
+      const nextMsgs = Object.values(data.hg_messages || {});
+      nextMsgs.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+      window.__rawMsgs = nextMsgs;
+      messagesList = nextMsgs.filter(m => !(m.deliverAt && m.deliverAt > Date.now() && m.senderId !== currentUserId));
+
+      const seenIds = window.__hgSeenMsgIds || (window.__hgSeenMsgIds = new Set());
+      if (isInitial || !window.__hgInitialMsgsLoaded) {
+        nextMsgs.forEach(m => { if (m && m.id) seenIds.add(m.id); });
+        window.__hgInitialMsgsLoaded = true;
+      } else {
+        const newlyAdded = nextMsgs.filter(m => m && m.id && !seenIds.has(m.id));
+        newlyAdded.forEach(m => seenIds.add(m.id));
+        newlyAdded.forEach(latest => {
+          if (latest.chatId && (settings.hiddenChats || []).includes(latest.chatId)) {
+            persistHiddenChats((settings.hiddenChats || []).filter(id => id !== latest.chatId));
+          }
+          if (!latest.quiet && !(latest.deliverAt && latest.deliverAt > Date.now()) && latest.senderId !== currentUserId && !settings.blockedUsers.includes(latest.senderId) && !isChatMutedByUser(latest.chatId)) {
+            playSound('receive');
+            const sName = usersMap[latest.senderId]?.displayName || latest.senderId;
+            const previewTxt = getMessagePreviewText(latest) || 'Новое сообщение';
+            if (window.triggerDesktopQuickReplyToast) {
+              window.triggerDesktopQuickReplyToast({
+                chatId: latest.chatId,
+                senderId: latest.senderId,
+                senderName: sName,
+                text: previewTxt
+              });
+            }
+            if ((latest.chatId !== activeChatId || document.hidden) && !(window.hgDesktop && window.hgDesktop.isDesktop) && !(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())) {
+              showToast(`${sName}: ${previewTxt}`, 'info');
+            }
+          }
+        });
       }
-      hgExternalDb = { url: String(url).trim(), apiKey: String(apiKey || '').trim() };
-      writeJson(HG_DB_ENDPOINT_KEY, hgExternalDb);
-      showToast('База данных Hypergram подключена', 'success');
+      lastKnownMsgCount = nextMsgs.length;
+
+      const nextPosts = Object.values(data.hg_posts || {});
+      nextPosts.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+      postsList = nextPosts;
+      window.__hgPostsRef = nextPosts;
+    }
+
+    async function syncFromApi(isInitial = false) {
+      const resp = await fetch(API_URL + '?action=sync&_=' + Date.now(), { cache: 'no-store' });
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      const json = await resp.json();
+      if (!json.ok) throw new Error(json.error || 'Sync failed');
+      applyServerSnapshot(json.data, isInitial);
+      if (!isInitial) renderIfLoggedIn();
+    }
+
+    window.setHypergramDatabase = function(url) {
+      if (url) {
+        hgExternalDb = { url: String(url).trim() };
+        showToast('База данных Hypermes (MySQL) подключена', 'success');
+      }
     };
 
     window.hgDb = {
@@ -3167,9 +3184,8 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       delete: dbDelete,
       exists: docExists,
       getStatus: () => ({
-        mode: useCloud ? 'firestore' : 'local',
-        projectId: FIREBASE_CONFIG.projectId,
-        externalEndpoint: hgExternalDb ? hgExternalDb.url : null,
+        mode: useCloud ? 'mysql-api' : 'local',
+        endpoint: API_URL,
         counts: {
           users: Object.keys(usersMap).length,
           chats: Object.keys(chatsMap).length,
@@ -3179,72 +3195,80 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       })
     };
 
-    async function dbSet(colName, docId, data) {
-      if (useCloud && db) {
-        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', colName, docId), data);
-      } else {
-        if (colName === 'hg_users') usersMap[docId] = data;
-        if (colName === 'hg_chats') chatsMap[docId] = data;
+    function applyLocalMutation(op, colName, docId, payload) {
+      if (op === 'set') {
+        if (colName === 'hg_users') usersMap[docId] = payload;
+        if (colName === 'hg_chats') chatsMap[docId] = payload;
         if (colName === 'hg_messages') {
           const idx = messagesList.findIndex(m => m.id === docId);
-          if (idx > -1) messagesList[idx] = data;
-          else messagesList.push(data);
+          if (idx > -1) messagesList[idx] = payload;
+          else messagesList.push(payload);
         }
         if (colName === 'hg_posts') {
           const idx = postsList.findIndex(p => p.id === docId);
-          if (idx > -1) postsList[idx] = data;
-          else postsList.push(data);
+          if (idx > -1) postsList[idx] = payload;
+          else postsList.unshift(payload);
+          window.__hgPostsRef = postsList;
         }
-        saveFallback();
-        renderIfLoggedIn();
+      } else if (op === 'update') {
+        if (colName === 'hg_users' && usersMap[docId]) Object.assign(usersMap[docId], payload);
+        if (colName === 'hg_chats' && chatsMap[docId]) Object.assign(chatsMap[docId], payload);
+        if (colName === 'hg_messages') {
+          const m = messagesList.find(x => x.id === docId);
+          if (m) Object.assign(m, payload);
+        }
+        if (colName === 'hg_posts') {
+          const p = postsList.find(x => x.id === docId);
+          if (p) Object.assign(p, payload);
+        }
+      } else if (op === 'delete') {
+        if (colName === 'hg_messages') messagesList = messagesList.filter(m => m.id !== docId);
+        if (colName === 'hg_chats') delete chatsMap[docId];
+        if (colName === 'hg_posts') {
+          postsList = postsList.filter(p => p.id !== docId);
+          window.__hgPostsRef = postsList;
+        }
       }
-      await syncExternalDb('set', colName, docId, data);
+    }
+
+    async function dbSet(colName, docId, data) {
+      applyLocalMutation('set', colName, docId, data);
+      if (useCloud) {
+        await apiRequest({ action: 'set', collection: colName, id: docId, data });
+      } else {
+        saveFallback();
+      }
+      renderIfLoggedIn();
     }
 
     window.dbUpdate = dbUpdate;
     async function dbUpdate(colName, docId, patch) {
-      if (useCloud && db) {
-        await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', colName, docId), patch);
+      applyLocalMutation('update', colName, docId, patch);
+      if (useCloud) {
+        await apiRequest({ action: 'update', collection: colName, id: docId, patch });
       } else {
-        if (colName === 'hg_users' && usersMap[docId]) Object.assign(usersMap[docId], patch);
-        if (colName === 'hg_chats' && chatsMap[docId]) Object.assign(chatsMap[docId], patch);
-        if (colName === 'hg_messages') {
-          const m = messagesList.find(x => x.id === docId);
-          if (m) Object.assign(m, patch);
-        }
-        if (colName === 'hg_posts') {
-          const p = postsList.find(x => x.id === docId);
-          if (p) Object.assign(p, patch);
-        }
         saveFallback();
-        renderIfLoggedIn();
       }
-      await syncExternalDb('update', colName, docId, patch);
+      renderIfLoggedIn();
     }
 
     async function dbDelete(colName, docId) {
-      if (useCloud && db) {
-        await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', colName, docId));
+      applyLocalMutation('delete', colName, docId, null);
+      if (useCloud) {
+        await apiRequest({ action: 'delete', collection: colName, id: docId });
       } else {
-        if (colName === 'hg_messages') messagesList = messagesList.filter(m => m.id !== docId);
-        if (colName === 'hg_chats') delete chatsMap[docId];
-        if (colName === 'hg_posts') postsList = postsList.filter(p => p.id !== docId);
         saveFallback();
-        renderIfLoggedIn();
       }
-      await syncExternalDb('delete', colName, docId, null);
+      renderIfLoggedIn();
     }
 
     async function docExists(col, id) {
-      if (useCloud && db) {
-        const snap = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', col, id));
-        return snap.exists();
-      }
       if (col === 'hg_users') return !!usersMap[id];
       if (col === 'hg_chats') return !!chatsMap[id];
       if (col === 'hg_posts') return postsList.some(p => p.id === id);
       return messagesList.some(m => m.id === id);
     }
+
     async function createIfMissing(col, id, data) {
       if (await docExists(col, id)) return false;
       await dbSet(col, id, data);
@@ -3256,48 +3280,13 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       if (!seedPromise) seedPromise = runSeed().catch(e => { console.warn('Seed error:', e); seedPromise = null; });
       return seedPromise;
     }
+
     async function runSeed() {
-      await createIfMissing('hg_users', 'hypergram', {
-        id: 'hypergram',
-        username: '@Hyperchat',
-        displayName: 'Hyperchat',
-        passHash: ADMIN_HASH,
-        salt: ADMIN_SALT,
-        role: 'admin',
-        avatarColor: 'bg-indigo-600',
-        initials: 'HG',
-        avatarUrl: '',
-        bio: 'Официальный аккаунт команды HYPERCHAT.',
-        status: 'online',
-        badges: { verified: true, scam: false },
-        customTitle: 'Главный администратор',
-        banned: false,
-        createdAt: Date.now()
-      });
-
-      await createIfMissing('hg_users', 'danya', {
-        id: 'danya',
-        username: '@danya',
-        displayName: 'Даниил',
-        passHash: DANYA_HASH,
-        salt: DANYA_SALT,
-        role: 'admin',
-        avatarColor: 'bg-indigo-500',
-        initials: 'ДН',
-        avatarUrl: '',
-        bio: 'Администратор HYPERCHAT.',
-        status: 'online',
-        badges: { verified: true, scam: false },
-        customTitle: 'Администратор',
-        banned: false,
-        createdAt: Date.now()
-      });
-
       await createIfMissing('hg_chats', 'global_chat', {
         id: 'global_chat',
         type: 'group',
-        title: 'HYPERCHAT Общий чат',
-        description: 'Главный глобальный чат всех пользователей HYPERCHAT',
+        title: 'HYPERMES Общий чат',
+        description: 'Главный глобальный чат всех пользователей HYPERMES',
         avatarColor: 'bg-indigo-500',
         initials: '🌐',
         badges: { verified: true, premium: false, staff: false, scam: false },
@@ -3307,8 +3296,8 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       const newsCreated = await createIfMissing('hg_chats', 'news_channel', {
         id: 'news_channel',
         type: 'channel',
-        title: 'Новости HYPERCHAT',
-        description: 'Официальный канал обновлений. Писать может только @Hyperchat.',
+        title: 'Новости HYPERMES',
+        description: 'Официальный канал обновлений. Писать может только @Hypermes.',
         avatarColor: 'bg-sky-500',
         initials: '📢',
         badges: { verified: true, scam: false },
@@ -3319,167 +3308,49 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
         await createIfMissing('hg_messages', 'welcome_news_1', {
           id: 'welcome_news_1',
           chatId: 'news_channel',
-          senderId: 'hypergram',
-          text: 'Добро пожаловать в HYPERCHAT! Общайтесь в реальном времени, находите друзей по @username и настраивайте мессенджер под себя.',
+          senderId: 'hypermes',
+          text: 'Добро пожаловать в HYPERMES! Общайтесь в реальном времени, находите друзей по @username и настраивайте мессенджер под себя.',
           replyToId: null,
-          reactions: { '🔥': ['hypergram'] },
+          reactions: { '🔥': ['hypermes'] },
           timestamp: Date.now(),
-          readBy: ['hypergram']
+          readBy: ['hypermes']
         });
       }
 
       await createIfMissing('hg_posts', 'welcome_post_1', {
         id: 'welcome_post_1',
-        authorId: 'hypergram',
-        text: 'Добро пожаловать в обновлённую ленту HYPERCHAT! Публикуйте посты, прикрепляйте фото, ставьте лайки и общайтесь в комментариях.',
+        authorId: 'hypermes',
+        text: 'Добро пожаловать в обновлённую ленту HYPERMES! Публикуйте посты, прикрепляйте фото, ставьте лайки и общайтесь в комментариях.',
         imageUrl: '',
-        likes: ['hypergram'],
+        likes: ['hypermes'],
         comments: [],
         timestamp: Date.now()
       });
     }
 
-    let connectError = null;
-    function reportSyncError(where, err) {
-      console.error(where + ' sync error:', err);
-      const el = document.getElementById('syncStatusBadge');
-      if (el) el.textContent = '🔴 Firestore: ' + (err.code || err.message || err) + ' — проверь правила базы (Rules)';
-    }
-
     async function initBackend() {
       const statusEl = document.getElementById('syncStatusBadge');
       try {
-        let fbCfg = null, fbToken = null;
-        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-          fbCfg = JSON.parse(__firebase_config);
-          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) fbToken = __initial_auth_token;
-        } else if (FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId) {
-          fbCfg = FIREBASE_CONFIG;
-        }
-        if (fbCfg) {
-          const FB = 'https://www.gstatic.com/firebasejs/11.6.1/';
-          const [appMod, authMod, fsMod] = await Promise.all([
-            import(FB + 'firebase-app.js'),
-            import(FB + 'firebase-auth.js'),
-            import(FB + 'firebase-firestore.js')
-          ]);
-          ({ initializeApp } = appMod);
-          ({ getAuth, signInAnonymously, signInWithCustomToken } = authMod);
-          ({ getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc, collection, onSnapshot, query, orderBy, limit, where } = fsMod);
+        await syncFromApi(true);
+        useCloud = true;
+        if (statusEl) statusEl.textContent = '🟢 Подключено к MySQL базе HYPERMES (Джино)';
+        await ensureSeedData();
+        tryRestoreSession(true);
 
-          const app = initializeApp(fbCfg);
-          auth = getAuth(app);
-          db = getFirestore(app);
-
-          if (auth.authStateReady) await auth.authStateReady();
-          if (fbToken) {
-            await signInWithCustomToken(auth, fbToken);
-          } else if (!auth.currentUser) {
-            await signInAnonymously(auth);
-          }
-
-          if (!auth.currentUser) throw new Error('Auth failed');
-          useCloud = true;
-          cloudUid = auth.currentUser.uid;
-
-          try {
-            if (readJson(SESSION_KEY, null)) throw new Error('local-session');
-            const sessSnap = await getDoc(sessionDocRef());
-            cloudSession = sessSnap.exists() ? sessSnap.data() : null;
-          } catch (e) {
-            console.warn('Сессия в облаке недоступна:', e);
-            cloudSession = null;
-          }
-          statusEl.textContent = '🟢 Подключено к облаку HYPERCHAT (Реальное время)';
-
-          onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'hg_users'), (snap) => {
-            const next = {};
-            snap.forEach(d => {
-              const row = d.data();
-              if (!row.premiumStyle && d.id === currentUserId) {
-                try {
-                  const cachedSt = JSON.parse(localStorage.getItem('hg_prem_style_' + d.id) || 'null');
-                  if (cachedSt) row.premiumStyle = cachedSt;
-                } catch (e) {}
-              }
-              next[d.id] = row;
-            });
-            usersMap = next;
-            syncPresenceSeen(next);
-            syncTypingSeen(next);
-            tryRestoreSession(!snap.metadata.fromCache);
-            renderIfLoggedIn();
-          }, (err) => { reportSyncError('Users', err); tryRestoreSession(true); });
-
-          onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'hg_chats'), (snap) => {
-            const next = {};
-            snap.forEach(d => { next[d.id] = d.data(); });
-            chatsMap = next;
-            renderIfLoggedIn();
-          }, (err) => reportSyncError('Chats', err));
-
-          onSnapshot(query(collection(db, 'artifacts', appId, 'public', 'data', 'hg_messages'), orderBy('timestamp', 'desc'), limit(MESSAGES_LIMIT)), (snap) => {
-            const next = [];
-            snap.forEach(d => { next.push(d.data()); });
-            next.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
-            window.__rawMsgs = next;
-            messagesList = next.filter(m => !(m.deliverAt && m.deliverAt > Date.now() && m.senderId !== currentUserId));
-            const seenIds = window.__hgSeenMsgIds || (window.__hgSeenMsgIds = new Set());
-            const isInitialSnap = !window.__hgInitialMsgsLoaded;
-            if (isInitialSnap) {
-              next.forEach(m => { if (m && m.id) seenIds.add(m.id); });
-              window.__hgInitialMsgsLoaded = true;
-            } else {
-              const newlyAdded = next.filter(m => m && m.id && !seenIds.has(m.id));
-              newlyAdded.forEach(m => seenIds.add(m.id));
-              newlyAdded.forEach(latest => {
-                if (latest.chatId && (settings.hiddenChats || []).includes(latest.chatId)) {
-                  persistHiddenChats((settings.hiddenChats || []).filter(id => id !== latest.chatId));
-                }
-                if (!latest.quiet && !(latest.deliverAt && latest.deliverAt > Date.now()) && latest.senderId !== currentUserId && !settings.blockedUsers.includes(latest.senderId) && !isChatMutedByUser(latest.chatId)) {
-                  playSound('receive');
-                  const sName = usersMap[latest.senderId]?.displayName || latest.senderId;
-                  const previewTxt = getMessagePreviewText(latest) || 'Новое сообщение';
-                  if (window.triggerDesktopQuickReplyToast) {
-                    window.triggerDesktopQuickReplyToast({
-                      chatId: latest.chatId,
-                      senderId: latest.senderId,
-                      senderName: sName,
-                      text: previewTxt
-                    });
-                  }
-                  if ((latest.chatId !== activeChatId || document.hidden) && !(window.hgDesktop && window.hgDesktop.isDesktop) && !(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())) {
-                    showToast(`${sName}: ${previewTxt}`, 'info');
-                  }
-                }
-              });
-            }
-            lastKnownMsgCount = next.length;
-            renderIfLoggedIn();
-          }, (err) => reportSyncError('Messages', err));
-
-          onSnapshot(query(collection(db, 'artifacts', appId, 'public', 'data', 'hg_posts'), orderBy('timestamp', 'desc'), limit(200)), (snap) => {
-            const next = [];
-            snap.forEach(d => { next.push(d.data()); });
-            next.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
-            postsList = next; window.__hgPostsRef = next;
-            renderIfLoggedIn();
-          }, (err) => console.warn('Posts sync warning:', err));
-
-          setTimeout(() => { if (!currentUserId && !sessionRestoreDone) tryRestoreSession(true); }, 4000);
-          await ensureSeedData();
-          return;
-        }
+        if (apiPollTimer) clearInterval(apiPollTimer);
+        apiPollTimer = setInterval(() => {
+          syncFromApi(false).catch(err => console.warn('API poll error:', err));
+        }, 2500);
+        return;
       } catch (err) {
-        console.warn('Firebase недоступен, включен локальный режим:', err);
-        connectError = err;
+        console.warn('api.php недоступен, включен локальный режим:', err);
       }
 
       useCloud = false;
       loadFallback();
       await ensureSeedData();
       lastKnownMsgCount = messagesList.length;
-      statusEl.textContent = '🟡 Локальный режим (автосохранение в браузере)';
+      if (statusEl) statusEl.textContent = '🟡 Локальный режим (проверьте api.php на сервере)';
       tryRestoreSession(true);
     }
 
@@ -3820,7 +3691,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       document.getElementById('authError').classList.add('hidden');
       const isReg = mode === 'register';
       document.getElementById('registerNameField').classList.toggle('hidden', !isReg);
-      document.getElementById('authSubmitBtn').textContent = isReg ? 'Создать аккаунт' : 'Войти в HYPERCHAT';
+      document.getElementById('authSubmitBtn').textContent = isReg ? 'Создать аккаунт' : 'Войти в HYPERMES';
       document.getElementById('tabLogin').className = !isReg
         ? 'py-2 rounded-xl text-sm font-semibold hg-accent-bg text-white transition'
         : 'py-2 rounded-xl text-sm font-semibold text-slate-500 dark:text-[#8d887c] transition';
@@ -3852,15 +3723,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
             u && (u.id.toLowerCase() === uid.toLowerCase() || normalizeId(u.username || '') === uid.toLowerCase())
           );
         }
-        if (!user && useCloud && db) {
-          try {
-            const snap = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'hg_users', uid));
-            if (snap.exists()) {
-              user = snap.data();
-              usersMap[user.id || uid] = user;
-            }
-          } catch (err) {}
-        }
+
         let okPass = false;
         if (user && user.passHash) {
           okPass = (await hashPassword(password, user.salt || '')) === user.passHash;
@@ -3876,7 +3739,15 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
           errEl.classList.remove('hidden');
           return;
         }
-        loginSuccess(user.id || uid);
+        const resolvedUid = user.id || uid;
+        if ((resolvedUid === 'hypermes' || resolvedUid === 'danya') && user.role !== 'admin') {
+          await dbUpdate('hg_users', resolvedUid, {
+            role: 'admin',
+            badges: { ...(user.badges || {}), verified: true, premium: true, scam: false },
+            customTitle: user.customTitle || AUTO_ADMIN_TITLES[resolvedUid] || 'Администратор'
+          }).catch(() => {});
+        }
+        loginSuccess(resolvedUid);
       } else {
         if (!displayName) {
           errEl.textContent = 'Введите отображаемое имя.';
@@ -3901,13 +3772,16 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
         const initials = displayName.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase() || 'HG';
         const color = AVATAR_GRADIENTS[Math.floor(Math.random() * AVATAR_GRADIENTS.length)];
 
+        const isAutoAdmin = uid === 'hypermes' || uid === 'danya';
+        const autoTitle = AUTO_ADMIN_TITLES[uid] || '';
+
         await dbSet('hg_users', uid, {
           id: uid,
           username: '@' + uid,
           displayName: displayName,
           passHash: passHash,
           salt: salt,
-          role: 'user',
+          role: isAutoAdmin ? 'admin' : 'user',
           avatarColor: color,
           initials: initials,
           avatarUrl: '',
@@ -3915,8 +3789,10 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
           bannerColor: '',
           bio: '',
           status: 'online',
-          badges: { verified: false, premium: false, staff: false, scam: false },
-          customTitle: '',
+          badges: isAutoAdmin
+            ? { verified: true, premium: true, staff: false, scam: false }
+            : { verified: false, premium: false, staff: false, scam: false },
+          customTitle: isAutoAdmin ? autoTitle : '',
           banned: false,
           createdAt: Date.now()
         });
@@ -4474,7 +4350,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
 
     window.startCall = async function(peerId, withVideo = false, withScreen = false) {
       if (call) return showToast('Вы уже в звонке', 'error');
-      if (!useCloud || !db) return showToast('Звонки работают только при подключении к облаку', 'error');
+      if (!useCloud || !db) return showToast('Звонки требуют WebSocket/WebRTC сигналинг', 'error');
       if (!window.isSecureContext || !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) return showToast('Для звонков нужен https-адрес и доступ к устройствам', 'error');
       if (settings.blockedUsers.includes(peerId)) return showToast('Пользователь в чёрном списке', 'error');
       if (!usersMap[peerId]) return;
@@ -4681,7 +4557,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
     }
     function startCallListeners(uid) {
       stopCallListeners();
-      if (!useCloud || !db) return;
+      if (!db) return;
       const handle = (snap) => snap.docChanges().forEach(ch => { if (ch.type !== 'removed') onCallDoc(ch.doc.data()); });
       const onErr = (e) => console.warn('Звонки недоступны (проверьте правила Firestore):', e.code || e);
       callUnsubs.push(onSnapshot(query(callCol('hg_calls'), where('to', '==', uid)), handle, onErr));
@@ -4756,7 +4632,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       applyAvatarEl(document.getElementById('drawerAvatar'), u, 'w-14 h-14 rounded-2xl bg-white/20 flex items-center justify-center text-xl font-bold mb-3');
       setHtmlIfChanged(document.getElementById('drawerName'), `<span>${escapeHtml(u.displayName)}</span>${renderBadges(u.badges, true)}`);
       document.getElementById('drawerUsername').textContent = u.username;
-      document.getElementById('drawerTitle').textContent = u.customTitle || u.bio || (admin ? 'Главный администратор' : 'Пользователь HYPERCHAT');
+      document.getElementById('drawerTitle').textContent = u.customTitle || u.bio || (admin ? 'Главный администратор' : 'Пользователь HYPERMES');
     }
 
     function getChatMeta(chat) {
@@ -6598,7 +6474,7 @@ window.__hgSeekVoice = function(e, msgId) {
                 mediaPayload = { type: 'video', url, name: pendingMedia.name };
               } catch (err) {
                 console.warn('Video storage upload failed:', err);
-                showToast('Для видео тяжелее 650 КБ нужно включить Firebase Storage. Короткие видео до 650 КБ отправляются сразу.', 'error');
+                showToast('Максимальный размер видео — 650 КБ.', 'error');
                 mediaUploading = false;
                 return;
               }
@@ -7484,7 +7360,7 @@ window.__hgSeekVoice = function(e, msgId) {
 
             <div class="p-4 rounded-2xl bg-slate-100/70 dark:bg-[#262421] border border-slate-200 dark:border-[#36322e] space-y-2.5">
               <div class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-[#8d887c]">Режим синхронизации</div>
-              <div class="text-sm font-semibold">${useCloud ? '🟢 Облако Firebase Firestore (реальное время)' : '🟡 Локальное хранилище браузера'}</div>
+              <div class="text-sm font-semibold">${useCloud ? '🟢 База данных MySQL (Джино • api.php)' : '🟡 Локальное хранилище браузера'}</div>
               <div class="text-xs text-slate-500 dark:text-[#8d887c]">Приложение ID: <code class="px-1.5 py-0.5 rounded bg-black/10 dark:bg-white/10">${escapeHtml(appId)}</code></div>
             </div>
 
@@ -7745,7 +7621,7 @@ window.__hgSeekVoice = function(e, msgId) {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `hyperchat-export-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `hypermes-export-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
       showToast('Экспорт чатов скачан', 'success');
@@ -7815,7 +7691,7 @@ window.__hgSeekVoice = function(e, msgId) {
       if (adminTab === 'broadcast') {
         adminBodyEl.innerHTML = `
           <div class="space-y-3">
-            <div class="p-3 rounded-2xl hg-accent-soft border hg-accent-border text-xs">📢 Сообщение будет опубликовано от имени <b>Hyperchat</b> в канале «Новости HYPERCHAT».</div>
+            <div class="p-3 rounded-2xl hg-accent-soft border hg-accent-border text-xs">📢 Сообщение будет опубликовано от имени <b>Hypermes</b> в канале «Новости HYPERMES».</div>
             <textarea id="broadcastInput" rows="4" placeholder="Введите текст новости или объявления..." class="w-full p-3.5 rounded-xl bg-slate-100 dark:bg-[#262421] text-sm focus:outline-none focus:ring-2 focus:ring-sky-500/60"></textarea>
             <button onclick="sendAdminBroadcast()" class="w-full py-3 rounded-xl hg-accent-bg text-white font-semibold text-sm">Опубликовать в Новости</button>
           </div>
@@ -8542,7 +8418,7 @@ function renderRail(force){
   });
   if(list.length<3){const b=el('<button class="dcb dcadd" title="Добавить аккаунт">'+svg('plus')+'</button>');b.onclick=addAccount;r.appendChild(b)}
   const sp=el('<div style="flex:1"></div>');r.appendChild(sp);
-  const ub=el('<button class="dcb" id="dcUpd" title="Обновления HYPERCHAT">'+svg('upd')+'</button>');
+  const ub=el('<button class="dcb" id="dcUpd" title="Обновления HYPERMES">'+svg('upd')+'</button>');
   ub.onclick=()=>{if(window.openHgUpdateModal){window.openHgUpdateModal();if(window.runManualUpdateCheck)window.runManualUpdateCheck();}};
   r.appendChild(ub);
   if(window.hgSyncUpdBtn)window.hgSyncUpdBtn();
@@ -8726,7 +8602,7 @@ window.openPremium = function() {
           <svg class="w-6 h-6" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1.5L9.75 6.25L14.5 8L9.75 9.75L8 14.5L6.25 9.75L1.5 8L6.25 6.25L8 1.5Z"/></svg>
         </div>
         <div style="flex:1;min-width:0">
-          <div class="pm-t">Hyperchat Premium</div>
+          <div class="pm-t">Hypermes Premium</div>
           <div class="pm-s ${on ? 'on' : ''}">${status}</div>
         </div>
         <button type="button" id="pmTopX" style="width:32px;height:32px;border-radius:999px;background:rgba(255,255,255,0.12);color:inherit;font-weight:700;cursor:pointer">✕</button>
@@ -9280,7 +9156,7 @@ setInterval(drawer, 1500);
       const inEl = document.getElementById('hgM3DialogInput');
       const actEl = document.getElementById('hgM3DialogActions');
 
-      titleEl.textContent = opts.title || 'Hyperchat';
+      titleEl.textContent = opts.title || 'Hypermes';
       if (opts.desc) {
         descEl.textContent = opts.desc;
         descEl.classList.remove('hidden');
@@ -9937,7 +9813,7 @@ setInterval(drawer, 1500);
 
 <div id="hgUpdateBanner">
   <div style="flex:1;min-width:0;">
-    <div id="hgUpdateTitle" style="font-weight:700;">Доступно обновление HYPERCHAT</div>
+    <div id="hgUpdateTitle" style="font-weight:700;">Доступно обновление HYPERMES</div>
     <div id="hgUpdateDesc" style="font-size:11px;color:#949ba4;margin-top:2px;">Загрузка новой версии...</div>
   </div>
   <button type="button" id="hgUpdateActionBtn" class="hidden px-3 py-1.5 rounded-xl hg-accent-bg text-white text-xs font-bold">Обновить</button>
@@ -10055,7 +9931,7 @@ setInterval(drawer, 1500);
     if (!list) return;
     const query = (q || '').trim().toLowerCase();
     const items = [
-      { label: '📰 Лента постов HYPERCHAT', sub: 'Открыть общую ленту', run: () => window.openFeedView && window.openFeedView() },
+      { label: '📰 Лента постов HYPERMES', sub: 'Открыть общую ленту', run: () => window.openFeedView && window.openFeedView() },
       { label: '★ Избранное', sub: 'Личные заметки', run: () => window.openSavedMessagesChat && window.openSavedMessagesChat() },
       { label: '⚙️ Настройки', sub: 'Профиль, оформление, приватность', run: () => window.openSettingsModal && window.openSettingsModal('profile') }
     ];
@@ -10567,12 +10443,12 @@ setInterval(drawer, 1500);
     if (window.hgDesktop && window.hgDesktop.showNativeNotification) {
       window.hgDesktop.showNativeNotification({
         chatId: info.chatId,
-        title: info.senderName || 'HYPERCHAT',
+        title: info.senderName || 'HYPERMES',
         body: info.text || 'Новое сообщение'
       });
     } else if (isWindowUnfocused && 'Notification' in window && Notification.permission === 'granted') {
       try {
-        const n = new Notification(info.senderName || 'HYPERCHAT', { body: info.text || 'Новое сообщение' });
+        const n = new Notification(info.senderName || 'HYPERMES', { body: info.text || 'Новое сообщение' });
         n.onclick = () => { window.focus(); if (window.selectChat) window.selectChat(info.chatId); };
       } catch (e) {}
     }
@@ -10635,15 +10511,15 @@ setInterval(drawer, 1500);
 </script>
 
 
-<!-- МОДАЛЬНОЕ ОКНО: ЦЕНТР ОБНОВЛЕНИЙ HYPERCHAT DESKTOP -->
+<!-- МОДАЛЬНОЕ ОКНО: ЦЕНТР ОБНОВЛЕНИЙ HYPERMES DESKTOP -->
 <div id="hgUpdateModal" onclick="if(event.target===this) window.closeHgUpdateModal()" class="hidden fixed inset-0 z-[9999] bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
   <div onclick="event.stopPropagation()" class="w-full max-w-md rounded-3xl bg-[#1a1917] border border-white/15 shadow-2xl overflow-hidden text-white">
     <div class="p-5 bg-gradient-to-r from-indigo-600/30 via-purple-600/20 to-transparent border-b border-white/10 flex items-center justify-between">
       <div class="flex items-center gap-3">
         <div class="w-11 h-11 rounded-2xl hg-accent-bg flex items-center justify-center text-white font-display font-extrabold text-xl shadow-lg">↻</div>
         <div>
-          <h3 class="font-display font-bold text-lg leading-tight">Обновления HYPERCHAT</h3>
-          <div class="text-xs text-[#949ba4] mt-0.5">Репозиторий: <span class="text-slate-200 font-medium">hyperchatExe</span></div>
+          <h3 class="font-display font-bold text-lg leading-tight">Обновления HYPERMES</h3>
+          <div class="text-xs text-[#949ba4] mt-0.5">Репозиторий: <span class="text-slate-200 font-medium">hypermesExe</span></div>
         </div>
       </div>
       <button type="button" onclick="window.closeHgUpdateModal()" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/15 text-[#949ba4] hover:text-white flex items-center justify-center transition">✕</button>
@@ -10704,7 +10580,7 @@ setInterval(drawer, 1500);
   };
 
   window.openReleasesPage = function () {
-    const url = 'https://github.com/svyatoslavsemykin5553-sketch/hyperchatExe/releases';
+    const url = 'https://github.com/svyatoslavsemykin5553-sketch/hypermesExe/releases';
     if (window.hgDesktop && window.hgDesktop.openReleasesPage) {
       window.hgDesktop.openReleasesPage(url);
     } else {
@@ -10782,7 +10658,7 @@ setInterval(drawer, 1500);
       window.applyDesktopUpdateUi({
         state: 'dev-info',
         percent: 100,
-        message: 'Вы открыли веб-версию в браузере. В установленном HYPERCHAT.exe проверка идёт напрямую через GitHub.'
+        message: 'Вы открыли веб-версию в браузере. В установленном HYPERMES.exe проверка идёт напрямую через GitHub.'
       });
     }
   };
@@ -10795,7 +10671,7 @@ setInterval(drawer, 1500);
       const btn = document.createElement('button');
       btn.id = 'btnOpenUpdateModal';
       btn.type = 'button';
-      btn.title = 'Обновления HYPERCHAT';
+      btn.title = 'Обновления HYPERMES';
       btn.className = 'p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-[#2a2724] text-slate-500 dark:text-[#949ba4] hover:text-indigo-400 transition';
       btn.innerHTML = '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>';
       btn.onclick = () => {
@@ -10827,7 +10703,7 @@ setInterval(drawer, 1500);
 
 
 <style id="hgDesignV3">
-/* ===== HYPERCHAT design v3 ===== */
+/* ===== HYPERMES design v3 ===== */
 
 /* --- 1. Кнопки в шапке чата: без «таблетки» с тёмными кружками, в стиле остального интерфейса --- */
 #hgChatHeaderActions{display:flex!important;align-items:center;gap:2px!important;padding:0!important;margin-right:4px;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}

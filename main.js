@@ -1,6 +1,8 @@
 const { app, BrowserWindow, Tray, Menu, nativeImage, ipcMain, shell, session, desktopCapturer, globalShortcut, powerMonitor, dialog, Notification, net } = require('electron');
 const path = require('path');
 const fs = require('fs');
+const https = require('https');
+const http = require('http');
 const { autoUpdater } = require('electron-updater');
 
 let mainWindow = null;
@@ -16,7 +18,7 @@ let lastUpdateInfo = {
 };
 
 const REPO_OWNER = 'svyatoslavsemykin5553-sketch';
-const REPO_NAME = 'hyperchatExe';
+const REPO_NAME = 'hypermesExe';
 
 // Защита от запуска дубликатов программы
 const gotTheLock = app.requestSingleInstanceLock();
@@ -824,6 +826,63 @@ ipcMain.on('hg:notify', (_event, data) => {
     spawnTelegramDesktopToast(data);
   } catch (err) {
     console.warn('Custom Desktop Toast error:', err);
+  }
+});
+
+app.on('certificate-error', (event, _webContents, reqUrl, _error, _certificate, callback) => {
+  if (typeof reqUrl === 'string' && reqUrl.includes('hypermes.space')) {
+    event.preventDefault();
+    callback(true);
+  } else {
+    callback(false);
+  }
+});
+
+ipcMain.handle('hg:api-request', async (_event, opts) => {
+  const targetUrl = String(opts?.url || '');
+  const method = String(opts?.method || 'GET').toUpperCase();
+  const bodyStr = opts?.body ? String(opts.body) : '';
+
+  const doNodeReq = (family) => new Promise((resolve, reject) => {
+    const u = new URL(targetUrl);
+    const lib = u.protocol === 'https:' ? https : http;
+    const headers = {
+      'Accept': 'application/json',
+      'User-Agent': 'HYPERMES-Desktop/1.0'
+    };
+    if (bodyStr) {
+      headers['Content-Type'] = 'application/json';
+      headers['Content-Length'] = Buffer.byteLength(bodyStr);
+    }
+    const reqOpts = {
+      hostname: u.hostname,
+      port: u.port || (u.protocol === 'https:' ? 443 : 80),
+      path: u.pathname + u.search,
+      method,
+      headers,
+      servername: u.hostname,
+      rejectUnauthorized: false
+    };
+    if (family) reqOpts.family = family;
+
+    const req = lib.request(reqOpts, (res) => {
+      let raw = '';
+      res.setEncoding('utf8');
+      res.on('data', (chunk) => { raw += chunk; });
+      res.on('end', () => resolve({ status: res.statusCode || 200, text: raw }));
+    });
+    req.setTimeout(12000, () => {
+      req.destroy(new Error('Request timeout'));
+    });
+    req.on('error', reject);
+    if (bodyStr) req.write(bodyStr);
+    req.end();
+  });
+
+  try {
+    return await doNodeReq(4);
+  } catch (e4) {
+    return await doNodeReq(0);
   }
 });
 

@@ -44,8 +44,7 @@ jobs:
       - name: Собрать .exe (установщик с выбором диска и portable) + файлы автообновления
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: false
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: npx electron-builder --win --x64 --publish always
+        run: npx electron-builder --win --x64 --publish never
 
       - name: Загрузить готовые .exe файлы в Artifacts
         uses: actions/upload-artifact@v4
@@ -55,3 +54,19 @@ jobs:
             dist/*.exe
             dist/latest.yml
             dist/*.blockmap
+
+      - name: Опубликовать Release (нужен для автообновления)
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $ver = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          $tag = "v$ver"
+          gh release view $tag 2>$null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create $tag --title "HYPERMES $tag" --notes "Автосборка $tag" --target $env:GITHUB_SHA
+            if ($LASTEXITCODE -ne 0) { exit 1 }
+          }
+          $files = @(Get-ChildItem dist -File | Where-Object { $_.Name -match '\.(exe|blockmap)$' -or $_.Name -eq 'latest.yml' } | ForEach-Object { $_.FullName })
+          gh release upload $tag @files --clobber
+          if ($LASTEXITCODE -ne 0) { exit 1 }

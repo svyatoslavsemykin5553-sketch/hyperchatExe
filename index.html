@@ -1282,7 +1282,14 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
 
   <!-- ЛОГИКА ПРИЛОЖЕНИЯ -->
   <script type="module">
-    const API_URL = 'https://hypermes.space/api.php';
+    // Адрес API. Можно переопределить: localStorage.setItem('hg_api_url','https://ВАШ-ДОМЕН/api.php')
+    const API_CANDIDATES = [
+      'https://hypermes.space/api.php',
+      'https://www.hypermes.space/api.php'
+    ];
+    let API_URL = (function () {
+      try { return localStorage.getItem('hg_api_url') || API_CANDIDATES[0]; } catch (e) { return API_CANDIDATES[0]; }
+    })();
     let apiPollTimer = null;
 
     const AVATAR_GRADIENTS = [
@@ -3095,7 +3102,8 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       if (window.hgDesktop && typeof window.hgDesktop.apiRequest === 'function') {
         const res = await window.hgDesktop.apiRequest({ url: API_URL, method: 'POST', body: bodyStr });
         if (!res || res.status >= 400) throw new Error('HTTP ' + (res ? res.status : 0));
-        const json = JSON.parse(res.text);
+        let json;
+        try { json = JSON.parse(res.text); } catch (e) { console.warn('api.php вернул не JSON:', String(res.text).slice(0, 300)); throw new Error('api.php вернул не JSON'); }
         if (!json.ok) throw new Error(json.error || 'API error');
         return json;
       }
@@ -3176,7 +3184,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       if (window.hgDesktop && typeof window.hgDesktop.apiRequest === 'function') {
         const res = await window.hgDesktop.apiRequest({ url: syncUrl, method: 'GET' });
         if (!res || res.status >= 400) throw new Error('HTTP ' + (res ? res.status : 0));
-        json = JSON.parse(res.text);
+        try { json = JSON.parse(res.text); } catch (e) { console.warn('api.php вернул не JSON:', String(res.text).slice(0, 300)); throw new Error('api.php вернул не JSON'); }
       } else {
         const resp = await fetch(syncUrl, { cache: 'no-store' });
         if (!resp.ok) throw new Error('HTTP ' + resp.status);
@@ -3347,7 +3355,14 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
     async function initBackend() {
       const statusEl = document.getElementById('syncStatusBadge');
       try {
-        await syncFromApi(true);
+        const tryList = [API_URL, ...API_CANDIDATES.filter(u => u !== API_URL)];
+        let lastErr = null, okUrl = null;
+        for (const candidate of tryList) {
+          API_URL = candidate;
+          try { await syncFromApi(true); okUrl = candidate; break; } catch (e) { lastErr = e; console.warn('API недоступен по', candidate, e); }
+        }
+        if (!okUrl) throw lastErr || new Error('API недоступен');
+        hgExternalDb = { url: API_URL };
         useCloud = true;
         if (statusEl) statusEl.textContent = '🟢 Подключено к MySQL базе HYPERMES (Джино)';
         await ensureSeedData();

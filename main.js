@@ -843,8 +843,10 @@ ipcMain.handle('hg:api-request', async (_event, opts) => {
   const method = String(opts?.method || 'GET').toUpperCase();
   const bodyStr = opts?.body ? String(opts.body) : '';
 
-  const doNodeReq = (family) => new Promise((resolve, reject) => {
-    const u = new URL(targetUrl);
+  // family: 4 / 0 (auto); useSni=false отключает SNI (лечит ERR_SSL_UNRECOGNIZED_NAME_ALERT
+  // когда домен на хостинге ещё не привязан к SSL-сертификату)
+  const doNodeReq = (urlStr, family, useSni, redirects = 0) => new Promise((resolve, reject) => {
+    const u = new URL(urlStr);
     const lib = u.protocol === 'https:' ? https : http;
     const headers = {
       'Accept': 'application/json',
@@ -860,18 +862,25 @@ ipcMain.handle('hg:api-request', async (_event, opts) => {
       path: u.pathname + u.search,
       method,
       headers,
-      servername: u.hostname,
       rejectUnauthorized: false
     };
+    if (u.protocol === 'https:') reqOpts.servername = useSni ? u.hostname : '';
     if (family) reqOpts.family = family;
 
     const req = lib.request(reqOpts, (res) => {
+      const code = res.statusCode || 0;
+      if ([301, 302, 307, 308].includes(code) && res.headers.location && redirects < 4) {
+        res.resume();
+        const next = new URL(res.headers.location, urlStr).toString();
+        doNodeReq(next, family, useSni, redirects + 1).then(resolve, reject);
+        return;
+      }
       let raw = '';
       res.setEncoding('utf8');
       res.on('data', (chunk) => { raw += chunk; });
-      res.on('end', () => resolve({ status: res.statusCode || 200, text: raw }));
+      res.on('end', () => resolve({ status: code || 200, text: raw }));
     });
-    req.setTimeout(12000, () => {
+    req.setTimeout(15000, () => {
       req.destroy(new Error('Request timeout'));
     });
     req.on('error', reject);
@@ -879,11 +888,16 @@ ipcMain.handle('hg:api-request', async (_event, opts) => {
     req.end();
   });
 
-  try {
-    return await doNodeReq(4);
-  } catch (e4) {
-    return await doNodeReq(0);
+  const attempts = [[4, true], [0, true], [4, false], [0, false]];
+  let lastErr = null;
+  for (const [family, useSni] of attempts) {
+    try {
+      return await doNodeReq(targetUrl, family, useSni);
+    } catch (e) {
+      lastErr = e;
+    }
   }
+  throw new Error('Network error: ' + (lastErr && (lastErr.code || lastErr.message) || 'unknown'));
 });
 
 ipcMain.handle('hg:check-update', async () => {

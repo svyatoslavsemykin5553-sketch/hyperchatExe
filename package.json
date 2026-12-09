@@ -1,14 +1,14 @@
 {
-  "name": "hyperchat-desktop",
-  "productName": "HYPERCHAT",
+  "name": "hypermes-desktop",
+  "productName": "HYPERMES",
   "version": "1.1.2",
-  "description": "HYPERCHAT Desktop — нативный клиент мессенджера с автообновлениями",
+  "description": "HYPERMES Desktop — нативный клиент мессенджера с автообновлениями",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
     "build": "electron-builder --win --x64"
   },
-  "author": "HYPERCHAT",
+  "author": "HYPERMES",
   "license": "MIT",
   "dependencies": {
     "electron-updater": "^6.3.9"
@@ -18,8 +18,8 @@
     "electron-builder": "^25.1.8"
   },
   "build": {
-    "appId": "com.hyperchat.desktop",
-    "productName": "HYPERCHAT",
+    "appId": "com.hypermes.desktop",
+    "productName": "HYPERMES",
     "directories": {
       "output": "dist"
     },
@@ -59,8 +59,8 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "HYPERCHAT",
-      "artifactName": "HYPERCHAT-Setup-${version}.${ext}"
+      "shortcutName": "HYPERMES",
+      "artifactName": "HYPERMES-Setup-${version}.${ext}"
     },
     "portable": {
       "artifactName": "HYPERCHAT-Portable-${version}.${ext}"

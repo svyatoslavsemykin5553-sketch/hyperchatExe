@@ -16,7 +16,7 @@ let lastUpdateInfo = {
 };
 
 const REPO_OWNER = 'svyatoslavsemykin5553-sketch';
-const REPO_NAME = 'hyperchatExe';
+const REPO_NAME = 'hypermesExe';
 
 // Защита от запуска дубликатов программы
 const gotTheLock = app.requestSingleInstanceLock();
@@ -44,7 +44,7 @@ function getAppPngIconPath() {
     <text x="64" y="86" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="68" fill="#ffffff">H</text>
   </svg>`;
   const img = nativeImage.createFromDataURL('data:image/svg+xml;base64,' + Buffer.from(svg).toString('base64')).resize({ width: 128, height: 128 });
-  const outPath = path.join(app.getPath('userData'), 'hyperchat-notif-icon.png');
+  const outPath = path.join(app.getPath('userData'), 'hypermes-notif-icon.png');
   try {
     fs.writeFileSync(outPath, img.toPNG());
     cachedPngIconPath = outPath;
@@ -88,7 +88,7 @@ function fetchLatestGitHubReleaseInfo() {
         method: 'GET',
         url: `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/releases/latest`
       });
-      req.setHeader('User-Agent', 'HYPERCHAT-Desktop-Updater');
+      req.setHeader('User-Agent', 'HYPERMES-Desktop-Updater');
       req.setHeader('Accept', 'application/vnd.github+json');
       let body = '';
       req.on('response', (res) => {
@@ -185,7 +185,7 @@ function setupAutoUpdater() {
       state: 'available',
       latestVersion: info.version || '',
       percent: 0,
-      releaseName: info.releaseName || `HYPERCHAT v${info.version}`,
+      releaseName: info.releaseName || `HYPERMES v${info.version}`,
       message: `Найдена версия v${info.version}. Загружаем пакет...`
     });
   });
@@ -254,7 +254,7 @@ function createWindow() {
     height: 780,
     minWidth: 480,
     minHeight: 560,
-    title: 'HYPERCHAT',
+    title: 'HYPERMES',
     backgroundColor: '#121110',
     icon: getAppPngIconPath() || createAppIcon(0),
     autoHideMenuBar: true,
@@ -295,7 +295,7 @@ function createWindow() {
   });
 
   session.defaultSession.on('will-download', (_event, item) => {
-    const saveDir = path.join(app.getPath('downloads'), 'HYPERCHAT');
+    const saveDir = path.join(app.getPath('downloads'), 'HYPERMES');
     try { fs.mkdirSync(saveDir, { recursive: true }); } catch (e) {}
     const safeFileName = path.basename(item.getFilename() || 'file');
     item.setSavePath(path.join(saveDir, safeFileName));
@@ -330,11 +330,11 @@ function createWindow() {
 
 function createTray() {
   tray = new Tray(createAppIcon(0));
-  tray.setToolTip('HYPERCHAT');
+  tray.setToolTip('HYPERMES');
 
   const buildTrayMenu = () => Menu.buildFromTemplate([
     {
-      label: 'Открыть HYPERCHAT (Ctrl+Alt+H)',
+      label: 'Открыть HYPERMES (Ctrl+Alt+H)',
       click: () => {
         if (mainWindow) {
           mainWindow.show();
@@ -353,7 +353,7 @@ function createTray() {
     {
       label: 'Открыть папку загрузок',
       click: () => {
-        const saveDir = path.join(app.getPath('downloads'), 'HYPERCHAT');
+        const saveDir = path.join(app.getPath('downloads'), 'HYPERMES');
         try { fs.mkdirSync(saveDir, { recursive: true }); } catch (e) {}
         shell.openPath(saveDir);
       }
@@ -383,7 +383,7 @@ function createTray() {
     },
     { type: 'separator' },
     {
-      label: 'Выйти из HYPERCHAT',
+      label: 'Выйти из HYPERMES',
       click: () => {
         isQuitting = true;
         app.quit();
@@ -415,10 +415,10 @@ ipcMain.on('hg:set-unread', (_event, count) => {
   const n = Number(count) || 0;
   if (tray) {
     tray.setImage(createAppIcon(n));
-    tray.setToolTip(n > 0 ? `HYPERCHAT (${n} непрочитанных)` : 'HYPERCHAT');
+    tray.setToolTip(n > 0 ? `HYPERMES (${n} непрочитанных)` : 'HYPERMES');
   }
   if (mainWindow) {
-    mainWindow.setTitle(n > 0 ? `(${n}) HYPERCHAT` : 'HYPERCHAT');
+    mainWindow.setTitle(n > 0 ? `(${n}) HYPERMES` : 'HYPERMES');
   }
 });
 
@@ -462,7 +462,7 @@ function escapeHtmlMain(str) {
 }
 
 function spawnTelegramDesktopToast(data) {
-  const senderName = escapeHtmlMain(String(data.senderName || data.title || 'HYPERCHAT').slice(0, 60));
+  const senderName = escapeHtmlMain(String(data.senderName || data.title || 'HYPERMES').slice(0, 60));
   const chatTitle = escapeHtmlMain(String(data.chatTitle || '').slice(0, 60));
   const bodyText = escapeHtmlMain(String(data.body || 'Новое сообщение').slice(0, 260));
   const chatId = String(data.chatId || '');
@@ -852,7 +852,7 @@ ipcMain.on('hg:install-update', () => {
 
 app.whenReady().then(() => {
   if (process.platform === 'win32') {
-    app.setAppUserModelId('com.hyperchat.desktop');
+    app.setAppUserModelId('com.hypermes.desktop');
   }
   getAppPngIconPath();
   createWindow();

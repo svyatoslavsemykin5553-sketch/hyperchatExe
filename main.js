@@ -18,7 +18,7 @@ let lastUpdateInfo = {
 };
 
 const REPO_OWNER = 'svyatoslavsemykin5553-sketch';
-const REPO_NAME = 'hypermesExe';
+const REPO_NAME = 'hyperchatExe';
 
 // Защита от запуска дубликатов программы
 const gotTheLock = app.requestSingleInstanceLock();

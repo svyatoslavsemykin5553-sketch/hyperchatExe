@@ -3091,10 +3091,18 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
     let hgExternalDb = { url: API_URL };
 
     async function apiRequest(payload) {
+      const bodyStr = JSON.stringify(payload);
+      if (window.hgDesktop && typeof window.hgDesktop.apiRequest === 'function') {
+        const res = await window.hgDesktop.apiRequest({ url: API_URL, method: 'POST', body: bodyStr });
+        if (!res || res.status >= 400) throw new Error('HTTP ' + (res ? res.status : 0));
+        const json = JSON.parse(res.text);
+        if (!json.ok) throw new Error(json.error || 'API error');
+        return json;
+      }
       const resp = await fetch(API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
+        body: bodyStr
       });
       if (!resp.ok) throw new Error('HTTP ' + resp.status);
       const json = await resp.json();
@@ -3163,9 +3171,17 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
     }
 
     async function syncFromApi(isInitial = false) {
-      const resp = await fetch(API_URL + '?action=sync&_=' + Date.now(), { cache: 'no-store' });
-      if (!resp.ok) throw new Error('HTTP ' + resp.status);
-      const json = await resp.json();
+      const syncUrl = API_URL + '?action=sync&_=' + Date.now();
+      let json;
+      if (window.hgDesktop && typeof window.hgDesktop.apiRequest === 'function') {
+        const res = await window.hgDesktop.apiRequest({ url: syncUrl, method: 'GET' });
+        if (!res || res.status >= 400) throw new Error('HTTP ' + (res ? res.status : 0));
+        json = JSON.parse(res.text);
+      } else {
+        const resp = await fetch(syncUrl, { cache: 'no-store' });
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        json = await resp.json();
+      }
       if (!json.ok) throw new Error(json.error || 'Sync failed');
       applyServerSnapshot(json.data, isInitial);
       if (!isInitial) renderIfLoggedIn();

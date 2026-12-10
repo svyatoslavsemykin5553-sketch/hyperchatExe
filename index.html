@@ -4447,7 +4447,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
     window.startCall = async function(peerId, withVideo = false, withScreen = false) {
       if (call) return showToast('Вы уже в звонке', 'error');
-      if (!useCloud || !db) return showToast('Звонки требуют WebSocket/WebRTC сигналинг', 'error');
+      if (!useCloud) return showToast('Звонки требуют WebSocket/WebRTC сигналинг', 'error');
       if (!window.isSecureContext || !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) return showToast('Для звонков нужен https-адрес и доступ к устройствам', 'error');
       if (settings.blockedUsers.includes(peerId)) return showToast('Пользователь в чёрном списке', 'error');
       if (!usersMap[peerId]) return;
@@ -4654,20 +4654,25 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
     function startCallListeners(uid) {
       stopCallListeners();
-      if (!db) return;
-      const handle = (snap) => snap.docChanges().forEach(ch => { if (ch.type !== 'removed') onCallDoc(ch.doc.data()); });
-      const onErr = (e) => console.warn('Звонки недоступны (проверьте правила Firestore):', e.code || e);
-      callUnsubs.push(onSnapshot(query(callCol('hg_calls'), where('to', '==', uid)), handle, onErr));
-      callUnsubs.push(onSnapshot(query(callCol('hg_calls'), where('from', '==', uid)), handle, onErr));
-      callUnsubs.push(onSnapshot(query(callCol('hg_call_ice'), where('to', '==', uid)), (snap) => {
-        snap.docChanges().forEach(ch => {
-          if (ch.type !== 'added') return;
-          const d = ch.doc.data();
-          if (Date.now() - (d.ts || 0) > 300000) return;
-          try { (iceBuffer[d.callId] = iceBuffer[d.callId] || []).push(JSON.parse(d.candidate)); } catch (e) { return; }
-          if (call && call.id === d.callId) flushIce();
-        });
-      }, onErr));
+      if (!useCloud) return;
+      const seen = new Set();
+      let busy = false;
+      const tick = async () => {
+        if (busy || !currentUserId) return;
+        busy = true;
+        try {
+          const r = await apiRequest({ action: 'calls', userId: uid });
+          for (const d of (r.calls || [])) {
+            if (!call && seen.has(d.id)) continue; // этот звонок уже обработан
+            await onCallDoc(d);
+            if (call && call.id === d.id) seen.add(d.id);
+          }
+        } catch (e) { console.warn('Звонки недоступны:', e); }
+        busy = false;
+      };
+      const timer = setInterval(tick, 1200);
+      callUnsubs.push(() => clearInterval(timer));
+      tick();
     }
     window.addEventListener('pagehide', () => {
       if (call) { try { dbUpdate('hg_calls', call.id, { status: 'ended' }); } catch (e) {} }

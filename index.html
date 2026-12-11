@@ -4823,6 +4823,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (chat.type === 'dm') {
         if (isSavedChatForUser(chat)) {
           return {
+            id: chat.id,
             title: 'Избранное',
             subtitle: 'Личные заметки и сохранённые сообщения',
             avatarColor: chat.avatarColor || 'bg-indigo-500',
@@ -4838,6 +4839,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         const customSt = peer.customStatusText ? ` • ${peer.customStatusText}` : '';
         const isBlocked = settings.blockedUsers.includes(peerId);
         return {
+          id: peer.id || peerId,
           title: peer.displayName,
           subtitle: peer.banned ? 'Заблокирован' : isBlocked ? 'В чёрном списке' : `${peer.username} • ${st.label}${customSt}`,
           avatarColor: peer.avatarColor,
@@ -4853,6 +4855,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         : `Участников: ${count}`;
       const handlePart = chat.handle ? `@${chat.handle} • ` : '';
       return {
+        id: chat.id,
         title: chat.title,
         subtitle: `${handlePart}${typeWord}`,
         avatarColor: chat.avatarColor,
@@ -5222,7 +5225,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
         return `
           <div onclick="handleChatRowClick(event, '${c.id}')" oncontextmenu="openChatCtxMenu(event, '${c.id}')" ontouchstart="startChatLongPress(event, '${c.id}')" ontouchmove="cancelChatLongPress(event)" ontouchend="endChatLongPress()" ontouchcancel="endChatLongPress()" class="hg-chat-row group relative flex items-center gap-3 px-2.5 py-2.5 rounded-lg cursor-pointer transition ${active ? 'hg-chat-active' : 'hover:bg-slate-200/60 dark:hover:bg-[#35373c]'}">
-            ${avatarBoxHtml(meta, 'w-[52px] h-[52px] rounded-full text-lg')}
+            ${avatarBoxHtml(meta, 'w-[46px] h-[46px] rounded-full text-base')}
             <div class="min-w-0 flex-1">
               <div class="flex items-center justify-between gap-2">
                 <div class="font-semibold text-[14px] leading-snug min-w-0 flex items-center gap-1.5"><span class="truncate min-w-0">${escapeHtml(meta.title)}</span>${renderBadges(meta.badges, true)}${mutedBadge}${typeTag}</div>

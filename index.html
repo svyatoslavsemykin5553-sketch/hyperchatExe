@@ -3250,21 +3250,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
     async function syncFromApi(isInitial = false) {
       if (apiPending > 0 && !isInitial) return;
-      const syncUrl = `${API_URL}?action=sync&uid=${encodeURIComponent(currentUserId || '')}&_=${Date.now()}`;
-      const headers = {
-        'X-HG-User': currentUserId || '',
-        'X-HG-Token': getAuthToken()
-      };
-      let json;
-      if (window.hgDesktop && typeof window.hgDesktop.apiRequest === 'function') {
-        const res = await window.hgDesktop.apiRequest({ url: syncUrl, method: 'GET', headers });
-        if (!res || res.status >= 400) throw new Error('HTTP ' + (res ? res.status : 0));
-        try { json = JSON.parse(res.text); } catch (e) { console.warn('api.php вернул не JSON:', String(res.text).slice(0, 300)); throw new Error('api.php вернул не JSON'); }
-      } else {
-        const resp = await fetch(syncUrl, { cache: 'no-store', headers });
-        if (!resp.ok) throw new Error('HTTP ' + resp.status);
-        json = await resp.json();
-      }
+      const json = await apiRequest({ action: 'sync' });
       if (!json.ok) throw new Error(json.error || 'Sync failed');
       if (apiPending > 0 && !isInitial) return;
       applyServerSnapshot(json.data, isInitial);

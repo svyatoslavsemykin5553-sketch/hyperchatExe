@@ -1,7 +1,7 @@
 {
   "name": "hypermes-desktop",
   "productName": "HYPERMES",
-  "version": "1.1.33",
+  "version": "1.1.35",
   "description": "HYPERMES Desktop — нативный клиент мессенджера с автообновлениями",
   "main": "main.js",
   "scripts": {

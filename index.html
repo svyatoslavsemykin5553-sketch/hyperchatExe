@@ -1349,11 +1349,19 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       for (let i = 0; i < key.length; i++) { h ^= key.charCodeAt(i); h = Math.imul(h, 16777619); }
       return AVATAR_GRADIENTS[Math.abs(h) % AVATAR_GRADIENTS.length];
     }
-    function pickSolidAvatarHex(entity) {
+    function avatarToneIdx(entity) {
       const key = String(entity?.id || entity?.username || entity?.title || entity?.displayName || entity?.initials || 'hg');
       let h = 2166136261;
       for (let i = 0; i < key.length; i++) { h ^= key.charCodeAt(i); h = Math.imul(h, 16777619); }
-      return SOLID_AVATAR_HEX[Math.abs(h) % SOLID_AVATAR_HEX.length];
+      return Math.abs(h) % 9;
+    }
+    function pickSolidAvatarHex(entity) {
+      if (String(entity?.initials || '') === '\u2605') return 'var(--md-pc,#4f378b)';
+      return 'var(--hg-av-' + avatarToneIdx(entity) + '-c)';
+    }
+    function pickAvatarFg(entity) {
+      if (String(entity?.initials || '') === '\u2605') return 'var(--md-opc,#eaddff)';
+      return 'var(--hg-av-' + avatarToneIdx(entity) + '-o)';
     }
 
     const ACCENT_PRESETS = [
@@ -3467,7 +3475,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (avatarUrl && /^(data:image\/|https?:\/\/)/i.test(avatarUrl)) {
         return `<img src="${escapeHtml(avatarUrl)}" alt="" class="w-full h-full object-cover" />`;
       }
-      return escapeHtml(initials || '?');
+      const t = String(initials || '').trim();
+      if (!t || !/[\p{L}\p{N}\p{S}\p{Extended_Pictographic}]/u.test(t)) return '<svg viewBox="0 0 24 24" width="55%" height="55%" fill="currentColor" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0 2c-3.3 0-8 1.7-8 5v1h16v-1c0-3.3-4.7-5-8-5Z"/></svg>';
+      return escapeHtml(t);
     }
 
 
@@ -3488,13 +3498,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const inner = avatarContent(entity?.avatarUrl, entity?.initials);
       const prem = hgIsPremium(entity?.badges) ? '1' : '';
       const hex = hasImg ? '' : pickSolidAvatarHex(entity);
-      const sig = cls + '||' + inner + '||' + prem + '||' + hex;
+      const fg = hasImg ? '' : pickAvatarFg(entity);
+      const sig = cls + '||' + inner + '||' + prem + '||' + hex + '||' + fg;
       if (__domAttrCache.get(el) === sig) return;
       __domAttrCache.set(el, sig);
       el.className = cls;
       el.dataset.prem = prem;
-      if (hex) el.style.backgroundColor = hex;
-      else el.style.removeProperty('background-color');
+      if (hex) { el.style.backgroundColor = hex; el.style.color = fg; }
+      else { el.style.removeProperty('background-color'); el.style.removeProperty('color'); }
       const ringKey = hgIsPremium(entity?.badges) ? (entity?.premiumStyle?.avatarRing || 'none') : 'none';
       const ringCss = (PREMIUM_AVATAR_RINGS[ringKey] || PREMIUM_AVATAR_RINGS.none).css;
       if (ringCss) el.style.boxShadow = ringCss.replace('box-shadow:', '').replace(';', '').trim();
@@ -3518,7 +3529,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const bg = hasImg ? 'bg-slate-800' : pickSolidAvatarBg(entity);
       const ringKey = hgIsPremium(entity?.badges) ? (entity?.premiumStyle?.avatarRing || 'none') : 'none';
       const ringCss = (PREMIUM_AVATAR_RINGS[ringKey] || PREMIUM_AVATAR_RINGS.none).css;
-      const baseCol = hasImg ? '' : `background-color:${pickSolidAvatarHex(entity)};`;
+      const baseCol = hasImg ? '' : `background-color:${pickSolidAvatarHex(entity)};color:${pickAvatarFg(entity)};`;
       const styleAttr = (baseCol || ringCss) ? `style="${baseCol}${ringCss}"` : '';
       return `<div ${extraAttrs} ${styleAttr} data-prem="${hgIsPremium(entity?.badges) ? 1 : ''}" class="${sizeClasses} overflow-hidden ${bg} flex items-center justify-center font-bold text-white flex-shrink-0">${avatarContent(entity?.avatarUrl, entity?.initials)}</div>`;
     }
@@ -5211,7 +5222,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
         return `
           <div onclick="handleChatRowClick(event, '${c.id}')" oncontextmenu="openChatCtxMenu(event, '${c.id}')" ontouchstart="startChatLongPress(event, '${c.id}')" ontouchmove="cancelChatLongPress(event)" ontouchend="endChatLongPress()" ontouchcancel="endChatLongPress()" class="hg-chat-row group relative flex items-center gap-3 px-2.5 py-2.5 rounded-lg cursor-pointer transition ${active ? 'hg-chat-active' : 'hover:bg-slate-200/60 dark:hover:bg-[#35373c]'}">
-            ${avatarBoxHtml(meta, 'w-[42px] h-[42px] rounded-full text-sm')}
+            ${avatarBoxHtml(meta, 'w-[52px] h-[52px] rounded-full text-lg')}
             <div class="min-w-0 flex-1">
               <div class="flex items-center justify-between gap-2">
                 <div class="font-semibold text-[14px] leading-snug min-w-0 flex items-center gap-1.5"><span class="truncate min-w-0">${escapeHtml(meta.title)}</span>${renderBadges(meta.badges, true)}${mutedBadge}${typeTag}</div>
@@ -12170,4 +12181,34 @@ body.hg-desktop-mini #bottomProfileBar>div{flex:none!important;padding:0!importa
   window.addEventListener('keydown', reqNotifPermOnce, { once: true });
 })();
 </script>
+<style id="hgAvatarTonal">
+/* Аватарки: тональные цвета Material You (контейнер + контрастный текст), одинаково красиво в тёмной и светлой теме */
+:root{
+  --hg-avatar-r:50%;
+  --hg-av-0-c:#4f378b;--hg-av-0-o:#eaddff;
+  --hg-av-1-c:#004a77;--hg-av-1-o:#c2e7ff;
+  --hg-av-2-c:#00504b;--hg-av-2-o:#9ef2e6;
+  --hg-av-3-c:#0f5223;--hg-av-3-o:#b7f397;
+  --hg-av-4-c:#5b4300;--hg-av-4-o:#ffdf9b;
+  --hg-av-5-c:#6a3a00;--hg-av-5-o:#ffdcc2;
+  --hg-av-6-c:#7d2a45;--hg-av-6-o:#ffd9e2;
+  --hg-av-7-c:#6e2c6b;--hg-av-7-o:#ffd6f9;
+  --hg-av-8-c:#3b4a6b;--hg-av-8-o:#d9e2ff;
+}
+html:not(.dark){
+  --hg-av-0-c:#eaddff;--hg-av-0-o:#4f378b;
+  --hg-av-1-c:#c2e7ff;--hg-av-1-o:#004a77;
+  --hg-av-2-c:#9ef2e6;--hg-av-2-o:#00504b;
+  --hg-av-3-c:#b7f397;--hg-av-3-o:#0f5223;
+  --hg-av-4-c:#ffdf9b;--hg-av-4-o:#5b4300;
+  --hg-av-5-c:#ffdcc2;--hg-av-5-o:#6a3a00;
+  --hg-av-6-c:#ffd9e2;--hg-av-6-o:#7d2a45;
+  --hg-av-7-c:#ffd6f9;--hg-av-7-o:#6e2c6b;
+  --hg-av-8-c:#d9e2ff;--hg-av-8-o:#3b4a6b;
+}
+/* список чатов: крупные круглые аватарки */
+#chatList .hg-chat-row{gap:14px!important}
+#chatList .hg-chat-row>.rounded-full:first-child{border-radius:var(--hg-avatar-r)!important;font-weight:600!important;letter-spacing:0}
+#chatHeaderAvatar{border-radius:var(--hg-avatar-r)!important}
+</style>
 </body>

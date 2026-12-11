@@ -1310,9 +1310,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 </script>
   <script src="hg-core.js?v=1"></script>
   <script>
+    /* приложение (Windows/Android) открывает HTML локально: берём hg-core.js с сервера */
+    if (!window.HG) document.write('<script src="https://hypermes.space/hg-core.js?v=1"><\/script>');
+  </script>
+  <script>
     if (!window.HG) {
-      console.error('HYPERMES: hg-core.js не загружен. Положите hg-core.js в ту же папку, что и этот HTML-файл.');
-      document.body.insertAdjacentHTML('afterbegin', '<div style="position:fixed;top:0;left:0;right:0;z-index:99999;background:#b91c1c;color:#fff;padding:10px 14px;font:14px sans-serif">Не найден файл hg-core.js. Загрузите его на сервер рядом с этой страницей и обновите (Ctrl+F5).</div>');
+      console.error('HYPERMES: hg-core.js не загружен. Загрузите hg-core.js на сервер (https://hypermes.space/hg-core.js) или положите рядом с HTML.');
+      document.body.insertAdjacentHTML('afterbegin', '<div style="position:fixed;top:0;left:0;right:0;z-index:99999;background:#b91c1c;color:#fff;padding:10px 14px;font:14px sans-serif">Не найден файл hg-core.js. Он должен открываться по адресу https://hypermes.space/hg-core.js</div>');
     }
   </script>
 <script type="module">

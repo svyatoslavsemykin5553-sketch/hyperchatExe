@@ -2460,6 +2460,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (!raw) { showToast('Введите код или @тег', 'error'); return; }
       const upper = raw.toUpperCase();
       const handle = normalizeHandle(raw);
+      try { await apiRequest({ action: 'join_by_code', code: upper }); await syncFromApi(true); } catch (e) {}
       const found = Object.values(chatsMap).find(c =>
         (c.type === 'group' || c.type === 'channel') &&
         ((c.inviteCode && c.inviteCode.toUpperCase() === upper) || (handle && c.handle && c.handle.toLowerCase() === handle))
@@ -3126,14 +3127,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       return store.get(AUTH_TOKEN_KEY) || '';
     }
 
-    async function ensureSessionToken(uid) {
-      if (!uid || !useCloud) return;
-      try {
-        const res = await apiRequest({ action: 'session_token', userId: uid });
-        if (res && res.ok && res.token) {
-          store.set(AUTH_TOKEN_KEY, res.token);
-        }
-      } catch (e) {}
+    async function ensureSessionToken(uid) { 
+      const t = getAuthToken();
+      if (!t || !uid) return;
+      const m = JSON.parse(localStorage.getItem('hg_tokens') || '{}');
+      m[uid] = t;
+      localStorage.setItem('hg_tokens', JSON.stringify(m));
     }
 
     function hgHttpError(status, text) {
@@ -3251,7 +3250,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
     async function syncFromApi(isInitial = false) {
       if (apiPending > 0 && !isInitial) return;
-      const syncUrl = `${API_URL}?action=sync&uid=${encodeURIComponent(currentUserId || '')}&token=${encodeURIComponent(getAuthToken())}&_=${Date.now()}`;
+      const syncUrl = `${API_URL}?action=sync&uid=${encodeURIComponent(currentUserId || '')}&_=${Date.now()}`;
       const headers = {
         'X-HG-User': currentUserId || '',
         'X-HG-Token': getAuthToken()
@@ -3463,7 +3462,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
 
     function escapeHtml(str) {
-      return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+      return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
     }
 
     function avatarContent(avatarUrl, initials) {
@@ -3883,6 +3882,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (Date.now() > hgQr.expiresAt + 1500) { hgQrNew(); return; } // код устарел — тихо заменяем новым
       try {
         const r = await apiRequest({ action: 'qr_poll', id: hgQr.id, secret: hgQr.secret });
+        if (r.token) store.set(AUTH_TOKEN_KEY, r.token);
         if (!hgQr.active || my !== hgQr.seq || hgQr.finishing) return;
         if (r.status === 'pending') return;
         if (r.status === 'scanned') {
@@ -4740,6 +4740,17 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     });
 
     window.logout = function() {
+      const hgTok = getAuthToken();
+      const hgMap = JSON.parse(localStorage.getItem('hg_tokens') || '{}');
+      if (localStorage.getItem('dc_pending_add') === '1') {
+        // добавляем ещё один аккаунт: сессию текущего сохраняем
+        if (hgTok && currentUserId) hgMap[currentUserId] = hgTok;
+      } else {
+        if (hgTok) apiRequest({ action: 'logout', token: hgTok }).catch(() => {});
+        delete hgMap[currentUserId];
+      }
+      localStorage.setItem('hg_tokens', JSON.stringify(hgMap));
+      store.set(AUTH_TOKEN_KEY, '');
       if (call) endCall();
       stopCallListeners();
       notifyTyping(false);
@@ -10766,7 +10777,7 @@ setInterval(drawer, 1500);
   };
 
   window.openReleasesPage = function () {
-    const url = 'https://github.com/svyatoslavsemykin5553-sketch/hyperchatExe/releases';
+    const url = 'https://github.com/svyatoslavsemykin5553-sketch/hypermesExe/releases';
     if (window.hgDesktop && window.hgDesktop.openReleasesPage) {
       window.hgDesktop.openReleasesPage(url);
     } else {

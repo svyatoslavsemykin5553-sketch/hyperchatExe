@@ -435,7 +435,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
         <button type="button" data-pin="9" class="py-3 rounded-xl bg-slate-100 dark:bg-[#262421] hover:bg-slate-200 dark:hover:bg-[#322f2b] font-bold text-base transition">9</button>
         <button type="button" data-pin-action="clear" class="py-3 rounded-xl bg-slate-100 dark:bg-[#262421] hover:bg-slate-200 dark:hover:bg-[#322f2b] text-xs font-semibold text-slate-500 transition">Сброс</button>
         <button type="button" data-pin="0" class="py-3 rounded-xl bg-slate-100 dark:bg-[#262421] hover:bg-slate-200 dark:hover:bg-[#322f2b] font-bold text-base transition">0</button>
-        <button type="button" data-pin-action="back" class="py-3 rounded-xl bg-slate-100 dark:bg-[#262421] hover:bg-slate-200 dark:hover:bg-[#322f2b] font-bold text-sm transition">⌫</button>
+        <button type="button" data-pin-action="back" class="py-3 rounded-xl bg-slate-100 dark:bg-[#262421] hover:bg-slate-200 dark:hover:bg-[#322f2b] font-bold text-sm transition"></button>
       </div>
       <script>
         document.getElementById('pinKeypad')?.addEventListener('click', function (e) {
@@ -473,7 +473,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
 
       <ol class="space-y-2 text-[13px] leading-snug text-slate-600 dark:text-[#bdb7a6]">
         <li><span class="font-bold hg-accent-text">1.</span> Откройте HYPERMES на телефоне (Android)</li>
-        <li><span class="font-bold hg-accent-text">2.</span> Нажмите на имя аккаунта вверху → «Войти на компьютере (QR)»</li>
+        <li><span class="font-bold hg-accent-text">2.</span> Нажмите на имя аккаунта вверху  «Войти на компьютере (QR)»</li>
         <li><span class="font-bold hg-accent-text">3.</span> Наведите камеру на этот код и подтвердите вход</li>
       </ol>
 
@@ -588,7 +588,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
         <div class="flex items-center gap-2 flex-1 min-w-0">
           <div class="truncate">
             <div class="font-display font-extrabold text-xl leading-none">hypermes<span class="hg-accent-text">.</span></div>
-            <div id="sidebarUserSubtitle" class="text-[11px] text-slate-500 dark:text-[#8d887c] truncate mt-1"></div>
+            <div id="sidebarUserSubtitle" hidden style="display:none!important" class="text-[11px] text-slate-500 dark:text-[#8d887c] truncate mt-1"></div>
           </div>
         </div>
 
@@ -603,6 +603,10 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
           <span class="uppercase tracking-wider text-[10px] font-bold">Админ</span>
         </button>
 
+        <button onclick="HGF.open()" title="Друзья" aria-label="Друзья" class="relative p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-[#2a2724] hg-accent-text transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87m6-5.13a4 4 0 11-8 0 4 4 0 018 0zm6 2a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          <span id="hgFrBadge" class="hg-dot" style="display:none;position:absolute;top:-3px;right:-3px;margin:0">0</span>
+        </button>
         <button onclick="openCreateChatModal()" title="Создать чат или канал" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-[#2a2724] hg-accent-text transition">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
@@ -707,7 +711,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
                   
                   <div id="feedImagePreviewWrap" class="hidden relative rounded-xl overflow-hidden border border-slate-200 dark:border-[#36322e] bg-black/20">
                     <img id="feedImagePreview" src="" alt="" class="max-h-72 w-full object-contain mx-auto" />
-                    <button type="button" onclick="clearFeedPostImage()" title="Убрать фото" class="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/75 hover:bg-black text-white text-xs font-bold flex items-center justify-center transition">✕</button>
+                    <button type="button" onclick="clearFeedPostImage()" title="Убрать фото" class="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/75 hover:bg-black text-white text-xs font-bold flex items-center justify-center transition"></button>
                   </div>
 
                   <div class="flex items-center justify-between gap-2 pt-1">
@@ -781,9 +785,9 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
         <div id="inChatSearchBar" class="hidden px-3 py-2 bg-white dark:bg-[#1a1917] border-b border-slate-200 dark:border-[#2e2b28] flex items-center gap-2 flex-shrink-0">
           <input id="inChatSearchInput" type="search" autocomplete="off" oninput="updateInChatSearch(this.value)" placeholder="Поиск по сообщениям в этом чате..." class="flex-1 px-3 py-1.5 text-xs rounded-xl bg-slate-100 dark:bg-[#262421] focus:outline-none" />
           <span id="inChatSearchCount" class="text-[11px] text-slate-500 dark:text-[#8d887c] whitespace-nowrap"></span>
-          <button onclick="stepInChatSearch(-1)" title="Предыдущее" class="px-2 py-1 rounded-lg hover:bg-slate-100 dark:hover:bg-[#2a2724] text-xs">↑</button>
-          <button onclick="stepInChatSearch(1)" title="Следующее" class="px-2 py-1 rounded-lg hover:bg-slate-100 dark:hover:bg-[#2a2724] text-xs">↓</button>
-          <button onclick="toggleChatSearch(false)" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-[#2a2724] text-xs text-slate-400">✕</button>
+          <button onclick="stepInChatSearch(-1)" title="Предыдущее" class="px-2 py-1 rounded-lg hover:bg-slate-100 dark:hover:bg-[#2a2724] text-xs"></button>
+          <button onclick="stepInChatSearch(1)" title="Следующее" class="px-2 py-1 rounded-lg hover:bg-slate-100 dark:hover:bg-[#2a2724] text-xs"></button>
+          <button onclick="toggleChatSearch(false)" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-[#2a2724] text-xs text-slate-400"></button>
         </div>
 
         <div id="pinnedBanner" class="hidden relative px-3 sm:px-4 py-2 bg-white/95 dark:bg-[#1a1917]/95 border-b border-slate-200 dark:border-[#2e2b28] flex items-center justify-between gap-2 flex-shrink-0">
@@ -797,7 +801,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
           <div class="flex items-center gap-1 flex-shrink-0">
             <button id="btnCyclePin" type="button" onclick="window.cyclePinnedSlot && window.cyclePinnedSlot()" title="Следующий закреп" class="hidden px-2 py-1 rounded-lg hover:bg-slate-100 dark:hover:bg-[#2a2724] text-xs font-bold hg-accent-text">⇅</button>
             <button id="btnAllPinsList" type="button" onclick="window.toggleAllPinsDropdown && window.toggleAllPinsDropdown()" title="Все закреплённые" class="hidden px-2 py-1 rounded-lg hover:bg-slate-100 dark:hover:bg-[#2a2724] text-xs font-semibold text-slate-400"><svg class="w-3.5 h-3.5 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg><span>Все</span></button>
-            <button id="btnUnpinBanner" onclick="unpinCurrentChatMessage()" title="Открепить текущее" class="hidden p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-[#2a2724] text-xs text-slate-400">✕</button>
+            <button id="btnUnpinBanner" onclick="unpinCurrentChatMessage()" title="Открепить текущее" class="hidden p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-[#2a2724] text-xs text-slate-400"></button>
           </div>
           <div id="allPinsDropdown" class="hidden absolute top-full left-3 right-3 mt-1 rounded-2xl bg-[#1e1f22] border border-white/15 shadow-2xl p-2 z-30 space-y-1 max-h-60 overflow-y-auto custom-scroll"></div>
         </div>
@@ -812,7 +816,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
               <div id="mediaPreviewSub" class="text-[11px] text-slate-500 dark:text-[#8d887c] truncate"></div>
             </div>
           </div>
-          <button onclick="clearPendingMedia()" title="Убрать вложение" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-[#2a2724] text-slate-400">✕</button>
+          <button onclick="clearPendingMedia()" title="Убрать вложение" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-[#2a2724] text-slate-400"></button>
         </div>
 
         <div id="replyBanner" class="hidden px-4 py-2 bg-white dark:bg-[#1a1917] border-t border-slate-200 dark:border-[#2e2b28] flex items-center justify-between gap-3 flex-shrink-0">
@@ -820,7 +824,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
             <div id="replyBannerTitle" class="text-xs font-semibold hg-accent-text"></div>
             <div id="replyBannerText" class="text-xs text-slate-500 dark:text-slate-300 truncate"></div>
           </div>
-          <button onclick="cancelReply()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-[#2a2724] text-slate-400">✕</button>
+          <button onclick="cancelReply()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-[#2a2724] text-slate-400"></button>
         </div>
 
         <div class="p-2.5 sm:p-3 bg-white dark:bg-[#1a1917] border-t border-slate-200 dark:border-[#2e2b28] relative flex-shrink-0">
@@ -1039,7 +1043,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
     <aside id="rightInfoPanel" class="hidden fixed inset-y-0 right-0 lg:static w-full sm:w-[330px] flex-shrink-0 h-full bg-white dark:bg-[#1a1917] border-l border-slate-200 dark:border-[#2e2b28] z-30 flex-col shadow-2xl lg:shadow-none">
       <div class="h-16 px-4 flex items-center justify-between border-b border-slate-200 dark:border-[#2e2b28] flex-shrink-0">
         <span class="font-semibold text-sm">Профиль</span>
-        <button onclick="closeInfoPanel()" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-[#2a2724]">✕</button>
+        <button onclick="closeInfoPanel()" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-[#2a2724]"></button>
       </div>
       <div id="rightInfoContent" class="flex-1 overflow-y-auto custom-scroll p-4 space-y-4"></div>
     </aside>
@@ -1105,7 +1109,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
               <p class="text-xs text-slate-500 dark:text-[#8d887c]">Персонализация, приватность, звуки и профиль</p>
             </div>
           </div>
-          <button onclick="closeSettingsModal()" class="p-2 rounded-xl hover:bg-slate-200/70 dark:hover:bg-[#2a2724] text-sm">✕</button>
+          <button onclick="closeSettingsModal()" class="p-2 rounded-xl hover:bg-slate-200/70 dark:hover:bg-[#2a2724] text-sm"></button>
         </div>
 
         <div class="flex-1 flex flex-col sm:flex-row min-h-0 overflow-hidden">
@@ -1126,7 +1130,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
               <p class="text-xs text-slate-500 dark:text-[#8d887c]">Верификация, баны, титулы и новости</p>
             </div>
           </div>
-          <button onclick="closeAdminModal()" class="p-2 rounded-xl hover:bg-slate-200/70 dark:hover:bg-[#2a2724]">✕</button>
+          <button onclick="closeAdminModal()" class="p-2 rounded-xl hover:bg-slate-200/70 dark:hover:bg-[#2a2724]"></button>
         </div>
 
         <div class="px-4 pt-3 pb-2 border-b border-slate-200 dark:border-[#2e2b28] flex flex-wrap gap-2">
@@ -1150,7 +1154,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
               <p class="text-xs text-slate-500 dark:text-[#8d887c]">Новая группа, канал или вход по приглашению</p>
             </div>
           </div>
-          <button onclick="closeCreateChatModal()" class="p-2 rounded-xl hover:bg-slate-200/70 dark:hover:bg-[#2a2724] text-sm">✕</button>
+          <button onclick="closeCreateChatModal()" class="p-2 rounded-xl hover:bg-slate-200/70 dark:hover:bg-[#2a2724] text-sm"></button>
         </div>
 
         <div class="px-4 pt-3 pb-2 border-b border-slate-200 dark:border-[#2e2b28] flex gap-1.5 flex-shrink-0">
@@ -1173,7 +1177,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
     <div onclick="event.stopPropagation()" class="w-full max-w-md rounded-3xl bg-white dark:bg-[#1a1917] border border-slate-200 dark:border-[#36322e] shadow-2xl p-5 space-y-3.5 msg-animate">
       <div class="flex items-center justify-between">
         <h3 class="font-display font-bold text-base">Переслать сообщение</h3>
-        <button onclick="closeForwardModal()" class="p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-[#2a2724] text-xs text-slate-400">✕</button>
+        <button onclick="closeForwardModal()" class="p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-[#2a2724] text-xs text-slate-400"></button>
       </div>
       <div id="forwardPreviewBox" class="p-3 rounded-xl bg-slate-100 dark:bg-[#262421] text-xs text-slate-600 dark:text-slate-300 truncate"></div>
       <div id="forwardChatTargets" class="max-h-60 overflow-y-auto custom-scroll space-y-1.5"></div>
@@ -1185,7 +1189,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
     <div onclick="event.stopPropagation()" class="w-full max-w-md rounded-3xl bg-white dark:bg-[#1a1917] border border-slate-200 dark:border-[#36322e] shadow-2xl p-5 space-y-3.5 msg-animate">
       <div class="flex items-center justify-between">
         <h3 class="font-display font-bold text-base">Создать опрос</h3>
-        <button onclick="closePollModal()" class="p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-[#2a2724] text-xs text-slate-400">✕</button>
+        <button onclick="closePollModal()" class="p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-[#2a2724] text-xs text-slate-400"></button>
       </div>
       <div>
         <label class="block text-xs font-semibold text-slate-500 dark:text-[#8d887c] mb-1">Вопрос</label>
@@ -1214,7 +1218,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
           <h3 id="confirmChatTitle" class="font-display font-bold text-lg leading-snug">Удалить чат?</h3>
           <p id="confirmChatDesc" class="text-xs text-slate-500 dark:text-[#8d887c] mt-1 leading-relaxed"></p>
         </div>
-        <button onclick="closeConfirmChatModal()" class="p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-[#2a2724] text-xs text-slate-400">✕</button>
+        <button onclick="closeConfirmChatModal()" class="p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-[#2a2724] text-xs text-slate-400"></button>
       </div>
       <div id="confirmChatActions" class="flex flex-col gap-2 pt-1"></div>
     </div>
@@ -1228,7 +1232,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
         <div class="flex items-center gap-2 flex-shrink-0">
           <button type="button" id="mediaLightboxFsBtn" onclick="toggleLightboxFullscreen()" title="На весь экран браузера" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition"><svg class="w-3.5 h-3.5 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 3H5a2 2 0 00-2 2v3m18 0V5a2 2 0 00-2-2h-3m0 18h3a2 2 0 002-2v-3M3 16v3a2 2 0 002 2h3"/></svg><span>На весь экран</span></button>
           <button type="button" id="mediaLightboxDownload" class="px-3.5 py-1.5 rounded-xl hg-accent-bg text-white text-xs font-bold transition"><svg class="w-3.5 h-3.5 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m0 0l-4-4m4 4l4-4M4 20h16"/></svg><span>Скачать</span></button>
-          <button type="button" onclick="closeMediaLightbox()" class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-sm transition">✕</button>
+          <button type="button" onclick="closeMediaLightbox()" class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-sm transition"></button>
         </div>
       </div>
       <div id="mediaLightboxStage" class="w-full flex items-center justify-center">
@@ -1289,7 +1293,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       <button id="callBtnScreen" onclick="toggleCallScreenShare()" title="Демонстрация экрана" class="hidden w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-[#2b2d31] hover:bg-[#383a40] text-white flex items-center justify-center transition"><svg class="w-4 h-4 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path stroke-linecap="round" stroke-linejoin="round" d="M8 20h8M12 16v4"/></svg></button>
       <button id="callBtnAccept" onclick="acceptCall(false)" title="Ответить (аудио)" class="hidden w-14 h-14 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white flex items-center justify-center transition"><svg class="w-4 h-4 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg></button>
       <button id="callBtnAcceptVideo" onclick="acceptCall(true)" title="Ответить с видео" class="hidden w-14 h-14 rounded-full bg-sky-500 hover:bg-sky-600 text-white flex items-center justify-center transition"><svg class="w-4 h-4 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="6" width="14" height="12" rx="2.5"/><path stroke-linecap="round" stroke-linejoin="round" d="M16 10l6-3v10l-6-3v-4z"/></svg></button>
-      <button onclick="endCall()" title="Завершить звонок" class="w-14 h-14 rounded-full bg-red-600 hover:bg-red-700 text-white text-xl flex items-center justify-center transition">✕</button>
+      <button onclick="endCall()" title="Завершить звонок" class="w-14 h-14 rounded-full bg-red-600 hover:bg-red-700 text-white text-xl flex items-center justify-center transition"></button>
     </div>
   </div>
   <audio id="callAudio" autoplay playsinline></audio>
@@ -1319,6 +1323,49 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       document.body.insertAdjacentHTML('afterbegin', '<div style="position:fixed;top:0;left:0;right:0;z-index:99999;background:#b91c1c;color:#fff;padding:10px 14px;font:14px sans-serif">Не найден файл hg-core.js. Он должен открываться по адресу https://hypermes.space/hg-core.js</div>');
     }
   </script>
+<script id="hgDom">
+/* Патч DOM на месте (как в Telegram Web): узлы не пересоздаются, меняется только отличающееся */
+window.HGDom=(()=>{
+  const key=n=>{if(n.nodeType!==1)return'';const a=x=>n.getAttribute(x);
+    if(/^(INPUT|TEXTAREA|SELECT)$/.test(n.nodeName))return n.id||[a('type'),a('name'),a('placeholder'),a('onchange'),a('oninput')].join('|');
+    return n.id||a('data-hg-key')||a('data-id')||a('onclick')||''};
+  const same=(a,b)=>a.nodeType===b.nodeType&&a.nodeName===b.nodeName&&key(a)===key(b);
+  const attrs=n=>new Map(Array.from(n.attributes,x=>[x.name,x.value]));
+  function node(o,n){
+    if(o.nodeType!==1){const prev=o.__t??o.nodeValue;if(prev!==n.nodeValue)o.nodeValue=n.nodeValue;o.__t=n.nodeValue;return}
+    const prev=o.__a||attrs(o),next=attrs(n);
+    prev.forEach((v,k)=>{if(!next.has(k)){o.removeAttribute(k);if(k==='checked')o.checked=false}});
+    next.forEach((v,k)=>{if(prev.get(k)===v&&o.hasAttribute(k))return;o.setAttribute(k,v);
+      if(k==='value'&&o!==document.activeElement)o.value=v;if(k==='checked')o.checked=true});
+    o.__a=next;
+    if(o.nodeName==='TEXTAREA'){if((o.__v??o.defaultValue)!==n.value&&o!==document.activeElement)o.value=n.value;o.__v=n.value;return}
+    children(o,n);
+  }
+  function children(o,n){
+    const fresh=Array.from(n.childNodes),keyed=new Map();
+    o.childNodes.forEach(c=>{const k=key(c);if(k){const q=keyed.get(k)||[];q.push(c);keyed.set(k,q)}});
+    let at=o.firstChild;
+    for(const f of fresh){
+      const k=key(f);let m=null;
+      if(k){const q=keyed.get(k);if(q&&q.length&&same(q[0],f))m=q.shift()}
+      else if(at&&same(at,f))m=at;
+      if(m){if(m===at)at=at.nextSibling;else o.insertBefore(m,at);node(m,f)}
+      else o.insertBefore(f,at);
+    }
+    while(at){const x=at.nextSibling;if(!at.classList?.contains('hg-ripple-wave')&&!at.dataset?.keep)at.remove();at=x}
+  }
+  function morph(el,html){const t=document.createElement('template');t.innerHTML=html;children(el,t.content)}
+  /* контейнер, у которого обычное innerHTML= тоже работает без мерцания */
+  const native=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');
+  function stable(el){if(!el||el.__stable)return el;el.__stable=1;
+    Object.defineProperty(el,'innerHTML',{configurable:true,get(){return native.get.call(this)},set(v){morph(this,String(v))}});return el}
+  return{morph,stable};
+})();
+if(window.HG)window.HG.morph=window.HGDom.morph;
+document.addEventListener('DOMContentLoaded',()=>['settingsTabs','settingsBody','adminModalBody','createChatBody','rightInfoContent']
+  .forEach(id=>window.HGDom.stable(document.getElementById(id))));
+</script>
+<style>.hg-theming *,.hg-theming *::before,.hg-theming *::after{transition:none!important;animation:none!important}</style>
 <script type="module">
     // Адрес API. Можно переопределить: localStorage.setItem('hg_api_url','https://ВАШ-ДОМЕН/api.php')
     const API_CANDIDATES = [
@@ -1762,9 +1809,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
     function getMessagePreviewText(msg) {
       if (!msg) return '';
-      if (msg.poll?.question) return `📊 Опрос: ${msg.poll.question}`;
-      if (msg.voice) return `🎤 Голосовое (${msg.voice.durationSec || 1} сек)`;
-      const prefix = msg.media?.type === 'image' ? '📷 Фото' : (msg.media?.type === 'video' ? '🎬 Видео' : '');
+      if (msg.poll?.question) return `Опрос: ${msg.poll.question}`;
+      if (msg.voice) return `Голосовое (${msg.voice.durationSec || 1} сек)`;
+      const prefix = msg.media?.type === 'image' ? 'Фото' : (msg.media?.type === 'video' ? 'Видео' : '');
       const txt = (msg.text || '').trim();
       if (prefix && txt) return `${prefix}: ${txt}`;
       return prefix || txt;
@@ -2080,6 +2127,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     };
 
     const SYSTEM_CHAT_IDS = ['global_chat', 'news_channel'];
+    const hgPresetIcon = ic => String.fromCharCode(57344 + ({'💬':6,'📢':3,'🚀':49,'⚡':50,'🔥':51,'🎮':52,'🎵':53,'💻':54,'🌍':37,'🎨':55,'📚':56,'🛡️':32}[ic] ?? 6));
     const CHAT_ICON_PRESETS = ['💬','📢','🚀','⚡','🔥','🎮','🎵','💻','🌍','🎨','📚','🛡️'];
     const SLOW_MODE_OPTIONS = [
       { sec: 0,  label: 'Выкл' },
@@ -2144,7 +2192,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     function canWriteToChat(chat, uid = currentUserId) {
       if (!chat || !uid) return { ok: false, reason: '' };
       const u = usersMap[uid];
-      if (u?.banned) return { ok: false, reason: '🚫 Ваш аккаунт заблокирован администратором @Hypermes.' };
+      if (u?.banned) return { ok: false, reason: ' Ваш аккаунт заблокирован администратором @Hypermes.' };
       if (chat.type === 'dm') {
         const peerId = (chat.participants || []).find(id => id !== uid);
         if (peerId && settings.blockedUsers.includes(peerId)) {
@@ -2157,17 +2205,17 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       }
       if (chat.type === 'channel') {
         if (chat.id === 'news_channel') {
-          return isAdmin() ? { ok: true, reason: '' } : { ok: false, reason: '📢 Писать в канал «Новости HYPERMES» может только администратор Hypermes.' };
+          return isAdmin() ? { ok: true, reason: '' } : { ok: false, reason: ' Писать в канал «Новости HYPERMES» может только администратор Hypermes.' };
         }
         return isChatAdmin(chat, uid)
           ? { ok: true, reason: '' }
-          : { ok: false, reason: '📢 Публиковать посты в этом канале могут только его администраторы.' };
+          : { ok: false, reason: ' Публиковать посты в этом канале могут только его администраторы.' };
       }
       if (Array.isArray(chat.muted) && chat.muted.includes(uid) && !isChatAdmin(chat, uid)) {
-        return { ok: false, reason: '🔇 Администратор ограничил вам отправку сообщений в этой группе.' };
+        return { ok: false, reason: ' Администратор ограничил вам отправку сообщений в этой группе.' };
       }
       if (chat.adminsOnly && !isChatAdmin(chat, uid)) {
-        return { ok: false, reason: '🔒 Включён режим «Только администраторы могут писать».' };
+        return { ok: false, reason: ' Включён режим «Только администраторы могут писать».' };
       }
       return { ok: true, reason: '' };
     }
@@ -2311,7 +2359,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const d = createChatDraft;
       const mq = (d.memberSearch || '').toLowerCase();
       const otherUsers = Object.values(usersMap).filter(u =>
-        u.id !== currentUserId &&
+        u.id !== currentUserId && (!window.HGF || window.HGF.isFriend(u.id)) &&
         (!mq || u.displayName.toLowerCase().includes(mq) || u.username.toLowerCase().includes(mq))
       );
 
@@ -2330,7 +2378,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                   ${d.avatarUrl ? `<button type="button" onclick="ccUpdateDraft('avatarUrl',''); renderCreateChatModal();" class="px-3 py-1.5 rounded-xl bg-red-500/10 text-red-500 text-[11px] font-semibold">Убрать</button>` : ''}
                 </div>
                 <div class="flex flex-wrap gap-1">
-                  ${CHAT_ICON_PRESETS.map(ic => `<button type="button" onclick="ccUpdateDraft('initials','${ic}'); ccUpdateDraft('avatarUrl',''); renderCreateChatModal();" class="w-7 h-7 rounded-lg text-sm flex items-center justify-center border ${!d.avatarUrl && d.initials === ic ? 'hg-accent-border hg-accent-soft' : 'border-transparent hover:bg-slate-200 dark:hover:bg-[#322f2b]'}">${ic}</button>`).join('')}
+                  ${CHAT_ICON_PRESETS.map(ic => `<button type="button" onclick="ccUpdateDraft('initials','${ic}'); ccUpdateDraft('avatarUrl',''); renderCreateChatModal();" class="w-7 h-7 rounded-lg text-sm flex items-center justify-center border ${!d.avatarUrl && d.initials === ic ? 'hg-accent-border hg-accent-soft' : 'border-transparent hover:bg-slate-200 dark:hover:bg-[#322f2b]'}">${hgPresetIcon(ic)}</button>`).join('')}
                 </div>
               </div>
             </div>
@@ -2385,7 +2433,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
           <div class="space-y-2">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-[#8d887c]">Добавить участников (${d.selectedMembers.length})</span>
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-[#8d887c]">Пригласить друзей (${d.selectedMembers.length})</span>
             </div>
             <input type="text" value="${escapeHtml(d.memberSearch)}" oninput="ccUpdateDraft('memberSearch', this.value); renderCreateChatModal();" placeholder="Поиск пользователей..." class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-[#262421] border border-slate-200 dark:border-[#36322e] text-xs focus:outline-none" />
             <div class="max-h-36 overflow-y-auto custom-scroll space-y-1 pr-1">
@@ -2400,10 +2448,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                         <div class="text-[11px] text-slate-500 dark:text-[#8d887c]">${escapeHtml(u.username)}</div>
                       </div>
                     </div>
-                    <span class="w-5 h-5 rounded flex items-center justify-center text-xs font-bold ${sel ? 'hg-accent-bg text-white' : 'border border-slate-400 dark:border-[#5a564b]'}">${sel ? '✓' : ''}</span>
+                    <span class="w-5 h-5 rounded flex items-center justify-center text-xs font-bold ${sel ? 'hg-accent-bg text-white' : 'border border-slate-400 dark:border-[#5a564b]'}">${sel ? '' : ''}</span>
                   </div>
                 `;
-              }).join('') || `<div class="text-xs text-slate-400 text-center py-2">Других пользователей нет</div>`}
+              }).join('') || `<div class="text-xs text-slate-400 text-center py-2">Здесь появятся ваши друзья. Добавьте их кнопкой «Друзья» в шапке списка чатов</div>`}
             </div>
           </div>
 
@@ -2425,7 +2473,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
       const type = createChatTab === 'channel' ? 'channel' : 'group';
       const id = `${type}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
-      const members = Array.from(new Set([currentUserId, ...d.selectedMembers]));
+      const members = Array.from(new Set([currentUserId, ...d.selectedMembers.filter(id => !window.HGF || window.HGF.isFriend(id) || isAdmin())]));
       const inviteCode = generateInviteCode();
 
       const chatObj = {
@@ -2546,8 +2594,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const raw = document.getElementById('addMemberInput')?.value || '';
       const uid = normalizeId(raw);
       if (!uid || !usersMap[uid]) { showToast('Пользователь не найден', 'error'); return; }
+      if (window.HGF && !window.HGF.isFriend(uid) && !isAdmin()) { showToast('Приглашать можно только друзей', 'error'); return; }
       const members = Array.from(new Set([...(chat.members || []), uid]));
-      await dbUpdate('hg_chats', chatId, { members });
+      try { await dbUpdate('hg_chats', chatId, { members }); } catch (e) { showToast(e && e.message || 'Не удалось добавить', 'error'); return; }
       showToast(`${usersMap[uid].displayName} добавлен`, 'success');
     };
 
@@ -2567,7 +2616,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (muted.has(uid)) muted.delete(uid); else muted.add(uid);
       await dbUpdate('hg_chats', chatId, { muted: Array.from(muted) });
       const targetName = usersMap[uid]?.displayName || uid;
-      showToast(muted.has(uid) ? `${targetName} получил мут 🔇` : `С ${targetName} снят мут`, 'info');
+      showToast(muted.has(uid) ? `${targetName} получил мут ` : `С ${targetName} снят мут`, 'info');
     };
 
     window.chatKickMember = async function(chatId, uid) {
@@ -2761,7 +2810,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
               <span class="font-bold hg-accent-text mr-1.5">#${idx + 1}</span>
               <span class="text-slate-200 truncate">${escapeHtml(getMessagePreviewText(pm))}</span>
             </div>
-            ${canAdm ? `<button type="button" onclick="event.stopPropagation(); window.unpinSpecificMessage('${pm.id}')" class="text-red-400 hover:text-red-300 px-1.5">✕</button>` : ''}
+            ${canAdm ? `<button type="button" onclick="event.stopPropagation(); window.unpinSpecificMessage('${pm.id}')" class="text-red-400 hover:text-red-300 px-1.5"></button>` : ''}
           </div>
         `).join('');
       }
@@ -2813,6 +2862,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     };
 
     window.setChatFilter = function(f) {
+      if (f === 'new') return window.hgNewFolder();
+      if (f === 'edit') return window.hgEditFolders();
       chatFilter = f;
       renderChatList();
     };
@@ -3448,7 +3499,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         if (!okUrl) throw lastErr || new Error('API недоступен');
         hgExternalDb = { url: API_URL };
         useCloud = true;
-        if (statusEl) statusEl.textContent = '🟢 Подключено к MySQL базе HYPERMES (Джино)';
+        if (statusEl) statusEl.textContent = ' Подключено к MySQL базе HYPERMES (Джино)';
         await ensureSeedData();
         tryRestoreSession(true);
 
@@ -3463,7 +3514,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       loadFallback();
       await ensureSeedData();
       lastKnownMsgCount = messagesList.length;
-      if (statusEl) statusEl.textContent = '🟡 Локальный режим (проверьте api.php на сервере)';
+      if (statusEl) statusEl.textContent = ' Локальный режим (проверьте api.php на сервере)';
       tryRestoreSession(true);
     }
 
@@ -3543,6 +3594,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       return username.trim().replace(/^@+/, '').toLowerCase().replace(/[^a-z0-9_а-яё]/gi, '');
     }
 
+    window.showToast = showToast;
+    window.hgApi = {
+      premiumInfo: () => apiRequest({ action: 'premium_info' }),
+      premiumRequest: (plan, note) => apiRequest({ action: 'premium_request', plan, note }),
+      premiumCancel: () => apiRequest({ action: 'premium_cancel' })
+    };
+    window.hgx = { messages: () => messagesList, chats: () => Object.values(chatsMap).filter(isChatMember).map(c => ({ id: c.id, title: getChatMeta(c).title })), settings: () => settings, users: () => usersMap, filter: () => chatFilter, setFilter: f => window.setChatFilter(f), save: () => { saveSettings(); renderChatList(); } };
     window.__hg = {
       user: () => usersMap[currentUserId] || null,
       peer: () => { const c = chatsMap[activeChatId]; if (!c || c.type !== 'dm') return null; const id = (c.participants || []).find(i => i !== currentUserId); return id ? (usersMap[id] || null) : null; },
@@ -3658,7 +3716,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       let nameSpan = n;
       if (nc) nameSpan = `<span class="hg-pn" style="color:${nc} !important">${n}</span>`;
       else if (g) nameSpan = `<span class="hg-pn hg-pn-${g}">${n}</span>`;
-      return nameSpan + (em ? `<span class="hg-pn-em">${escapeHtml(em)}</span>` : '');
+      return nameSpan;
     }
 
     function renderBadges(badges = {}, compact = false) {
@@ -4964,6 +5022,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const menuH = 100;
       menu.style.left = Math.max(12, Math.min(clientX - menuW / 2, window.innerWidth - menuW - 12)) + 'px';
       menu.style.top = Math.max(12, Math.min(clientY - 24, window.innerHeight - menuH - 16)) + 'px';
+      window.hgChatMenu?.(menu, chatId);
     }
 
     window.openChatCtxMenu = function(e, chatId) {
@@ -5111,15 +5170,18 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     window.renderChatList = function() {
       const tabsEl = document.getElementById('chatFilterTabs');
       if (tabsEl) {
+        const __hid = settings.hiddenFilters || [];
         const filterItems = [
           ['all', 'Все'],
           ['dm', 'Личные'],
           ['group', 'Группы'],
           ['channel', 'Каналы']
-        ];
-        setHtmlIfChanged(tabsEl, filterItems.map(([k, lbl]) => `
-          <button onclick="setChatFilter('${k}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap transition ${chatFilter === k ? 'hg-accent-bg text-white' : 'bg-slate-100 dark:bg-[#262421] text-slate-600 dark:text-[#8d887c] hover:text-slate-900 dark:hover:text-white'}">${lbl}</button>
-        `).join(''));
+        ].filter(([k]) => !__hid.includes(k));
+        (settings.chatFolders || []).forEach(f => filterItems.push(['f:' + f.id, escapeHtml(f.name)]));
+        filterItems.push(['new', '+']);
+        setHtmlIfChanged(tabsEl, filterItems.map(([k, lbl]) => k === 'new'
+          ? `<button onclick="setChatFilter('new')" title="Новая папка" aria-label="Новая папка" class="hg-ftab add"><svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg></button>`
+          : `<button onclick="setChatFilter('${k}')" class="hg-ftab ${chatFilter === k ? 'on' : ''}">${lbl}</button>`).join(''));
       }
 
       const container = document.getElementById('chatList');
@@ -5150,7 +5212,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           if (viewingArchive && !isArch) return false;
           if (!viewingArchive && isArch) return false;
         }
-        if (chatFilter !== 'all' && c.type !== chatFilter) return false;
+        if (chatFilter.startsWith('f:')) { if (!(settings.chatFolders || []).some(f => 'f:' + f.id === chatFilter && f.chats.includes(c.id))) return false; }
+        else if (chatFilter !== 'all' && c.type !== chatFilter) return false;
         return true;
       });
 
@@ -5163,7 +5226,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       filteredChats.sort((a, b) => {
         const lastA = messagesList.filter(m => m.chatId === a.id).slice(-1)[0]?.timestamp || a.createdAt || 0;
         const lastB = messagesList.filter(m => m.chatId === b.id).slice(-1)[0]?.timestamp || b.createdAt || 0;
-        return lastB - lastA;
+        const pins = settings.pinnedChats || [];
+        return (pins.includes(b.id) - pins.includes(a.id)) || lastB - lastA;
       });
 
       let archiveHeaderHtml = '';
@@ -5202,7 +5266,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         const lastMsg = messagesList.filter(m => m.chatId === c.id).slice(-1)[0];
         const typingLabel = getTypingLabel(c);
         const draftText = chatDraftsMap[c.id];
-        const mutedBadge = isChatMutedByUser(c.id) ? '<span title="Без звука" class="text-[10px] opacity-70">🔕</span>' : '';
+        const mutedBadge = isChatMutedByUser(c.id) ? '<span title="Без звука" class="text-[10px] opacity-70"></span>' : '';
         let previewHtml = 'Нет сообщений';
         if (draftText && c.id !== activeChatId) {
           previewHtml = `<span class="hg-accent-text font-semibold">Черновик: ${escapeHtml(draftText)}</span>`;
@@ -5458,6 +5522,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       renderFeedView();
     };
 
+    try { Object.defineProperty(window, '__hgPostsRef', { get: () => postsList, set: () => {}, configurable: true }); } catch (e) {}
+    window.renderIfLoggedIn = () => renderIfLoggedIn();
+
     window.shareFeedPost = function(postId) {
       const post = postsList.find(p => p.id === postId);
       if (!post) return;
@@ -5498,8 +5565,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       });
 
       const fq = (window.__hgFeedSearchQuery || '').trim().toLowerCase();
-      let visRule = { mode: 'all', topics: [], tags: [] };
-      try { visRule = Object.assign(visRule, JSON.parse(localStorage.getItem('hg_feed_topic_tag_filter_v1') || '{}')); } catch (e) {}
 
       const sorted = [...postsList].sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
       const filtered = sorted.filter(p => {
@@ -5509,18 +5574,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         if (feedFilter === 'mine') return p.authorId === currentUserId;
         return true;
       }).filter(p => {
-        if (visRule.mode === 'topics' && Array.isArray(visRule.topics) && visRule.topics.length) {
-          const pTopic = String(p.topic || 'Общее').trim();
-          if (!visRule.topics.includes(pTopic)) return false;
-        }
-        if (visRule.mode === 'tags' && Array.isArray(visRule.tags) && visRule.tags.length) {
-          const pTags = (Array.isArray(p.hashtags) ? p.hashtags : []).map(t => String(t).toLowerCase().replace(/^#+/, ''));
-          const textTags = (String(p.text || '').match(/#[a-z0-9_а-яё]+/gi) || []).map(t => t.replace(/^#+/, '').toLowerCase());
-          const combined = new Set([...pTags, ...textTags]);
-          const hasAnyTag = visRule.tags.some(req => combined.has(String(req).toLowerCase().replace(/^#+/, '')));
-          if (!hasAnyTag) return false;
-        }
-        return true;
+        return window.HGFeed ? window.HGFeed.match(p) : true;
       }).filter(p => {
         if (!fq) return true;
         const author = usersMap[p.authorId];
@@ -5550,12 +5604,20 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
       const totalBadge = document.getElementById('feedTotalBadge');
       if (totalBadge) totalBadge.textContent = String(filtered.length);
+      try { window.HGFeed && window.HGFeed.refreshBar(); } catch (e) {}
 
       const listEl = document.getElementById('feedPostsList');
       if (!listEl) return;
 
       if (!filtered.length) {
-        listEl.innerHTML = `
+        const hgFiltered = (window.HGFeed && window.HGFeed.isActive()) || !!fq;
+        listEl.innerHTML = hgFiltered ? `
+          <div class="p-8 rounded-2xl bg-white dark:bg-[#1e1f22] border border-slate-200 dark:border-[#2e2b28] text-center space-y-3">
+            <div class="text-sm font-bold">По этим фильтрам ничего не найдено</div>
+            <div class="text-xs text-slate-500 dark:text-[#8d887c]">Попробуйте выбрать другие темы или теги.</div>
+            <button type="button" onclick="window.HGFeed && window.HGFeed.reset()" class="px-4 py-2 rounded-xl hg-accent-bg text-white text-xs font-bold">Сбросить фильтры</button>
+          </div>
+        ` : `
           <div class="p-8 rounded-2xl bg-white dark:bg-[#1e1f22] border border-slate-200 dark:border-[#2e2b28] text-center space-y-2">
             <div class="text-sm font-bold">Постов пока нет</div>
             <div class="text-xs text-slate-500 dark:text-[#8d887c]">Станьте первым, кто опубликует запись в ленте!</div>
@@ -5607,8 +5669,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             <!-- Тема и хэштеги поста -->
             ${(post.topic || (Array.isArray(post.hashtags) && post.hashtags.length)) ? `
               <div class="px-4 pb-2 flex items-center gap-1.5 flex-wrap">
-                ${post.topic ? `<span onclick="window.setFeedSearchFilter && window.setFeedSearchFilter('${escapeHtml(post.topic)}')" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold hg-accent-soft hg-accent-text cursor-pointer hover:opacity-85 transition">${escapeHtml(post.topic)}</span>` : ''}
-                ${(Array.isArray(post.hashtags) ? post.hashtags : []).map(tag => `<span onclick="window.setFeedSearchFilter && window.setFeedSearchFilter('#${escapeHtml(tag)}')" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 dark:bg-[#2b2d31] text-sky-400 cursor-pointer hover:opacity-85 transition">#${escapeHtml(tag)}</span>`).join('')}
+                ${post.topic ? `<span data-v="${escapeHtml(post.topic)}" onclick="window.HGFeed && window.HGFeed.pickTopic(this.dataset.v)" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold hg-accent-soft hg-accent-text cursor-pointer hover:opacity-85 transition">${escapeHtml(post.topic)}</span>` : ''}
+                ${(Array.isArray(post.hashtags) ? post.hashtags : []).map(tag => `<span data-v="${escapeHtml(tag)}" onclick="window.HGFeed && window.HGFeed.pickTag(this.dataset.v)" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 dark:bg-[#2b2d31] text-sky-400 cursor-pointer hover:opacity-85 transition">#${escapeHtml(tag)}</span>`).join('')}
               </div>
             ` : ''}
 
@@ -5667,7 +5729,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                               </div>
                               <div class="flex items-center gap-1.5 flex-shrink-0 text-[10px] text-slate-400">
                                 <span>${formatPostRelativeTime(c.timestamp)}</span>
-                                ${canDelCmt ? `<button onclick="deletePostComment('${post.id}','${c.id}')" class="text-red-400 hover:text-red-500">✕</button>` : ''}
+                                ${canDelCmt ? `<button onclick="deletePostComment('${post.id}','${c.id}')" class="text-red-400 hover:text-red-500"></button>` : ''}
                               </div>
                             </div>
                             <div class="mt-0.5 whitespace-pre-wrap break-words">${formatMessageBodyHtml(c.text)}</div>
@@ -5680,7 +5742,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
                 <div class="flex items-center gap-2 pt-1">
                   <input id="commentInput_${post.id}" type="text" maxlength="250" onkeydown="if(event.key==='Enter'){event.preventDefault();submitPostComment('${post.id}');}" placeholder="Написать комментарий..." class="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-[#111214] text-xs focus:outline-none" />
-                  <button onclick="submitPostComment('${post.id}')" class="px-3.5 py-2 rounded-xl hg-accent-bg text-white text-xs font-bold transition">→</button>
+                  <button onclick="submitPostComment('${post.id}')" class="px-3.5 py-2 rounded-xl hg-accent-bg text-white text-xs font-bold transition"></button>
                 </div>
               </div>
             ` : ''}
@@ -5851,7 +5913,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         if (!isOut && settings.blockedUsers.includes(msg.senderId)) {
           return `${dateDividerHtml}
             <div id="msg_${msg.id}" class="flex items-center gap-3 px-3 py-1 text-xs text-slate-500 dark:text-[#949ba4] italic">
-              <span>🚫 Сообщение от ${escapeHtml(sender.displayName)} скрыто (в чёрном списке)</span>
+              <span> Сообщение от ${escapeHtml(sender.displayName)} скрыто (в чёрном списке)</span>
             </div>
           `;
         }
@@ -5892,7 +5954,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
               : '<span title="Отправлено" class="inline-block w-1.5 h-1.5 rounded-full bg-slate-400/60 ml-1"></span>')
           : '';
         const viewsCount = chat.type === 'channel' ? Math.max(1, Array.isArray(msg.views) ? msg.views.length : 1) : 0;
-        const viewsHtml = chat.type === 'channel' ? `<span title="Просмотры" class="inline-flex items-center gap-0.5 text-[11px] text-[#949ba4] ml-1.5">👁 ${viewsCount}</span>` : '';
+        const viewsHtml = chat.type === 'channel' ? `<span title="Просмотры" class="inline-flex items-center gap-0.5 text-[11px] text-[#949ba4] ml-1.5"> ${viewsCount}</span>` : '';
 
         const headerName = chat.type === 'channel' ? chat.title : sender.displayName;
         const headerBadges = chat.type === 'channel' ? chat.badges : sender.badges;
@@ -5904,13 +5966,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           <div class="opacity-0 group-hover:opacity-100 transition-opacity duration-100 absolute -top-3.5 right-3 z-10 flex items-center rounded-lg bg-white dark:bg-[#313338] border border-slate-200 dark:border-[#1e1f22] shadow-md overflow-hidden">
             <button type="button" onclick="toggleReaction('${msg.id}','❤️')" title="Нравится" class="px-2 py-1 hover:bg-slate-100 dark:hover:bg-[#3f4147] text-xs">❤️</button>
             <button type="button" onclick="toggleReaction('${msg.id}','👍')" title="Супер" class="px-2 py-1 hover:bg-slate-100 dark:hover:bg-[#3f4147] text-xs">👍</button>
-            <button type="button" onclick="ctxMsgId='${msg.id}'; ctxReply();" title="Ответить" class="px-2 py-1 hover:bg-slate-100 dark:hover:bg-[#3f4147] text-xs text-slate-600 dark:text-[#b5bac1]">↩</button>
+            <button type="button" onclick="ctxMsgId='${msg.id}'; ctxReply();" title="Ответить" class="px-2 py-1 hover:bg-slate-100 dark:hover:bg-[#3f4147] text-xs text-slate-600 dark:text-[#b5bac1]"></button>
             <button type="button" onclick="openCtxMenu(event, '${msg.id}')" title="Ещё" class="px-2 py-1 hover:bg-slate-100 dark:hover:bg-[#3f4147] text-xs font-bold text-slate-600 dark:text-[#b5bac1]">⋮</button>
           </div>
         `;
 
         const bodyHtml = `
-          ${msg.forwardedFrom ? `<div class="text-[11px] font-semibold text-slate-400 mb-0.5">↪ Переслано от ${escapeHtml(msg.forwardedFrom)}</div>` : ''}
+          ${msg.forwardedFrom ? `<div class="text-[11px] font-semibold text-slate-400 mb-0.5"> Переслано от ${escapeHtml(msg.forwardedFrom)}</div>` : ''}
           ${(msg.media?.url || msg.fileAttachment?.url) ? (() => {
             window.__hgMediaMap = window.__hgMediaMap || {};
             window.__hgMediaMap[msg.id] = {
@@ -5969,7 +6031,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           })() : ''}
           ${msg.fileAttachment?.url ? `
             <div onclick="event.stopPropagation(); openMsgMediaById('${escapeHtml(msg.id)}')" class="inline-flex items-center gap-3 p-3 my-1 rounded-xl bg-slate-200/70 dark:bg-[#2b2d31] hover:bg-slate-300/70 dark:hover:bg-[#35373c] border border-slate-300/50 dark:border-white/5 cursor-pointer transition max-w-sm">
-              <span class="w-10 h-10 rounded-lg hg-accent-bg text-white flex items-center justify-center text-base flex-shrink-0">📄</span>
+              <span class="w-10 h-10 rounded-lg hg-accent-bg text-white flex items-center justify-center text-base flex-shrink-0"></span>
               <div class="min-w-0 flex-1">
                 <div class="text-xs font-bold text-sky-500 dark:text-sky-400 hover:underline truncate">${escapeHtml(msg.fileAttachment.name || 'Документ')}</div>
                 <div class="text-[11px] text-slate-500 dark:text-[#949ba4]">${escapeHtml(msg.fileAttachment.sizeLabel || 'Документ')} • Нажмите для предпросмотра</div>
@@ -6001,7 +6063,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             const myChoice = Array.isArray(votesMap[currentUserId]) ? votesMap[currentUserId] : [];
             return `
               <div class="space-y-2 p-3 my-1 rounded-xl bg-slate-200/70 dark:bg-[#2b2d31] border border-slate-300/50 dark:border-white/5 max-w-sm">
-                <div class="text-xs font-bold">📊 ${escapeHtml(msg.poll.question)}</div>
+                <div class="text-xs font-bold"> ${escapeHtml(msg.poll.question)}</div>
                 <div class="text-[10px] text-slate-500 dark:text-[#949ba4]">${msg.poll.multiple ? 'Несколько вариантов' : 'Один вариант'} • Голосов: ${totalVotes}</div>
                 <div class="space-y-1.5 pt-0.5">
                   ${(msg.poll.options || []).map((opt, idx) => {
@@ -6010,7 +6072,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                     const picked = myChoice.includes(idx);
                     return `
                       <button type="button" onclick="voteInPoll('${msg.id}', ${idx})" class="w-full px-3 py-1.5 rounded-lg text-left text-xs border transition flex items-center justify-between gap-2 ${picked ? 'hg-accent-border hg-accent-soft font-bold' : 'border-slate-300/60 dark:border-white/10 hover:bg-black/10'}">
-                        <span class="truncate">${picked ? '✓ ' : ''}${escapeHtml(opt)}</span>
+                        <span class="truncate">${picked ? ' ' : ''}${escapeHtml(opt)}</span>
                         <span class="text-[11px] opacity-85 flex-shrink-0">${cnt} (${pct}%)</span>
                       </button>
                     `;
@@ -6921,6 +6983,8 @@ window.__hgSeekVoice = function(e, msgId) {
       saveSettings();
     };
 
+    window.__hgAvatar = u => avatarBoxHtml(u, 'w-10 h-10 rounded-full text-xs');
+    window.hgRerenderInfo = () => { __lastInfoPanelSig = ''; try { renderInfoPanel(true); } catch (e) {} };
     let __lastInfoPanelSig = '';
     function renderInfoPanel() {
       const c = document.getElementById('rightInfoContent');
@@ -6957,6 +7021,7 @@ window.__hgSeekVoice = function(e, msgId) {
               ${u.id !== currentUserId ? `
                 <div class="flex items-center gap-1.5 pb-1">
                   <button onclick="startDm('${u.id}'); closeInfoPanel();" title="Написать в ЛС" class="px-3 py-1.5 rounded-full hg-accent-bg text-white text-xs font-semibold transition">Написать</button>
+                  ${window.HGF ? window.HGF.profileBtn(u.id) : ''}
                   <button onclick="startCall('${u.id}')" title="Позвонить" class="p-2 rounded-full bg-[#383a40] hover:bg-[#43464d] text-[#dbdee1] flex items-center justify-center transition"><svg class="w-4 h-4 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg></button>
                 </div>
               ` : `
@@ -6979,7 +7044,7 @@ window.__hgSeekVoice = function(e, msgId) {
               </div>
               ${(u.customTitle || (isPrem && pStyle.profileBadgeText)) ? `
                 <div class="mt-2 flex flex-wrap gap-1.5">
-                  ${(isPrem && pStyle.profileBadgeText) ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold" style="background-color:${pTheme.badgeBg} !important; color:${pTheme.badgeText} !important;">✦ ${escapeHtml(pStyle.profileBadgeText)}</span>` : ''}
+                  ${(isPrem && pStyle.profileBadgeText) ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold" style="background-color:${pTheme.badgeBg} !important; color:${pTheme.badgeText} !important;"> ${escapeHtml(pStyle.profileBadgeText)}</span>` : ''}
                   ${u.customTitle ? `<span class="inline-block px-2 py-0.5 rounded-full bg-[#5865f2]/20 text-[#949cf7] text-[11px] font-semibold">${escapeHtml(u.customTitle)}</span>` : ''}
                 </div>
               ` : ''}
@@ -6992,14 +7057,14 @@ window.__hgSeekVoice = function(e, msgId) {
               </div>
             ` : ''}
 
-            ${u.banned ? `<div class="pt-2 border-t border-white/10 text-xs font-bold text-[#da373c]">🚫 Аккаунт заблокирован</div>` : ''}
+            ${u.banned ? `<div class="pt-2 border-t border-white/10 text-xs font-bold text-[#da373c]"> Аккаунт заблокирован</div>` : ''}
           </div>
 
           ${u.id !== currentUserId ? `
             <div class="mx-3">
               <button onclick="toggleBlockUser('${u.id}')" class="w-full py-2 px-3 rounded-lg bg-[#1e1f22] hover:bg-[#383a40] text-xs font-semibold text-left flex items-center justify-between transition ${isBlocked ? 'text-[#23a559]' : 'text-[#da373c]'}">
                 <span>${isBlocked ? 'Разблокировать пользователя' : 'Заблокировать (в чёрный список)'}</span>
-                <span>${isBlocked ? '✓' : '✕'}</span>
+                <span>${isBlocked ? '' : ''}</span>
               </button>
             </div>
           ` : ''}
@@ -7008,7 +7073,7 @@ window.__hgSeekVoice = function(e, msgId) {
             <div class="mx-3 p-3 rounded-lg bg-[#1e1f22] border border-[#5865f2]/40 space-y-2.5">
               <div class="text-[10px] font-bold uppercase tracking-wider text-[#949cf7]">Управление администратора</div>
               <div class="grid grid-cols-2 gap-1.5">
-                <button onclick="adminToggleBadge('${u.id}','verified')" class="px-2 py-1.5 rounded text-[11px] font-semibold ${b.verified ? 'bg-sky-500 text-white' : 'bg-[#2b2d31] text-[#dbdee1] hover:bg-[#383a40]'}">✓ Галочка</button>
+                <button onclick="adminToggleBadge('${u.id}','verified')" class="px-2 py-1.5 rounded text-[11px] font-semibold ${b.verified ? 'bg-sky-500 text-white' : 'bg-[#2b2d31] text-[#dbdee1] hover:bg-[#383a40]'}"> Галочка</button>
                 <button onclick="adminToggleBadge('${u.id}','scam')" class="px-2 py-1.5 rounded text-[11px] font-semibold ${b.scam ? 'bg-[#da373c] text-white' : 'bg-[#2b2d31] text-[#dbdee1] hover:bg-[#383a40]'}">SCAM</button>
               </div>
               ${u.role !== 'admin' ? `
@@ -7051,44 +7116,48 @@ window.__hgSeekVoice = function(e, msgId) {
           c.innerHTML = `
             ${navHtml}
             ${canManage ? `
-              <div class="flex gap-1.5">
-                <input id="addMemberInput" type="text" placeholder="Добавить по @username" class="flex-1 px-3 py-2 rounded bg-[#1e1f22] text-xs focus:outline-none" />
-                <button onclick="addMemberByUsername('${chat.id}')" class="px-3 py-2 rounded hg-accent-bg text-white text-xs font-bold">+</button>
+              <div class="hg-invite">
+                ${window.HGF ? window.HGF.inviteSelect(chat) : '<input id="addMemberInput" type="text" class="flex-1 px-3 py-2 rounded bg-[#1e1f22] text-xs" />'}
+                <button onclick="addMemberByUsername('${chat.id}')" class="hg-btn pri">Пригласить</button>
               </div>
             ` : ''}
             <div class="space-y-2">
-              ${memberObjs.map(m => {
+              ${memberObjs.slice().sort((x, y) => ((chat.ownerId === y.id) - (chat.ownerId === x.id)) || (((chat.admins || []).includes(y.id)) - ((chat.admins || []).includes(x.id))) || String(x.displayName).localeCompare(String(y.displayName))).map(m => {
                 const mOwner = chat.ownerId === m.id;
                 const mAdmin = Array.isArray(chat.admins) && chat.admins.includes(m.id);
                 const mMuted = Array.isArray(chat.muted) && chat.muted.includes(m.id);
-                const roleTag = mOwner ? '<span class="text-[9px] px-1.5 py-0.5 rounded hg-accent-soft hg-accent-text font-bold uppercase">Владелец</span>'
-                  : mAdmin ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-400 font-bold uppercase">Админ</span>' : '';
+                const roleTag = mOwner ? '<span class="hg-role own">Владелец</span>' : mAdmin ? '<span class="hg-role adm">Админ</span>' : '';
+                const canAct = canManage && !mOwner && !ADMIN_IDS.includes(m.id) && m.id !== currentUserId;
+                const mOpen = (window.__hgMemOpen || {})[m.id] ? 'open' : '';
                 return `
-                  <div class="p-2.5 rounded-lg bg-[#1e1f22] space-y-2">
-                    <div onclick="openUserProfile('${m.id}')" class="flex items-center gap-2.5 cursor-pointer">
-                      ${avatarBoxHtml(m, 'w-9 h-9 rounded-full text-xs')}
-                      <div class="min-w-0 flex-1">
-                        <div class="text-xs font-semibold truncate flex items-center gap-1">${escapeHtml(m.displayName)}${renderBadges(m.badges, true)} ${roleTag}</div>
-                        <div class="text-[11px] text-[#949ba4] truncate">${escapeHtml(m.username)}${mMuted ? ' • 🔇 Мут' : ''}</div>
+                  <div class="hg-mem">
+                    <div class="hg-mem-top" onclick="openUserProfile('${m.id}')">
+                      ${avatarBoxHtml(m, 'w-11 h-11 rounded-full text-sm flex-shrink-0')}
+                      <div class="hg-mem-info">
+                        <div class="hg-mem-name"><span class="n">${escapeHtml(m.displayName)}</span>${renderBadges(m.badges, true)}${roleTag}</div>
+                        <div class="hg-mem-sub">${escapeHtml(m.username)}${mMuted ? ' · в муте' : ''}</div>
                       </div>
+                      <button class="hg-mem-at" title="Упомянуть" onclick="event.stopPropagation(); mentionParticipantInComposer('${escapeHtml(m.username)}')">@</button>
                     </div>
-                    <div class="flex flex-wrap gap-1 pt-1.5 border-t border-[#2b2d31]">
-                      <button onclick="mentionParticipantInComposer('${escapeHtml(m.username)}')" class="px-2 py-1 rounded text-[10px] font-semibold hg-accent-soft hg-accent-text">@Упомянуть</button>
-                      ${(canManage && !mOwner && !ADMIN_IDS.includes(m.id) && m.id !== currentUserId) ? `
-                        ${(owner || isAdmin()) ? `<button onclick="chatToggleAdmin('${chat.id}','${m.id}')" class="px-2 py-1 rounded text-[10px] font-semibold bg-[#2b2d31] hover:bg-[#383a40]">${mAdmin ? 'Снять админа' : 'Сделать админом'}</button>` : ''}
-                        ${chat.type === 'group' ? `
-                          <select id="muteDur_${m.id}" class="px-1.5 py-1 rounded text-[10px] bg-[#2b2d31]">
-                            <option value="0">Навсегда</option>
-                            <option value="300">5 мин</option>
-                            <option value="3600">1 час</option>
-                            <option value="86400">24 часа</option>
-                          </select>
-                          <input id="muteReason_${m.id}" type="text" placeholder="Причина..." class="w-24 px-2 py-1 rounded text-[10px] bg-[#2b2d31]" />
-                          <button onclick="chatMuteWithOptions('${chat.id}','${m.id}')" class="px-2 py-1 rounded text-[10px] font-semibold bg-[#2b2d31] hover:bg-[#383a40]">${mMuted ? 'Обновить/Снять' : 'Мут'}</button>
-                        ` : ''}
-                        <button onclick="chatKickMember('${chat.id}','${m.id}')" class="px-2 py-1 rounded text-[10px] font-semibold bg-red-500/15 text-red-400">Исключить</button>
-                      ` : ''}
-                    </div>
+                    ${canAct ? `
+                      <details class="hg-mem-manage" ${mOpen} ontoggle="(window.__hgMemOpen=window.__hgMemOpen||{})['${m.id}']=this.open">
+                        <summary><span>Управление</span><span>▾</span></summary>
+                        <div>
+                          ${(owner || isAdmin()) ? `<button onclick="chatToggleAdmin('${chat.id}','${m.id}')" class="hg-btn sm">${mAdmin ? 'Снять админа' : 'Сделать админом'}</button>` : ''}
+                          ${chat.type === 'group' ? `
+                            <select id="muteDur_${m.id}">
+                              <option value="0">Навсегда</option>
+                              <option value="300">5 мин</option>
+                              <option value="3600">1 час</option>
+                              <option value="86400">24 часа</option>
+                            </select>
+                            <input id="muteReason_${m.id}" type="text" placeholder="Причина" />
+                            <button onclick="chatMuteWithOptions('${chat.id}','${m.id}')" class="hg-btn sm">${mMuted ? 'Обновить / снять мут' : 'Мут'}</button>
+                          ` : ''}
+                          <button onclick="chatKickMember('${chat.id}','${m.id}')" class="hg-btn sm dng">Исключить</button>
+                        </div>
+                      </details>
+                    ` : ''}
                   </div>
                 `;
               }).join('')}
@@ -7172,7 +7241,7 @@ window.__hgSeekVoice = function(e, msgId) {
                 <code class="text-sm font-bold tracking-wider hg-accent-text">${escapeHtml(chat.inviteCode)}</code>
                 <div class="flex gap-1">
                   <button onclick="copyInviteCode('${escapeHtml(chat.inviteCode)}')" class="px-2.5 py-1 rounded hg-accent-bg text-white text-[11px] font-bold">Копировать</button>
-                  ${canManage ? `<button onclick="regenerateInviteCode('${chat.id}')" title="Сбросить код" class="px-2 py-1 rounded bg-[#2b2d31] text-[11px]">↻</button>` : ''}
+                  ${canManage ? `<button onclick="regenerateInviteCode('${chat.id}')" title="Сбросить код" class="px-2 py-1 rounded bg-[#2b2d31] text-[11px]"></button>` : ''}
                 </div>
               </div>
             </div>
@@ -7300,8 +7369,8 @@ window.__hgSeekVoice = function(e, msgId) {
                     <input id="bannerFileInput" type="file" accept="image/*" class="hidden" onchange="handleBannerUpload(event)" />
                     <button type="button" onclick="triggerAvatarUpload()" class="px-3 py-1.5 rounded hg-accent-bg text-white text-xs font-semibold">Аватар</button>
                     <button type="button" onclick="triggerBannerUpload()" class="px-3 py-1.5 rounded bg-[#383a40] hover:bg-[#43464d] text-white text-xs font-semibold">Баннер</button>
-                    ${u.avatarUrl ? `<button type="button" onclick="removeCustomAvatar()" class="px-2.5 py-1.5 rounded bg-red-500/15 text-red-400 text-xs font-semibold">✕ Фото</button>` : ''}
-                    ${(u.bannerUrl || u.bannerColor) ? `<button type="button" onclick="removeCustomBanner()" class="px-2.5 py-1.5 rounded bg-red-500/15 text-red-400 text-xs font-semibold">✕ Баннер</button>` : ''}
+                    ${u.avatarUrl ? `<button type="button" onclick="removeCustomAvatar()" class="px-2.5 py-1.5 rounded bg-red-500/15 text-red-400 text-xs font-semibold"> Фото</button>` : ''}
+                    ${(u.bannerUrl || u.bannerColor) ? `<button type="button" onclick="removeCustomBanner()" class="px-2.5 py-1.5 rounded bg-red-500/15 text-red-400 text-xs font-semibold"> Баннер</button>` : ''}
                   </div>
                 </div>
 
@@ -7318,7 +7387,7 @@ window.__hgSeekVoice = function(e, msgId) {
                   </div>
                 </div>
                 <div class="pt-3 mt-3 border-t border-[#2b2d31] flex items-center justify-between gap-2 flex-wrap">
-                  <span class="text-xs text-[#949ba4]">${isPremUser ? '✦ Особый дизайн карточки, рамка аватара и узоры баннера' : '✦ Хотите уникальный дизайн карточки профиля?'}</span>
+                  <span class="text-xs text-[#949ba4]">${isPremUser ? 'Premium активен' : 'Больше папок и закрепов, невидимка, GIF-аватар'}</span>
                   <button type="button" onclick="closeSettingsModal(); openPremium();" class="px-3.5 py-1.5 rounded-full hg-accent-bg text-white text-xs font-bold transition">${isPremUser ? 'Дизайн Premium' : 'Открыть Premium'}</button>
                 </div>
               </div>
@@ -7367,7 +7436,7 @@ window.__hgSeekVoice = function(e, msgId) {
                 <div class="flex flex-wrap gap-2">
                   ${AVATAR_GRADIENTS.map(g => `
                     <button type="button" onclick="saveAvatarColor('${g}')" class="w-9 h-9 rounded-xl ${g} flex items-center justify-center text-white text-xs font-bold transition ${u.avatarColor === g ? 'ring-2 ring-offset-2 ring-offset-white dark:ring-offset-[#1a1917] ring-slate-900 dark:ring-white' : 'opacity-80 hover:opacity-100'}">
-                      ${u.avatarColor === g ? '✓' : ''}
+                      ${u.avatarColor === g ? '' : ''}
                     </button>
                   `).join('')}
                 </div>
@@ -7376,15 +7445,16 @@ window.__hgSeekVoice = function(e, msgId) {
               <button onclick="saveProfileDetails()" class="px-5 py-2.5 rounded-xl hg-accent-bg text-white text-xs font-bold transition">Сохранить профиль</button>
             </div>
 
-            <form autocomplete="off" onsubmit="event.preventDefault(); changeUserPassword();" class="pt-4 border-t border-slate-200 dark:border-[#2e2b28] space-y-3">
+            <details class="hg-pw" ${window.__hgPwOpen ? 'open' : ''} ontoggle="window.__hgPwOpen=this.open"><summary><svg class="w-5 h-5 flex-shrink-0 opacity-70" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg><div><div class="t">Пароль</div><div class="s">Нажмите, чтобы изменить пароль</div></div><svg class="chev w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></summary>
+<form autocomplete="off" onsubmit="event.preventDefault(); changeUserPassword();" class="space-y-3 pt-3">
               <input type="text" name="hg_decoy_user" autocomplete="username" tabindex="-1" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none;" />
-              <div class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-[#8d887c]">Смена пароля</div>
+              
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <input id="setOldPass" type="${secretInputType}" name="hg_old_pass" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Текущий пароль" class="${secretInputClass} px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-[#262421] border border-slate-200 dark:border-[#36322e] text-sm focus:outline-none" />
                 <input id="setNewPass" type="${secretInputType}" name="hg_new_pass" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Новый пароль (от 4 симв.)" class="${secretInputClass} px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-[#262421] border border-slate-200 dark:border-[#36322e] text-sm focus:outline-none" />
               </div>
               <button type="submit" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-[#36322e] hover:bg-slate-100 dark:hover:bg-[#2a2724] text-xs font-semibold transition">Обновить пароль</button>
-            </form>
+            </form></details>
           </div>
         `;
         return;
@@ -7404,7 +7474,7 @@ window.__hgSeekVoice = function(e, msgId) {
               <h3 class="m3h">Цвет темы</h3>
               <div class="flex flex-wrap items-center gap-3">
                 ${seeds.map(c => `<button type="button" onclick="m3Set('accent','${c}')" class="m3sw ${P.accent === c ? 'on' : ''}" style="background:${c}"></button>`).join('')}
-                ${(window.__hg && window.__hg.isPremium()) ? `<input type="color" value="${P.accent}" onchange="m3Set('accent',this.value)" class="m3col" title="Свой цвет">` : `<button type="button" class="m3col lock" onclick="openPremium()" title="Любой цвет — в Premium"><svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1.5L9.75 6.25L14.5 8L9.75 9.75L8 14.5L6.25 9.75L1.5 8L6.25 6.25L8 1.5Z"/></svg></button>`}
+                ${true ? `<input type="color" value="${P.accent}" onchange="m3Set('accent',this.value)" class="m3col" title="Свой цвет">` : `<button type="button" class="m3col lock" onclick="openPremium()" title="Любой цвет — в Premium"><svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1.5L9.75 6.25L14.5 8L9.75 9.75L8 14.5L6.25 9.75L1.5 8L6.25 6.25L8 1.5Z"/></svg></button>`}
               </div>
             </section>
             <section>
@@ -7441,6 +7511,7 @@ window.__hgSeekVoice = function(e, msgId) {
                 `).join('')}
               </div>
             </div>
+            ${window.HGF ? window.HGF.foldersHtml() : ''}
           </div>
         `;
         return;
@@ -7561,7 +7632,7 @@ window.__hgSeekVoice = function(e, msgId) {
 
             <div class="p-4 rounded-2xl bg-slate-100/70 dark:bg-[#262421] border border-slate-200 dark:border-[#36322e] space-y-2.5">
               <div class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-[#8d887c]">Режим синхронизации</div>
-              <div class="text-sm font-semibold">${useCloud ? '🟢 База данных MySQL (Джино • api.php)' : '🟡 Локальное хранилище браузера'}</div>
+              <div class="text-sm font-semibold">${useCloud ? ' База данных MySQL (Джино • api.php)' : ' Локальное хранилище браузера'}</div>
               <div class="text-xs text-slate-500 dark:text-[#8d887c]">Приложение ID: <code class="px-1.5 py-0.5 rounded bg-black/10 dark:bg-white/10">${escapeHtml(appId)}</code></div>
             </div>
 
@@ -7596,7 +7667,7 @@ window.__hgSeekVoice = function(e, msgId) {
                               <div class="text-[10px] text-slate-500 dark:text-[#8d887c] truncate">${kindLabel}</div>
                             </div>
                           </div>
-                          <span class="w-5 h-5 rounded flex items-center justify-center text-xs font-bold flex-shrink-0 ${checked ? 'hg-accent-bg text-white' : 'border border-slate-400 dark:border-[#5a564b]'}">${checked ? '✓' : ''}</span>
+                          <span class="w-5 h-5 rounded flex items-center justify-center text-xs font-bold flex-shrink-0 ${checked ? 'hg-accent-bg text-white' : 'border border-slate-400 dark:border-[#5a564b]'}">${checked ? '' : ''}</span>
                         </div>
                       `;
                     }).join('')}
@@ -7613,10 +7684,10 @@ window.__hgSeekVoice = function(e, msgId) {
               <div class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-[#8d887c]">Правовая информация и авторы</div>
               <div class="flex flex-col gap-2 pt-1 text-xs font-semibold">
                 <a href="https://telegra.ph/Politika-Konficialnosti-Hypermes-12-10" target="_blank" rel="noopener noreferrer" class="hg-accent-text hover:underline">
-                  Политика конфиденциальности HYPERMES ↗
+                  Политика конфиденциальности HYPERMES 
                 </a>
                 <a href="https://telegra.ph/Informaciya-o-vladelce-messendzhera-Hypermes-12-10" target="_blank" rel="noopener noreferrer" class="hg-accent-text hover:underline">
-                  Информация о владельце мессенджера HYPERMES ↗
+                  Информация о владельце мессенджера HYPERMES 
                 </a>
               </div>
             </div>
@@ -7904,7 +7975,7 @@ window.__hgSeekVoice = function(e, msgId) {
       if (adminTab === 'broadcast') {
         adminBodyEl.innerHTML = `
           <div class="space-y-3">
-            <div class="p-3 rounded-2xl hg-accent-soft border hg-accent-border text-xs">📢 Сообщение будет опубликовано от имени <b>Hypermes</b> в канале «Новости HYPERMES».</div>
+            <div class="p-3 rounded-2xl hg-accent-soft border hg-accent-border text-xs"> Сообщение будет опубликовано от имени <b>Hypermes</b> в канале «Новости HYPERMES».</div>
             <textarea id="broadcastInput" rows="4" placeholder="Введите текст новости или объявления..." class="w-full p-3.5 rounded-xl bg-slate-100 dark:bg-[#262421] text-sm focus:outline-none focus:ring-2 focus:ring-sky-500/60"></textarea>
             <button onclick="sendAdminBroadcast()" class="w-full py-3 rounded-xl hg-accent-bg text-white font-semibold text-sm">Опубликовать в Новости</button>
           </div>
@@ -7943,7 +8014,7 @@ window.__hgSeekVoice = function(e, msgId) {
                 </div>
 
                 <div class="flex flex-wrap items-center gap-1.5">
-                  <span class="text-[11px] font-semibold ${hgIsPremium(b) ? 'hg-accent-text' : ''}">✦ Premium${hgIsPremium(b) ? (b.premiumUntil ? ' до ' + new Date(b.premiumUntil).toLocaleDateString('ru-RU') : ' навсегда') : ''}</span>
+                  <span class="text-[11px] font-semibold ${hgIsPremium(b) ? 'hg-accent-text' : ''}"> Premium${hgIsPremium(b) ? (b.premiumUntil ? ' до ' + new Date(b.premiumUntil).toLocaleDateString('ru-RU') : ' навсегда') : ''}</span>
                   <button onclick="adminSetPremium('${u.id}',30)" class="adm-prem-b">+30 дней</button>
                   <button onclick="adminSetPremium('${u.id}',365)" class="adm-prem-b">+1 год</button>
                   <button onclick="adminSetPremium('${u.id}',0)" class="adm-prem-b">Навсегда</button>
@@ -7999,7 +8070,7 @@ window.__hgSeekVoice = function(e, msgId) {
       if (!isAdmin() || !usersMap[userId] || usersMap[userId].role === 'admin') return;
       const banned = !usersMap[userId].banned;
       await dbUpdate('hg_users', userId, { banned });
-      showToast(banned ? 'Пользователь заблокирован 🚫' : 'Пользователь разблокирован 🔓', banned ? 'error' : 'success');
+      showToast(banned ? 'Пользователь заблокирован ' : 'Пользователь разблокирован ', banned ? 'error' : 'success');
     };
 
     window.adminSaveTitle = async function(userId) {
@@ -8026,7 +8097,7 @@ window.__hgSeekVoice = function(e, msgId) {
       });
       closeAdminModal();
       selectChat('news_channel');
-      showToast('Новость опубликована! 📢', 'success');
+      showToast('Новость опубликована! ', 'success');
     };
 
     window.toggleTheme = function() {
@@ -8544,7 +8615,7 @@ div:has(>#messageInput){background:var(--md-s3)!important;border:0!important;bor
 .pm-hero{display:flex;align-items:center;gap:14px;padding:14px;border-radius:20px;background:var(--md-pc);color:var(--md-opc)}
 .pm-star{width:44px;height:44px;border-radius:14px;background:var(--md-p);color:var(--md-op);display:flex;align-items:center;justify-content:center}
 .pm-t{font-size:20px;font-weight:600}.pm-s{font-size:13px;opacity:.8}.pm-s.on{opacity:1;font-weight:600}
-.pm-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:14px}.pm-list li::before{content:'✓';margin-right:10px;color:var(--md-p);font-weight:700}
+.pm-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:14px}.pm-list li::before{content:'';width:5px;height:10px;border:solid currentColor;border-width:0 2.2px 2.2px 0;transform:rotate(45deg) translateY(-2px);margin-right:12px;margin-left:2px;display:inline-block;color:var(--md-p)}
 .pm-h{font-size:13px;font-weight:500;color:var(--md-p);margin-top:6px}.pm-prev{padding:12px 16px;border-radius:16px;background:var(--md-s1);font-size:18px;font-weight:600}
 .pm-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.pm-em{width:40px;height:40px;border-radius:12px!important;background:var(--md-s4)!important;font-size:20px}
 .pm-in{width:84px!important;height:40px;text-align:center}.pm-note{padding:14px;border-radius:16px;background:var(--md-s1);font-size:14px;color:var(--md-osv)}
@@ -8716,7 +8787,7 @@ function m3(el,sh){const O=(el&&el.style)?el:R;sh=typeof sh==='string'?sh:'';let
 const t=p.theme||'',light=t==='light'||(t==='auto'&&!mq.matches)||(t===''&&!R.classList.contains('dark')),
 sd=seed(/^#[0-9a-f]{6}$/i.test(sh||p.accent||'')?(sh||p.accent):'#6750a4'),h=sd.h,C=Math.min(.2,Math.max(.12,sd.c)),
 P=x=>T(h,C,x),S=x=>T(h,.045,x),Tr=x=>T(h+60,.07,x),N=x=>T(h,t==='ash'?0:.012,x),V=x=>T(h,t==='ash'?0:.02,x),E=x=>T(27,.16,x);
-const d=t==='onyx'?[0,0,5,9,14,19]:[6,4,10,12,17,22],v={};
+const d=t==='onyx'?[0,0,5,9,14,19]:[14,11,17,20,25,29],v={};
 if(light)Object.assign(v,{p:P(40),op:'#fff',pc:P(90),opc:P(10),sc:S(90),osc:S(10),s:N(98),s0:N(100),s1:N(96),s2:N(94),s3:N(92),s4:N(90),os:N(10),osv:V(30),ol:V(50),olv:V(80),er:E(40),ec:E(90),oec:E(10),is:N(95),ios:N(20)});
 else Object.assign(v,{p:P(80),op:P(20),pc:P(30),opc:P(90),sc:S(30),osc:S(90),s:N(d[0]),s0:N(d[1]),s1:N(d[2]),s2:N(d[3]),s3:N(d[4]),s4:N(d[5]),os:N(90),osv:V(80),ol:V(60),olv:V(30),er:E(80),ec:E(30),oec:E(90),is:N(90),ios:N(20)});
 for(const k in v)O.style.setProperty('--md-'+k,v[k]);
@@ -8738,7 +8809,7 @@ function m3Stable(el,sh){
 }
 window.__m3=m3Stable;m3Stable();})();</script>
 <script id="m3Set">(function(){const g=()=>{try{return JSON.parse(localStorage.getItem('dc_prefs'))||{}}catch(e){return{}}},w=p=>localStorage.setItem('dc_prefs',JSON.stringify(p));
-window.m3Set=function(k,v){const p=g();p[k]=v;w(p);if(k==='theme'&&window.setSetting)window.setSetting('theme',v==='light'?'light':'dark');if(window.openSettingsModal)window.openSettingsModal('appearance')};
+window.m3Set=function(k,v){const R=document.documentElement;R.classList.add('hg-theming');setTimeout(()=>R.classList.remove('hg-theming'),120);const p=g();p[k]=v;w(p);if(k==='theme'&&window.setSetting)window.setSetting('theme',v==='light'?'light':'dark');if(window.openSettingsModal)window.openSettingsModal('appearance')};
 window.m3Font=function(v){const p=g();p.font=+v;w(p);document.documentElement.style.setProperty('--hg-msg-font',v+'px');const e=document.getElementById('m3fv');if(e)e.textContent=v}})();</script>
 <script id="softDelivery">(function(){
 const MOODS={free:['На связи','#4ade80'],calm:['Спокойно','#60a5fa'],busy:['Занят','#f87171'],focus:['В фокусе','#fbbf24'],rest:['Отдыхаю','#c084fc']};
@@ -8764,194 +8835,258 @@ function wrap(){if(!window.sendMessage||window.sendMessage.__w)return;orig=windo
 let tzSent=false;
 function mine(){const u=H()&&H().user();if(!u)return;const tz=Intl.DateTimeFormat().resolvedOptions().timeZone;if(!tzSent&&u.tz!==tz){tzSent=true;H().setTz(tz)}}
 setInterval(()=>{wrap();mine()},4000);})();</script>
-<script id="premiumUi">(function(){
-const NAME_COLORS = [
-  ['', 'Обычный'],
-  ['#8b5cf6', 'Фиолетовый'],
-  ['#ec4899', 'Малиновый'],
-  ['#f59e0b', 'Золотой'],
-  ['#10b981', 'Изумрудный'],
-  ['#38bdf8', 'Небесный'],
-  ['#f43f5e', 'Рубиновый']
-];
-const EM = ['✦','👑','💎','🚀','🔥','⚡','🌙','🛡️'];
-const $ = id => document.getElementById(id), H = () => window.__hg;
-const esc = t => String(t || '').replace(/[<>&"]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
-
-window.openPremium = function() {
-  const old = $('pmModal');
-  if (old) old.remove();
-  const u = (H() && H().user()) || {};
-  const b = u.badges || {};
-  const on = (H() && H().isPremium()) || ['hyperchat', 'hypergram', 'danya'].includes(u.id) || u.role === 'admin';
-  const st = u.premiumStyle || {};
-
-  let nameColor = st.nameColor || '';
-  let grad = st.grad || '';
-  let emoji = st.emoji || '';
-  let cardTheme = st.cardTheme || 'default';
-  let avatarRing = st.avatarRing || 'none';
-  let profileBadgeText = st.profileBadgeText || '';
-  let bannerPreset = st.bannerPreset || 'none';
-
-  const status = on
-    ? (b.premiumUntil ? 'Активен до ' + new Date(b.premiumUntil).toLocaleDateString('ru-RU') : 'Активен навсегда')
-    : 'Не активен';
-
-  const themes = window.PREMIUM_CARD_THEMES || {};
-  const rings = window.PREMIUM_AVATAR_RINGS || {};
-  const bPresets = window.PREMIUM_BANNER_PRESETS || {};
-
-  const el = document.createElement('div');
-  el.id = 'pmModal';
-  el.innerHTML = `
-    <div class="pm-card" style="width:min(480px, 100%); max-height:90vh; overflow-y:auto;">
-      <div class="pm-hero">
-        <div class="pm-star">
-          <svg class="w-6 h-6" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1.5L9.75 6.25L14.5 8L9.75 9.75L8 14.5L6.25 9.75L1.5 8L6.25 6.25L8 1.5Z"/></svg>
-        </div>
-        <div style="flex:1;min-width:0">
-          <div class="pm-t">Hypermes Premium</div>
-          <div class="pm-s ${on ? 'on' : ''}">${status}</div>
-        </div>
-        <button type="button" id="pmTopX" style="width:32px;height:32px;border-radius:999px;background:rgba(255,255,255,0.12);color:inherit;font-weight:700;cursor:pointer">✕</button>
-      </div>
-
-      <ul class="pm-list">
-        <li><b>Особый дизайн профиля:</b> эксклюзивные темы карточки (Обсидиан, Изумруд, Рубин, Золото)</li>
-        <li><b>Рамка вокруг аватара</b> в профиле, чатах и списке диалогов</li>
-        <li><b>Геометрические узоры баннера</b> и свой VIP-бейдж в карточке</li>
-        <li><b>Цветное имя и эмодзи-статус</b> после ника</li>
-        <li><b>Свой цвет</b> для каждого чата и всей темы приложения</li>
-      </ul>
-
-      <div class="pm-h">Предпросмотр карточки профиля</div>
-      <div id="pmLiveCard" style="border-radius:20px; overflow:hidden; border:1.5px solid #2b2d31; background:#1e1f22;"></div>
-
-      <div class="pm-h">1. Тема карточки профиля</div>
-      <div class="pm-row">
-        ${Object.entries(themes).map(([k, th]) => `<button type="button" class="m3chip" data-theme="${k}">${th.label}</button>`).join('')}
-      </div>
-
-      <div class="pm-h">2. Рамка аватара</div>
-      <div class="pm-row">
-        ${Object.entries(rings).map(([k, rg]) => `<button type="button" class="m3chip" data-ring="${k}">${rg.label}</button>`).join('')}
-      </div>
-
-      <div class="pm-h">3. Узор баннера (если не стоит своё фото)</div>
-      <div class="pm-row">
-        ${Object.entries(bPresets).map(([k, bp]) => `<button type="button" class="m3chip" data-bpreset="${k}">${bp.label}</button>`).join('')}
-      </div>
-
-      <div class="pm-h">4. VIP-бейдж в профиле</div>
-      <div class="pm-row">
-        <input id="pmBadgeTxt" class="pm-in" style="width:100% !important; text-align:left; padding:0 14px;" maxlength="24" placeholder="Например: VIP, FOUNDER, PRO..." value="${esc(profileBadgeText)}">
-      </div>
-
-      <div class="pm-h">5. Цвет имени и эмодзи</div>
-      <div class="pm-row">
-        ${NAME_COLORS.map(([hex, lbl]) => `<button type="button" class="m3chip" data-ncol="${hex}">${lbl}</button>`).join('')}
-        <input type="color" id="pmCustomCol" value="${/^#[0-9a-fA-F]{6}$/.test(nameColor) ? nameColor : '#8b5cf6'}" title="Свой цвет имени" style="width:40px;height:36px;border-radius:10px;padding:2px;cursor:pointer">
-      </div>
-      <div class="pm-row">
-        ${EM.map(e => `<button type="button" class="pm-em" data-e="${e}">${e}</button>`).join('')}
-        <input id="pmEmoji" class="pm-in" maxlength="4" placeholder="свой" value="${esc(emoji)}">
-      </div>
-
-      <div style="display:flex; gap:8px; margin-top:8px;">
-        <button type="button" id="pmSaveBtn" style="flex:1; padding:12px 16px; border-radius:14px; background:var(--hg-accent, #e2461f); color:#ffffff; font-weight:700; font-size:14px; border:none; cursor:pointer;">Сохранить</button>
-        <button type="button" id="pmClose" style="padding:12px 16px; border-radius:14px; background:#2b2d31; color:#e6e0e9; font-weight:600; font-size:14px; border:1px solid rgba(255,255,255,0.12); cursor:pointer;">Закрыть</button>
-      </div>
-    </div>
-  `;
-  document.body.appendChild(el);
-
-  const renderPreview = () => {
-    const box = $('pmLiveCard');
-    if (!box) return;
-    const th = themes[cardTheme] || themes.default || { cardBg: '#1e1f22', border: '#2b2d31', bannerBg: '#4f46e5', badgeBg: 'rgba(99,102,241,0.2)', badgeText: '#a5b4fc' };
-    const rg = (rings[avatarRing] || rings.none || { css: '' }).css;
-    const previewUser = Object.assign({}, u, {
-      premiumStyle: { grad, nameColor, emoji, cardTheme, avatarRing, profileBadgeText, bannerPreset }
+<script id="hgExtras">(function(){
+const X=()=>window.hgx,S=()=>X().settings(),prem=()=>!!window.__hg?.isPremium();
+const limit=()=>prem()?20:0;
+const cap=free=>limit()||free;
+function full(text){window.showToast(text,'error');if(!prem())window.openPremium()}
+function togglePin(id){
+  const p=S().pinnedChats||[];
+  if(!p.includes(id)&&p.length>=cap(3))return full('Можно закрепить не больше '+cap(3)+' чатов');
+  S().pinnedChats=p.includes(id)?p.filter(x=>x!==id):[...p,id];X().save();paint();
+}
+window.hgNewFolder=function(chatId){
+  const list=S().chatFolders||[];
+  if(list.length>=cap(2))return full('Можно создать не больше '+cap(2)+' папок');
+  const d=document.createElement('div');
+  d.style.cssText='position:fixed;inset:0;z-index:430;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.5)';
+  d.innerHTML='<div style="width:min(340px,100%);padding:20px;border-radius:24px;background:var(--md-s3);color:var(--md-os)"><b>Новая папка</b><input maxlength="20" placeholder="Название" style="width:100%;margin:12px 0;padding:10px;border-radius:12px;border:1px solid var(--md-ol);background:transparent;color:inherit"><div style="display:flex;justify-content:flex-end;gap:16px"><button data-no>Отмена</button><button data-ok style="font-weight:700;color:var(--md-p)">Создать папку</button></div></div>';
+  document.body.appendChild(d);const i=d.querySelector('input');i.focus();
+  d.onclick=e=>{
+    if(e.target===d||e.target.closest('[data-no]'))return d.remove();
+    if(!e.target.closest('[data-ok]'))return;
+    const name=i.value.trim();if(!name)return i.focus();
+    const id=Date.now().toString(36);
+    S().chatFolders=[...(S().chatFolders||[]),{id,name,chats:chatId?[chatId]:[]}];
+    d.remove();X().save();X().setFilter('f:'+id);
+  };
+};
+window.hgChatMenu=function(menu,chatId){
+  let box=menu.querySelector('.hgx');
+  if(!box){box=document.createElement('div');box.className='hgx';menu.appendChild(box)}
+  box.textContent='';
+  const add=(label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;
+    b.style.cssText='display:block;width:100%;text-align:left;padding:10px 14px';
+    b.onclick=()=>{menu.classList.add('hidden');fn()};box.appendChild(b)};
+  add((S().pinnedChats||[]).includes(chatId)?'Открепить чат':'Закрепить чат',()=>togglePin(chatId));
+  (S().chatFolders||[]).forEach(f=>add((f.chats.includes(chatId)?' ':'')+'Папка «'+f.name+'»',()=>{
+    f.chats=f.chats.includes(chatId)?f.chats.filter(x=>x!==chatId):[...f.chats,chatId];X().save()}));
+  add('Новая папка с этим чатом',()=>window.hgNewFolder(chatId));
+  add('Поиск по всем чатам',()=>window.hgSearchAll());
+  add('Сохранить переписку в файл',()=>window.hgExport(chatId));
+  const cur=X().filter();
+  if(cur.startsWith('f:'))add('Удалить открытую папку',()=>{S().chatFolders=S().chatFolders.filter(f=>'f:'+f.id!==cur);X().save();X().setFilter('all')});
+  const top=parseFloat(menu.style.top)||0;
+  menu.style.top=Math.max(12,Math.min(top,innerHeight-menu.offsetHeight-12))+'px';
+};
+const css=document.createElement('style');
+function paint(){
+  if(!X())return;
+  if(!css.isConnected)document.head.appendChild(css);
+  const q=v=>String(v).replace(/[^\w-]/g,'');
+  let out=(S().pinnedChats||[]).map(id=>`#chatList [onclick*="handleChatRowClick"][onclick*="'${q(id)}'"]{box-shadow:inset 3px 0 0 var(--md-p)}`).join('');
+  Object.values(X().users()).forEach(u=>{const c=u.premiumStyle?.nameColor;
+    if(/^#[0-9a-f]{6}$/i.test(c||'')&&window.hgIsPremium(u.badges))out+=`span[onclick="openUserProfile('${q(u.id)}')"]{color:${c}!important}`});
+  if(css.textContent!==out)css.textContent=out;
+}
+setInterval(paint,2000);
+})();</script>
+<style id="hgScrollRows">
+#chatFilterTabs,#settingsTabs,.overflow-x-auto,div:has(>#adminTabUsers),div:has(>[id^="ccTab"]){flex-wrap:nowrap;overflow-x:auto!important;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
+#chatFilterTabs>*,.overflow-x-auto>button,#settingsTabs>button,[id^="adminTab"],[id^="ccTab"]{flex:0 0 auto!important;white-space:nowrap}
+</style>
+<script id="hgScroll">(function(){
+/* листание строк: колесо и перетаскивание мышью; на телефоне пальцем */
+const row=t=>{for(let e=t;e&&e!==document.body;e=e.parentElement)if(e.scrollWidth>e.clientWidth+1&&/auto|scroll/.test(getComputedStyle(e).overflowX)&&!/auto|scroll/.test(e.scrollHeight>e.clientHeight+1?getComputedStyle(e).overflowY:''))return e;return null};
+addEventListener('wheel',e=>{if(e.ctrlKey||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;const r=row(e.target);if(r){r.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});
+let d=null,moved=false;
+addEventListener('pointerdown',e=>{moved=false;if(e.pointerType!=='mouse'||e.button||e.target.closest('input,textarea,select'))return;const r=row(e.target);if(r)d={r,x:e.clientX,left:r.scrollLeft}},true);
+addEventListener('pointermove',e=>{if(!d)return;if(!e.buttons){d=null;return}const dx=e.clientX-d.x;if(Math.abs(dx)>5)moved=true;if(moved)d.r.scrollLeft=d.left-dx},true);
+addEventListener('pointerup',()=>d=null,true);
+addEventListener('click',e=>{if(moved){e.stopPropagation();e.preventDefault();moved=false}},true);
+['touchstart','touchend'].forEach(n=>document.addEventListener(n,e=>{if(row(e.target))e.stopPropagation()},{capture:true,passive:true}));
+})();</script>
+<script id="hgFolderEditor">
+window.hgEditFolders=function(){
+  const X=window.hgx,chats=X.chats(),list=(X.settings().chatFolders||[]).map(f=>({...f,chats:[...f.chats]}));
+  let open=null;
+  const d=document.createElement('div');
+  d.style.cssText='position:fixed;inset:0;z-index:430;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.5)';
+  const el=(tag,text,css)=>{const n=document.createElement(tag);n.textContent=text||'';n.style.cssText=css||'';return n};
+  const btn=(text,label,fn,css)=>{const b=el('button',text,'padding:8px 10px;'+(css||''));b.type='button';b.title=label;b.setAttribute('aria-label',label);b.onclick=fn;return b};
+  const card=el('div','','width:min(400px,100%);max-height:85vh;overflow-y:auto;padding:18px;border-radius:24px;background:var(--md-s3);color:var(--md-os)');
+  d.appendChild(card);
+  function draw(){
+    const top=card.scrollTop;card.textContent='';card.appendChild(el('b','Папки'));
+    list.forEach((f,i)=>{
+      const line=el('div','','display:flex;align-items:center;gap:2px;margin-top:10px');
+      const name=el('input','','flex:1;min-width:0;padding:8px 10px;border-radius:12px;border:1px solid var(--md-ol);background:transparent;color:inherit');
+      name.value=f.name;name.maxLength=20;name.oninput=()=>f.name=name.value;
+      const move=to=>{if(to<0||to>=list.length)return;list.splice(i,1);list.splice(to,0,f);draw()};
+      line.append(name,btn('','Поднять',()=>move(i-1)),btn('','Опустить',()=>move(i+1)),btn('','Удалить папку',()=>{list.splice(i,1);draw()},'color:var(--md-er)'));
+      card.append(line,btn((open===f.id?'▾ ':'▸ ')+'Чаты в папке: '+f.chats.filter(id=>chats.some(c=>c.id===id)).length,'Выбрать чаты',()=>{open=open===f.id?null:f.id;draw()},'font-size:12px;color:var(--md-p)'));
+      if(open===f.id)chats.forEach(c=>{
+        const l=el('label','','display:flex;gap:10px;padding:6px 10px');const box=el('input');box.type='checkbox';box.checked=f.chats.includes(c.id);
+        box.onchange=()=>{f.chats=box.checked?[...f.chats,c.id]:f.chats.filter(x=>x!==c.id);draw()};
+        l.append(box,el('span',c.title));card.appendChild(l);
+      });
     });
-    const bnHtml = window.renderUserBannerBoxHtml
-      ? window.renderUserBannerBoxHtml(previewUser, 'h-20')
-      : `<div class="h-20 w-full" style="background-color:${th.bannerBg}"></div>`;
-    const nameStyled = nameColor
-      ? `<span style="color:${nameColor};font-weight:700">${esc(u.displayName || 'Имя')}</span>`
-      : (grad ? `<span class="hg-pn hg-pn-${grad}">${esc(u.displayName || 'Имя')}</span>` : `<span style="font-weight:700">${esc(u.displayName || 'Имя')}</span>`);
-    const initials = esc(u.initials || 'HG');
-    const avInner = (u.avatarUrl && /^(data:image\/|https?:\/\/)/i.test(u.avatarUrl))
-      ? `<img src="${esc(u.avatarUrl)}" class="w-full h-full object-cover" />`
-      : initials;
-
-    box.style.backgroundColor = th.cardBg;
-    box.style.borderColor = th.border;
-    box.innerHTML = `
-      ${bnHtml}
-      <div style="padding:0 14px 14px; position:relative;">
-        <div style="width:52px;height:52px;border-radius:999px;margin-top:-26px;background:#4f46e5;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;overflow:hidden;border:3px solid ${th.cardBg};${rg}">${avInner}</div>
-        <div style="margin-top:6px;font-size:15px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:#fff;">
-          ${nameStyled}
-          ${emoji ? `<span>${esc(emoji)}</span>` : ''}
-          <span class="hg-prem-badge">✦</span>
-        </div>
-        <div style="font-size:11px;color:#949ba4;">${esc(u.username || '@user')}</div>
-        ${profileBadgeText ? `<div style="margin-top:6px;"><span style="display:inline-block;padding:2px 10px;border-radius:999px;font-size:11px;font-weight:700;background:${th.badgeBg};color:${th.badgeText};">✦ ${esc(profileBadgeText)}</span></div>` : ''}
-      </div>
-    `;
-
-    el.querySelectorAll('[data-theme]').forEach(x => x.classList.toggle('on', x.dataset.theme === cardTheme));
-    el.querySelectorAll('[data-ring]').forEach(x => x.classList.toggle('on', x.dataset.ring === avatarRing));
-    el.querySelectorAll('[data-bpreset]').forEach(x => x.classList.toggle('on', x.dataset.bpreset === bannerPreset));
-    el.querySelectorAll('[data-ncol]').forEach(x => x.classList.toggle('on', x.dataset.ncol === nameColor));
-    el.querySelectorAll('[data-e]').forEach(x => x.classList.toggle('on', x.dataset.e === emoji));
+    const foot=el('div','','display:flex;justify-content:flex-end;gap:8px;margin-top:14px');
+    foot.append(btn('Отмена','Отмена',()=>d.remove()),btn('Сохранить','Сохранить',()=>{
+      X.settings().chatFolders=list.map(f=>({...f,name:f.name.trim()||'Папка'}));d.remove();
+      const cur=X.filter();X.save();X.setFilter(cur.startsWith('f:')&&!list.some(f=>'f:'+f.id===cur)?'all':cur);
+    },'font-weight:700;color:var(--md-p)'));
+    card.appendChild(foot);card.scrollTop=top;
+  }
+  draw();document.body.appendChild(d);
+};
+</script>
+<script id="hgFun">(function(){
+const EMOJI=['😎','🔥','👑','💎','🚀','⚡','🌙','🎮','🎧','❤️','🐱','🍀'];
+const GRAD={fire:'#f97316,#ef4444,#facc15,#f97316',ocean:'#22d3ee,#6366f1,#34d399,#22d3ee',neon:'#e879f9,#22d3ee,#a3e635,#e879f9',gold:'#b45309,#fde68a,#f59e0b,#b45309'};
+const prem=()=>!!window.__hg?.isPremium()||!!window.hgIsPremium?.(window.__hg?.user()?.badges);
+const need=()=>{if(prem())return false;window.showToast('Эта функция доступна в Premium','error');window.openPremium();return true};
+const css=document.createElement('style');
+function paint(){
+  const X=window.hgx;if(!X)return;if(!css.isConnected)document.head.appendChild(css);
+  let out='@keyframes hgShine{to{background-position:300% 0}}';
+  Object.values(X.users()).forEach(u=>{
+    if(!window.hgIsPremium(u.badges))return;const st=u.premiumStyle||{},s=`span[onclick="openUserProfile('${String(u.id).replace(/[^\w-]/g,'')}')"]`;
+    if(GRAD[st.grad])out+=`${s}{background:linear-gradient(90deg,${GRAD[st.grad]}) 0 0/300% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:hgShine 4s linear infinite}${s} .hg-pn-em{-webkit-text-fill-color:#fff}`;
+    if(EMOJI.includes(st.emoji))out+=`${s}:not(:has(.hg-pn-em))::after{content:" ${st.emoji}";-webkit-text-fill-color:#fff}`;
+  });
+  if(css.textContent!==out)css.textContent=out;
+}
+setInterval(paint,2000);
+function sheet(){
+  const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:430;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.5)';
+  d.onclick=e=>{if(e.target===d)d.remove()};document.body.appendChild(d);return d;
+}
+window.hgSearchAll=function(){
+  if(need())return;$p();const d=sheet();
+  d.innerHTML='<div style="width:min(440px,100%);max-height:85vh;display:flex;flex-direction:column;padding:16px;border-radius:24px;background:var(--md-s3);color:var(--md-os)"><input placeholder="Поиск по всем чатам" style="padding:10px 12px;border-radius:12px;border:1px solid var(--md-ol);background:transparent;color:inherit"><div style="overflow-y:auto;margin-top:8px"></div></div>';
+  const i=d.querySelector('input'),out=d.querySelector('input+div');i.focus();
+  i.oninput=()=>{
+    const q=i.value.trim().toLowerCase();out.textContent='';if(q.length<2)return;
+    const titles=new Map(window.hgx.chats().map(c=>[c.id,c.title]));
+    const found=window.hgx.messages().filter(m=>titles.has(m.chatId)&&String(m.text||'').toLowerCase().includes(q)).slice(-50).reverse();
+    if(!found.length)out.textContent='Ничего не найдено';
+    found.forEach(m=>{const b=document.createElement('button');b.style.cssText='display:block;width:100%;text-align:left;padding:8px';
+      b.textContent=titles.get(m.chatId)+': '+String(m.text).slice(0,120);
+      b.onclick=()=>{d.remove();window.selectChat(m.chatId);setTimeout(()=>window.scrollToMsg?.(m.id),300)};out.appendChild(b)});
   };
-  renderPreview();
-
-  window.__pmSaveNow = async function() {
-    const saveBtn = $('pmSaveBtn');
-    if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = 'Сохранение...'; }
-    const curBadgeTxt = $('pmBadgeTxt') ? $('pmBadgeTxt').value : profileBadgeText;
-    const curEmojiTxt = $('pmEmoji') ? $('pmEmoji').value.trim() : emoji;
-    const payload = { grad, nameColor, emoji: curEmojiTxt, cardTheme, avatarRing, profileBadgeText: curBadgeTxt, bannerPreset };
-    const curU = (H() && H().user()) || u;
-    if (curU && curU.id) {
-      curU.premiumStyle = payload;
-      try { localStorage.setItem('hg_prem_style_' + curU.id, JSON.stringify(payload)); } catch (e) {}
-      if (typeof window.dbUpdate === 'function') {
-        try { await window.dbUpdate('hg_users', curU.id, { premiumStyle: payload }); } catch (e) {}
-      }
-    }
-    if (H() && H().saveStyle) {
-      try { await H().saveStyle(payload); } catch (e) {}
-    }
-    if (window.showToast) window.showToast('Настройки Premium сохранены!', 'success');
-    el.remove();
+};
+const $p=()=>document.getElementById('pmModal')?.remove();
+window.hgExport=function(chatId){
+  if(need())return;
+  const title=window.hgx.chats().find(c=>c.id===chatId)?.title||'chat',users=window.hgx.users();
+  const text=window.hgx.messages().filter(m=>m.chatId===chatId&&!m.destroyAt).map(m=>`[${new Date(m.timestamp).toLocaleString('ru-RU')}] ${users[m.senderId]?.displayName||'Пользователь'}: ${m.text||'(вложение)'}`).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+text],{type:'text/plain'}));a.download=title.replace(/[\\/:*?"<>|]/g,'_')+'.txt';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+};
+window.hgStyleControls=function(on){
+  if(!on)return'';const chip=(attr,v,label,css)=>`<button type="button" data-st="${attr}" data-v="${v}" style="min-width:34px;height:34px;padding:0 10px;border-radius:999px;border:1px solid var(--md-olv);${css||''}">${label}</button>`;
+  const row=(t,h)=>`<div style="margin-top:12px">${t}<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">${h}</div></div>`;
+  return row('Цвет имени',['#f87171','#fbbf24','#4ade80','#38bdf8','#a78bfa','#f472b6'].map(c=>chip('nameColor',c,'','background:'+c)).join('')+chip('nameColor','','Убрать цвет'))
+   +row('Переливающийся ник',Object.entries(GRAD).map(([k,g])=>chip('grad',k,'',`width:56px;background:linear-gradient(90deg,${g})`)).join('')+chip('grad','','Выключить'))
+   +row('Эмодзи-статус',EMOJI.map(e=>chip('emoji',e,e)).join('')+chip('emoji','','Без статуса'));
+};
+/* меню с тремя полосками убрано: его пункты живут в настройках */
+let moved=false;
+function moveDrawer(){
+  const tabs=document.getElementById('settingsTabs'),nav=document.querySelector('#mainDrawer nav');
+  if(moved||!tabs||!nav)return;moved=true;
+  const more=document.createElement('div');more.id='hgMore';more.dataset.keep='1';
+  const acc=document.getElementById('androidAccountSwitcher');if(acc)more.appendChild(acc);
+  nav.querySelectorAll('a,button').forEach(b=>{if(!b.querySelector('svg,span'))b.prepend(window.HGIcon(10)+'')});
+  more.appendChild(nav);tabs.appendChild(more);
+  more.addEventListener('click',e=>{if(e.target.closest('button,a'))window.closeSettingsModal?.()},true);
+  const refresh=window.openDrawer;window.openDrawer=()=>window.openSettingsModal('profile');
+  const open=window.openSettingsModal;
+  window.openSettingsModal=function(t){const r=open.apply(this,arguments);refresh?.();window.closeDrawer?.();return r};
+}
+setTimeout(moveDrawer,1800);
+})();</script>
+<style>[onclick="openDrawer()"],#mainDrawer,#drawerOverlay{display:none!important}
+#hgMore,#hgMore>nav{display:contents}#hgMore button,#hgMore a{width:auto!important;flex:0 0 auto;white-space:nowrap;font-size:12px}
+#androidAccountSwitcher{flex:0 0 auto}@media(min-width:768px){#androidAccountSwitcher{display:none}}</style>
+<script id="hgIcons">(function(){
+const P=["M6 6l12 12M18 6L6 18", "M5 12.5l4.5 4.5L19 7.5", "M12 2.8l2.3 1.9 3-.1 1 2.8 2.5 1.7-.8 2.9.8 2.9-2.5 1.7-1 2.8-3-.1L12 21.2l-2.3-1.9-3 .1-1-2.8-2.5-1.7.8-2.9-.8-2.9 2.5-1.7 1-2.8 3 .1zM8.5 12.2l2.5 2.5 4.5-4.7", "M4 10v4a1 1 0 001 1h2l9 4V5L7 9H5a1 1 0 00-1 1zM19.5 9.5v5M7.2 15l1.2 4.5h2.6l-1-3.7", "M12 3a3 3 0 00-3 3v6a3 3 0 006 0V6a3 3 0 00-3-3zM6 11a6 6 0 0012 0M12 17v4M9 21h6", "M4 20h16M7 20v-7M12 20V5M17 20v-10", "M5 5h14a2 2 0 012 2v8a2 2 0 01-2 2h-7l-4 3.5V17H5a2 2 0 01-2-2V7a2 2 0 012-2z", "M12 3a9 9 0 100 18 9 9 0 000-18zM5.6 5.6l12.8 12.8", "M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 9.5l4 5M20 9.5l-4 5", "M5 4h14a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2zM8.5 9.5a1.2 1.2 0 100 .01M3 17l5-5 4 4 3-3 6 6", "M7 3h7l5 5v11a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2zM14 3v5h5M9 13h6M9 17h6", "M8.5 7L3.5 12l5 5M15.5 7l5 5-5 5M13.5 5l-3 14", "M4 5h16a1 1 0 011 1v12a1 1 0 01-1 1H4a1 1 0 01-1-1V6a1 1 0 011-1zM9 11.5a2 2 0 100 .01M5.8 16.5a3.3 3.3 0 016.4 0M14.5 10h4M14.5 14h4", "M12 21a8 8 0 100-16 8 8 0 000 16zM12 9v4l2.5 2M9.5 2.5h5", "M7 11V8a5 5 0 0110 0v3M6 11h12a1 1 0 011 1v7a1 1 0 01-1 1H6a1 1 0 01-1-1v-7a1 1 0 011-1zM12 15v2", "M12 3a9 9 0 100 18 9 9 0 000-18zM5.6 5.6l12.8 12.8", "M6.6 3.5h2.8l1.5 4-1.9 1.3a11 11 0 005.2 5.2l1.3-1.9 4 1.5v2.8a2 2 0 01-2.2 2A15.5 15.5 0 014.6 5.7a2 2 0 012-2.2z", "M4 6.5h9a2 2 0 012 2v7a2 2 0 01-2 2H4a2 2 0 01-2-2v-7a2 2 0 012-2zM15 11l6-3.5v9L15 13", "M4 4.5h16a1 1 0 011 1v10a1 1 0 01-1 1H4a1 1 0 01-1-1v-10a1 1 0 011-1zM8 20h8M12 16.5V20", "M4 9V5a1 1 0 011-1h4M15 4h4a1 1 0 011 1v4M20 15v4a1 1 0 01-1 1h-4M9 20H5a1 1 0 01-1-1v-4", "M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM18.5 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z", "M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9 6.8 19.7l1-5.9-4.3-4.1 5.9-.8z", "M9 3.5h6M10 3.5l-.5 6-3 3.5h11l-3-3.5-.5-6M12 13v7.5", "M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM12 9.5a2.5 2.5 0 100 5 2.5 2.5 0 000-5z", "M6 16.5V11a6 6 0 0112 0v5.5l1.5 2h-15zM10 21h4", "M9 5.4A6 6 0 0118 11v4M6 9v7.5l-1.5 2h12M10 21h4M4 4l16 16", "M12 4l9.5 16.5h-19zM12 10v4.5M12 17.5v.01", "M7 8h13M16 4l4 4-4 4M17 16H4M8 12l-4 4 4 4", "M4 20h4L19 9a2.1 2.1 0 00-3-3L5 17zM14 8l3 3", "M8 6h8a2 2 0 012 2v8a2 2 0 01-2 2H8a2 2 0 01-2-2V8a2 2 0 012-2z", "M7 18a4 4 0 01-.5-8 5.5 5.5 0 0110.7-1A4.5 4.5 0 0117 18z", "M4 14h16v5a1 1 0 01-1 1H5a1 1 0 01-1-1zM4 14l2.5-8h11L20 14M16.5 17.5h.01M13.5 17.5h.01", "M12 3l8 3v5.5c0 4.7-3.2 8.2-8 9.5-4.8-1.3-8-4.8-8-9.5V6zM8.7 12l2.4 2.4 4.2-4.4", "M4 7h16M9.5 7V4.5h5V7M6.5 7l.8 12.5a1 1 0 00.9.9h7.6a1 1 0 00.9-.9L17.5 7M10 11v6M14 11v6", "M20 11.5l-8 8a5 5 0 01-7-7l8.5-8.5a3.3 3.3 0 014.7 4.7L9.7 17.2a1.7 1.7 0 01-2.4-2.4l7.5-7.5", "M5 4h11a2 2 0 012 2v14H7a2 2 0 01-2-2zM18 9h2v9a2 2 0 01-2 2M8.5 8.5h6M8.5 12h6M8.5 15.5h4", "M3.5 7.5L12 3l8.5 4.5v9L12 21l-8.5-4.5zM3.5 7.5L12 12l8.5-4.5M12 12v9", "M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c2.5 2.6 3.5 5.6 3.5 9s-1 6.4-3.5 9c-2.5-2.6-3.5-5.6-3.5-9s1-6.4 3.5-9z", "M15 5l-7 7 7 7", "M5 12h14M13 6l6 6-6 6", "M12 19V5M6 11l6-6 6 6", "M12 5v14M6 13l6 6 6-6", "M12 4v11M7 11l5 5 5-5M5 20h14", "M7 17L17 7M9 7h8v8", "M9.5 6L4 11.5 9.5 17M4 11.5h9a7 7 0 017 7V19", "M14.5 6l5.5 5.5-5.5 5.5M20 11.5h-9a7 7 0 00-7 7V19", "M19.5 12a7.5 7.5 0 11-2.3-5.4M19.5 4.5v4.5H15", "M21 5.5H9L3 12l6 6.5h12a1 1 0 001-1v-11a1 1 0 00-1-1zM12 9.5l5 5M17 9.5l-5 5", "M9 5v14M15 5v14", "M12 3c3.3 2 5 5.5 4.5 10.5L12 18l-4.5-4.5C7 8.5 8.7 5 12 3zM12 9.5a1.5 1.5 0 100 .01M7.5 13.5L4.5 15l1 3.5 3-1.5M16.5 13.5l3 1.5-1 3.5-3-1.5M12 18v3", "M13 3L5 13.5h6L10 21l8-10.5h-6z", "M12 3c.5 3.5 4.5 5 4.5 10a4.5 4.5 0 01-9 0c0-1.8.8-3 2-4 .2 1.4.8 2.2 1.8 2.5C11 9 11 6 12 3z", "M6 8h12a4 4 0 014 4v3a2 2 0 01-3.5 1.3L16 14H8l-2.5 2.3A2 2 0 012 15v-3a4 4 0 014-4zM8 10v3M6.5 11.5h3M16 11h.01M18 12.5h.01", "M9 18V6l11-2v12M9 18a3 3 0 11-6 0 3 3 0 016 0zM20 16a3 3 0 11-6 0 3 3 0 016 0z", "M5 5h14a1 1 0 011 1v9H4V6a1 1 0 011-1zM2 19h20", "M12 3a9 9 0 100 18c1.5 0 2-1 1.5-2-.5-1 0-2 1.5-2h2a3 3 0 003-3c0-6-4-11-8-11zM7.5 11h.01M10 7.5h.01M15 7.5h.01", "M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2zM4 19a2 2 0 012-2h13"],re=/[\uE000-\uE0FF]/;
+const svg=ch=>{const n=document.createElementNS('http://www.w3.org/2000/svg','svg');n.setAttribute('viewBox','0 0 24 24');n.setAttribute('class','hg-ic');n.setAttribute('aria-hidden','true');const p=document.createElementNS(n.namespaceURI,'path');p.setAttribute('d',P[ch.charCodeAt(0)-57344]||'');n.appendChild(p);return n};
+function text(t){
+  let v=t.nodeValue;const el=t.parentElement;if(!el||/^(SCRIPT|STYLE|TEXTAREA|OPTION)$/.test(el.nodeName))return;
+  const a={'💬':6,'📢':3,'🌐':37,'★':21,'🚀':49,'⚡':50,'🔥':51,'🎮':52,'🎵':53,'💻':54,'🌍':37,'🎨':55,'📚':56,'🛡️':32,'🛡':32}[v.trim()];
+  if(a!==undefined&&el.nodeName!=='BUTTON'&&(/rounded-(full|2xl)/.test(el.getAttribute('class')||'')||(/overflow-hidden/.test(el.getAttribute('class')||'')&&/rounded-/.test(el.getAttribute('class')||''))||el.id==='chatHeaderAvatar'))v=String.fromCharCode(57344+a);
+  if(!re.test(v))return;
+  const f=document.createDocumentFragment();v.split(/([\uE000-\uE0FF])/).forEach(s=>{if(s)f.appendChild(re.test(s)?svg(s):document.createTextNode(s))});t.replaceWith(f);
+}
+function walk(n){if(n.nodeType===3)return text(n);if(n.nodeType!==1)return;const w=document.createTreeWalker(n,4),all=[];while(w.nextNode())all.push(w.currentNode);all.forEach(text)}
+function start(){walk(document.body);new MutationObserver(m=>m.forEach(r=>r.type==='characterData'?text(r.target):r.addedNodes.forEach(walk))).observe(document.body,{childList:true,subtree:true,characterData:true})}
+window.HGIcon=k=>String.fromCharCode(57344+k);
+document.readyState==='loading'?document.addEventListener('DOMContentLoaded',start):start();
+})();</script>
+<style>.hg-ic{width:1.15em;height:1.15em;display:inline-block;vertical-align:-.2em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;pointer-events:none}
+#sidebarUserSubtitle{display:none!important}
+div:has(>#sidebarUserSubtitle){flex:1;text-align:center;padding-left:40px}
+#hgMore button,#hgMore a{display:flex!important;align-items:center;justify-content:flex-start;gap:10px;padding:10px 12px!important;font-weight:600;text-align:left}
+#hgMore button>span,#hgMore button>svg,#hgMore a>span,#hgMore a>svg{width:16px!important;height:16px;flex:none;display:inline-flex;align-items:center;justify-content:center;margin:0}
+@media(min-width:640px){#settingsTabs{overflow-x:hidden!important;overflow-y:auto}#settingsTabs>button,#hgMore button,#hgMore a{width:100%!important;white-space:normal;flex:0 0 auto}}</style>
+<script id="premiumUi">(function(){
+const $=id=>document.getElementById(id),H=()=>window.__hg;
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const day=t=>new Date(Number(t)).toLocaleDateString('ru-RU');
+let info=null,plan='',error='';
+const box='border:1px solid var(--md-olv);border-radius:16px;padding:14px;margin-top:12px';
+const btn='width:100%;padding:12px;border:0;border-radius:999px;background:var(--md-p);color:var(--md-op);font-weight:700;margin-top:10px';
+function view(){
+  const u=(H()&&H().user())||{},b=u.badges||{},on=!!window.hgIsPremium?.(b);
+  const f=info?.free||{folders:2,pins:3,templates:3},p=info?.prem||{folders:20,pins:20,templates:50};
+  const rows=[['Папки чатов',f.folders,p.folders],['Закреплённые чаты',f.pins,p.pins],['Невидимка и скрытое время визита','—',''],['Исчезающие сообщения','—',''],['Анимированные аватар и баннер','—',''],['Цвет и переливающийся ник, видны всем','—',''],['Эмодзи-статус у имени','—',''],['Поиск по всем чатам','—',''],['Сохранение переписки в файл','—','']];
+  const pending=(info?.mine||[]).find(r=>r.status==='pending'),last=(info?.mine||[])[0];
+  let req;
+  if(!info)req=`<div style="${box}">${error?esc(error):'Загружаем тарифы…'}</div>`;
+  else if(pending)req=`<div style="${box}"><b>Заявка на проверке</b><div>Отправлена ${day(pending.created_at)}, срок ${esc(pending.days)} дн.</div><button type="button" data-act="cancel" style="${btn}">Отозвать заявку</button></div>`;
+  else req=`${last?.status==='rejected'?`<div style="${box}">Прошлая заявка отклонена${last.reason?': '+esc(last.reason):''}</div>`:''}
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">${(info.plans||[]).map(x=>`<button type="button" class="m3chip ${plan===x.key?'on':''}" data-id="${esc(x.key)}">${esc(x.title)}${x.price?', '+esc(x.price):''}</button>`).join('')}</div>
+    ${info.payText?`<div style="${box};white-space:pre-wrap">${esc(info.payText)}</div>`:''}
+    <textarea id="pmNote" rows="3" maxlength="400" placeholder="Как оплатили: имя отправителя или номер перевода" style="${box};width:100%;background:transparent;color:inherit"></textarea>
+    <button type="button" data-act="send" style="${btn}">${on?'Продлить':'Отправить заявку'}</button>`;
+  return `<div class="pm-card" style="display:block;width:min(440px,100%);max-height:90vh;overflow:auto;background:var(--md-s2);color:var(--md-os);border-radius:28px;padding:20px;font-size:13px">
+    <div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:19px;font-weight:800">HYPERMES Premium</div><button type="button" data-act="close" aria-label="Закрыть" style="font-size:24px;padding:0 8px">×</button></div>
+    <div style="color:var(--md-osv)">${on?(b.premiumUntil?'Активен до '+day(b.premiumUntil):'Активен навсегда'):'Подписка не активна'}</div>
+    <table style="width:100%;margin-top:12px;border-collapse:collapse"><tr><th></th><th style="padding:4px 8px">Обычный</th><th>Premium</th></tr>
+    ${rows.map(r=>`<tr style="border-top:1px solid var(--md-olv)"><td style="padding:8px 0">${r[0]}</td><td style="text-align:center">${r[1]}</td><td style="text-align:center;font-weight:700;color:var(--md-p)">${r[2]}</td></tr>`).join('')}</table>
+    ${window.hgStyleControls(on)}<button type="button" data-act="search" style="${btn}">Поиск по всем чатам</button>
+    <div style="margin-top:12px;color:var(--md-osv)">Закрепить чат или добавить в папку: правый клик по чату, на телефоне долгое нажатие. Новая папка: «＋ Папка» над списком чатов.</div>
+    ${req}</div>`;
+}
+const draw=()=>{const m=$('pmModal');if(m)window.HGDom.morph(m,view())};
+async function load(){
+  try{info=await window.hgApi.premiumInfo();plan=plan||info.plans?.[0]?.key||'';error=''}
+  catch(e){error='Не удалось загрузить тарифы. Проверьте сеть и откройте окно снова.'}
+  draw();
+}
+window.openPremium=function(){
+  $('pmModal')?.remove();
+  const m=document.createElement('div');m.id='pmModal';
+  m.style.cssText='position:fixed;inset:0;z-index:420;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(0,0,0,.5)';
+  document.body.appendChild(m);draw();load();
+  m.onclick=async e=>{
+    const t=e.target.closest('button'),act=t?.dataset.act;
+    if(e.target===m||act==='close')return m.remove();
+    if(t?.dataset.id){plan=t.dataset.id;return draw()}
+    if(t?.dataset.st){await H().saveStyle({[t.dataset.st]:t.dataset.v});return window.showToast('Сохранено','success')}
+    if(act==='search')return window.hgSearchAll();
+    if(!act||t.disabled)return;
+    const note=($('pmNote')?.value||'').trim();
+    if(act==='send'&&note.length<3)return window.showToast('Напишите, как вы оплатили (минимум 3 символа)','error');
+    t.disabled=true;
+    try{
+      if(act==='send')await window.hgApi.premiumRequest(plan,note);else await window.hgApi.premiumCancel();
+      window.showToast(act==='send'?'Заявка отправлена':'Заявка отозвана','success');await load();
+    }catch(err){window.showToast(err?.message||'Не получилось, попробуйте ещё раз','error')}
+    t.disabled=false;
   };
-
-  el.onclick = async e => {
-    if (e.target === el || e.target.closest('#pmClose') || e.target.closest('#pmTopX')) return el.remove();
-    const thBtn = e.target.closest('[data-theme]');
-    if (thBtn) { cardTheme = thBtn.dataset.theme; renderPreview(); return; }
-    const rgBtn = e.target.closest('[data-ring]');
-    if (rgBtn) { avatarRing = rgBtn.dataset.ring; renderPreview(); return; }
-    const bpBtn = e.target.closest('[data-bpreset]');
-    if (bpBtn) { bannerPreset = bpBtn.dataset.bpreset; renderPreview(); return; }
-    const ncBtn = e.target.closest('[data-ncol]');
-    if (ncBtn) { nameColor = ncBtn.dataset.ncol; grad = ''; renderPreview(); return; }
-    const emBtn = e.target.closest('[data-e]');
-    if (emBtn) { emoji = emBtn.dataset.e; if ($('pmEmoji')) $('pmEmoji').value = emoji; renderPreview(); return; }
-    if (e.target.closest('#pmSaveBtn')) {
-      await window.__pmSaveNow();
-    }
-  };
-  const inpEm = $('pmEmoji');
-  if (inpEm) inpEm.oninput = () => { emoji = inpEm.value.trim(); renderPreview(); };
-  const inpBadge = $('pmBadgeTxt');
-  if (inpBadge) inpBadge.oninput = () => { profileBadgeText = inpBadge.value.slice(0, 24); renderPreview(); };
-  const inpCol = $('pmCustomCol');
-  if (inpCol) inpCol.oninput = () => { nameColor = inpCol.value; grad = ''; renderPreview(); };
 };
 
 function drawer() {
@@ -9192,7 +9327,7 @@ setInterval(drawer, 1500);
           <h3 id="hgM3DialogTitle" class="text-lg font-semibold leading-snug">Заголовок</h3>
           <p id="hgM3DialogDesc" class="hidden text-xs mt-1 leading-relaxed"></p>
         </div>
-        <button type="button" onclick="closeHgM3Dialog(null)" class="w-8 h-8 rounded-full flex items-center justify-center text-xs opacity-75 hover:opacity-100">✕</button>
+        <button type="button" onclick="closeHgM3Dialog(null)" class="w-8 h-8 rounded-full flex items-center justify-center text-xs opacity-75 hover:opacity-100"></button>
       </div>
       <div id="hgM3DialogInputWrap" class="hidden">
         <textarea id="hgM3DialogTextarea" rows="5" class="w-full p-3.5 text-sm font-mono resize-y focus:outline-none"></textarea>
@@ -10004,7 +10139,7 @@ setInterval(drawer, 1500);
 </style>
 
 <div id="hgDropOverlay">
-  <div style="font-size:36px;">📎</div>
+  <div style="font-size:36px;"></div>
   <div style="font-weight:800;font-size:16px;">Отпустите файл, чтобы отправить в чат</div>
   <div style="font-size:12px;color:#949ba4;">Поддерживаются фото, видео и документы</div>
 </div>
@@ -10140,16 +10275,16 @@ setInterval(drawer, 1500);
     if (!list) return;
     const query = (q || '').trim().toLowerCase();
     const items = [
-      { label: '📰 Лента постов HYPERMES', sub: 'Открыть общую ленту', run: () => window.openFeedView && window.openFeedView() },
-      { label: '★ Избранное', sub: 'Личные заметки', run: () => window.openSavedMessagesChat && window.openSavedMessagesChat() },
-      { label: '⚙️ Настройки', sub: 'Профиль, оформление, приватность', run: () => window.openSettingsModal && window.openSettingsModal('profile') }
+      { label: 'Лента постов HYPERMES', sub: 'Открыть общую ленту', run: () => window.openFeedView && window.openFeedView() },
+      { label: 'Избранное', sub: 'Личные заметки', run: () => window.openSavedMessagesChat && window.openSavedMessagesChat() },
+      { label: 'Настройки', sub: 'Профиль, оформление, приватность', run: () => window.openSettingsModal && window.openSettingsModal('profile') }
     ];
 
     document.querySelectorAll('#chatList .hg-chat-row').forEach(row => {
       const title = row.querySelector('.font-semibold')?.textContent?.trim() || 'Чат';
       const sub = row.querySelector('.text-\[12px\]')?.textContent?.trim() || '';
       items.push({
-        label: '💬 ' + title,
+        label: '' + title,
         sub,
         run: () => row.click()
       });
@@ -10320,7 +10455,7 @@ setInterval(drawer, 1500);
         <h3 class="font-display font-bold text-base">Галерея и вложения чата</h3>
         <div id="hgGallerySub" class="text-[11px] text-slate-500 dark:text-[#8d887c]">Все материалы текущего диалога</div>
       </div>
-      <button type="button" onclick="window.closeChatGallery()" class="p-2 rounded-xl hover:bg-slate-200/70 dark:hover:bg-[#2a2724] text-sm">✕</button>
+      <button type="button" onclick="window.closeChatGallery()" class="p-2 rounded-xl hover:bg-slate-200/70 dark:hover:bg-[#2a2724] text-sm"></button>
     </div>
     <div class="px-4 pt-2.5 pb-2 border-b border-slate-200 dark:border-[#2e2b28] flex gap-1.5 flex-shrink-0 overflow-x-auto">
       <button type="button" id="galTab_media" onclick="window.openChatGallery('media')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold hg-accent-bg text-white transition"><svg class="w-4 h-4 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.5"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 15l-4.5-4.5a2 2 0 00-2.828 0L6 18"/></svg><span>Медиа</span></button>
@@ -10340,11 +10475,11 @@ setInterval(drawer, 1500);
       <div id="hgWinQrSender" class="text-xs font-bold truncate mt-0.5"></div>
       <div id="hgWinQrText" class="text-xs text-[#dbdee1] line-clamp-2 mt-0.5"></div>
     </div>
-    <button type="button" onclick="window.closeWinQuickReplyToast()" class="text-xs text-[#949ba4] hover:text-white px-1.5">✕</button>
+    <button type="button" onclick="window.closeWinQuickReplyToast()" class="text-xs text-[#949ba4] hover:text-white px-1.5"></button>
   </div>
   <form onsubmit="event.preventDefault(); window.submitWinQuickReply();" class="flex items-center gap-1.5">
     <input id="hgWinQrInput" type="text" placeholder="Ответить прямо отсюда..." class="flex-1 px-3 py-1.5 rounded-xl bg-[#141517] border border-white/10 text-xs text-white placeholder-[#949ba4] focus:outline-none" />
-    <button type="submit" class="px-3 py-1.5 rounded-xl hg-accent-bg text-white text-xs font-bold">→</button>
+    <button type="submit" class="px-3 py-1.5 rounded-xl hg-accent-bg text-white text-xs font-bold"></button>
   </form>
 </div>
 
@@ -10380,7 +10515,7 @@ setInterval(drawer, 1500);
       if (window.showToast) window.showToast('Чат возвращён из архива', 'success');
     } else {
       list.add(targetId);
-      if (window.showToast) window.showToast('Чат перемещён в архив 📦', 'info');
+      if (window.showToast) window.showToast('Чат перемещён в архив ', 'info');
     }
     localStorage.setItem(ARCHIVE_KEY, JSON.stringify(Array.from(list)));
     if (window.renderChatList) window.renderChatList();
@@ -10436,7 +10571,7 @@ setInterval(drawer, 1500);
         return `
           <div onclick="window.closeChatGallery(); ${m.fileAttachment ? `window.openMsgMediaById('${m.id}')` : `window.scrollToMsg('${m.id}')`}" class="p-3 rounded-xl bg-slate-100 dark:bg-[#262421] hover:bg-slate-200 dark:hover:bg-[#322f2b] flex items-center justify-between gap-3 cursor-pointer transition">
             <div class="flex items-center gap-3 min-w-0">
-              <span class="w-9 h-9 rounded-lg hg-accent-bg text-white flex items-center justify-center text-sm flex-shrink-0">📄</span>
+              <span class="w-9 h-9 rounded-lg hg-accent-bg text-white flex items-center justify-center text-sm flex-shrink-0"></span>
               <div class="min-w-0">
                 <div class="text-xs font-bold truncate">${name.replace(/</g,'&lt;')}</div>
                 <div class="text-[11px] text-slate-400">${size} • Нажмите для просмотра</div>
@@ -10545,7 +10680,7 @@ setInterval(drawer, 1500);
     listEl.innerHTML = list.map((src, idx) => `
       <div class="relative group aspect-square rounded-xl bg-black/25 p-1 flex items-center justify-center">
         <img src="${src}" alt="Sticker" onclick="window.sendStickerMsg && window.sendStickerMsg('${src}')" class="w-full h-full object-contain cursor-pointer rounded-lg" />
-        <button type="button" onclick="window.deleteCustomSticker(${idx})" class="hidden group-hover:flex absolute -top-1 -right-1 w-4 h-4 rounded-full bg-red-600 text-white text-[9px] items-center justify-center">✕</button>
+        <button type="button" onclick="window.deleteCustomSticker(${idx})" class="hidden group-hover:flex absolute -top-1 -right-1 w-4 h-4 rounded-full bg-red-600 text-white text-[9px] items-center justify-center"></button>
       </div>
     `).join('');
   };
@@ -10725,13 +10860,13 @@ setInterval(drawer, 1500);
   <div onclick="event.stopPropagation()" class="w-full max-w-md rounded-3xl bg-[#1a1917] border border-white/15 shadow-2xl overflow-hidden text-white">
     <div class="p-5 bg-gradient-to-r from-indigo-600/30 via-purple-600/20 to-transparent border-b border-white/10 flex items-center justify-between">
       <div class="flex items-center gap-3">
-        <div class="w-11 h-11 rounded-2xl hg-accent-bg flex items-center justify-center text-white font-display font-extrabold text-xl shadow-lg">↻</div>
+        <div class="w-11 h-11 rounded-2xl hg-accent-bg flex items-center justify-center text-white font-display font-extrabold text-xl shadow-lg"></div>
         <div>
           <h3 class="font-display font-bold text-lg leading-tight">Обновления HYPERMES</h3>
           <div class="text-xs text-[#949ba4] mt-0.5">Репозиторий: <span class="text-slate-200 font-medium">hypermesExe</span></div>
         </div>
       </div>
-      <button type="button" onclick="window.closeHgUpdateModal()" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/15 text-[#949ba4] hover:text-white flex items-center justify-center transition">✕</button>
+      <button type="button" onclick="window.closeHgUpdateModal()" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/15 text-[#949ba4] hover:text-white flex items-center justify-center transition"></button>
     </div>
 
     <div class="p-5 space-y-4">
@@ -10764,7 +10899,7 @@ setInterval(drawer, 1500);
           <svg class="w-4 h-4 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg><span>Перезапустить и обновить</span>
         </button>
         <button type="button" onclick="window.openReleasesPage && window.openReleasesPage()" class="py-2.5 px-3.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold text-slate-200 transition">
-          GitHub Releases ↗
+          GitHub Releases 
         </button>
       </div>
     </div>
@@ -10789,7 +10924,7 @@ setInterval(drawer, 1500);
   };
 
   window.openReleasesPage = function () {
-    const url = 'https://github.com/svyatoslavsemykin5553-sketch/hyperchatExe/releases';
+    const url = 'https://github.com/svyatoslavsemykin5553-sketch/hypermesExe/releases';
     if (window.hgDesktop && window.hgDesktop.openReleasesPage) {
       window.hgDesktop.openReleasesPage(url);
     } else {
@@ -11949,7 +12084,7 @@ body.hg-desktop-mini #bottomProfileBar>div{flex:none!important;padding:0!importa
       <div class="w-full max-w-md rounded-3xl ${isDark ? 'bg-[#1a1917] border-[#36322e] text-white' : 'bg-white border-slate-200 text-slate-900'} border p-5 space-y-3.5 shadow-2xl" onclick="event.stopPropagation()">
         <div class="flex items-center justify-between">
           <div class="font-display font-bold text-base">Фильтр по хэштегам</div>
-          <button type="button" onclick="document.getElementById('hgTagPickerModal')?.remove()" class="p-1.5 rounded-lg text-slate-400 hover:text-current">✕</button>
+          <button type="button" onclick="document.getElementById('hgTagPickerModal')?.remove()" class="p-1.5 rounded-lg text-slate-400 hover:text-current"></button>
         </div>
         <input id="hgTagSearchBox" type="search" placeholder="Поиск тега..." class="w-full px-3.5 py-2 rounded-xl ${isDark ? 'bg-[#262421] border-[#36322e] text-white' : 'bg-slate-100 border-slate-200 text-slate-900'} border text-xs focus:outline-none" />
         <div id="hgTagCheckList" class="max-h-56 overflow-y-auto custom-scroll space-y-1.5 pr-1"></div>
@@ -11969,7 +12104,7 @@ body.hg-desktop-mini #bottomProfileBar>div{flex:none!important;padding:0!importa
         return `
           <div data-tag-row="${tag}" class="flex items-center justify-between px-3 py-2 rounded-xl cursor-pointer transition ${checked ? 'hg-accent-soft border hg-accent-border' : (isDark ? 'bg-[#262421] hover:bg-[#322f2b]' : 'bg-slate-100 hover:bg-slate-200')}">
             <span class="text-xs font-bold hg-accent-text">#${tag}</span>
-            <span class="w-5 h-5 rounded flex items-center justify-center text-xs font-bold ${checked ? 'hg-accent-bg text-white' : 'border border-slate-400'}">${checked ? '✓' : ''}</span>
+            <span class="w-5 h-5 rounded flex items-center justify-center text-xs font-bold ${checked ? 'hg-accent-bg text-white' : 'border border-slate-400'}">${checked ? '' : ''}</span>
           </div>
         `;
       }).join('') : `<div class="text-xs text-slate-400 text-center py-4">Тегов пока нет</div>`;
@@ -12053,7 +12188,7 @@ body.hg-desktop-mini #bottomProfileBar>div{flex:none!important;padding:0!importa
 
     grid.innerHTML = participants.map(p => {
       const isMe = p.id === curId;
-      const micBadge = isMe && groupCallState?.muted ? '🔇 Выкл' : '🎤 В сети';
+      const micBadge = isMe && groupCallState?.muted ? ' Выкл' : ' В сети';
       return `
         <div class="p-3 rounded-2xl bg-[#262421] border border-white/10 flex flex-col items-center text-center gap-1.5">
           <div class="w-12 h-12 rounded-full hg-accent-bg text-white font-bold flex items-center justify-center text-sm">${(p.initials || p.displayName || 'HG').slice(0, 2).toUpperCase()}</div>
@@ -12213,5 +12348,443 @@ html:not(.dark){
 #chatList .hg-chat-row{gap:14px!important}
 #chatList .hg-chat-row>.rounded-full:first-child{border-radius:var(--hg-avatar-r)!important;font-weight:600!important;letter-spacing:0}
 #chatHeaderAvatar{border-radius:var(--hg-avatar-r)!important}
+</style>
+<style id="hgFeedTagsStyle">
+/* Панель фильтров ленты: темы и теги со счётчиками */
+.hg-feed-filter-pills{flex-direction:column;align-items:stretch;gap:8px;overflow:visible}
+.hg-ff-row{display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:1px}
+.hg-ff-row::-webkit-scrollbar{display:none}
+.hg-ff-label{flex:none;min-width:42px;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.6}
+.hg-ff-n{margin-left:6px;opacity:.6;font-weight:600}
+.hg-pill-chip.active .hg-ff-n{opacity:.9}
+.hg-ff-hint{font-size:11px;opacity:.6;white-space:nowrap}
+.hg-ff-status{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;opacity:.85}
+.hg-ff-reset{padding:4px 12px;border-radius:9999px;font-size:11px;font-weight:700;border:1px solid var(--hg-accent);color:var(--hg-accent);background:transparent;cursor:pointer}
+#feedContainer>header{height:auto!important;min-height:68px}
+</style>
+<script id="hgFeedTags">
+(function () {
+  const LS = window.localStorage;
+  const KEY = 'hg_feed_filter_v2', OLD = 'hg_feed_topic_tag_filter_v1';
+  const TOPICS = ['Общее', 'Технологии', 'Игры и RP', 'Жизнь и мысли', 'Новости', 'Юмор'];
+  let open = false;
+  const clean = t => String(t || '').trim().replace(/^#+/, '').toLowerCase();
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+  function load() {
+    try {
+      const s = JSON.parse(LS.getItem(KEY) || 'null');
+      if (s && typeof s === 'object') {
+        return { topics: Array.isArray(s.topics) ? s.topics.map(String) : [], tags: Array.isArray(s.tags) ? s.tags.map(clean).filter(Boolean) : [] };
+      }
+    } catch (e) {}
+    try { /* миграция со старого формата */
+      const o = JSON.parse(LS.getItem(OLD) || '{}');
+      if (o.mode === 'topics') return { topics: (o.topics || []).map(String), tags: [] };
+      if (o.mode === 'tags') return { topics: [], tags: (o.tags || []).map(clean).filter(Boolean) };
+    } catch (e) {}
+    return { topics: [], tags: [] };
+  }
+  let state = load();
+  const save = () => { try { LS.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+  const posts = () => (Array.isArray(window.__hgPostsRef) ? window.__hgPostsRef : []);
+  const topicOf = p => String((p && p.topic) || 'Общее').trim() || 'Общее';
+  function tagsOf(p) {
+    const set = new Set();
+    (Array.isArray(p && p.hashtags) ? p.hashtags : []).forEach(t => { const c = clean(t); if (c) set.add(c); });
+    (String((p && p.text) || '').match(/#[a-z0-9_а-яё]+/gi) || []).forEach(t => { const c = clean(t); if (c) set.add(c); });
+    return set;
+  }
+  const isActive = () => state.topics.length + state.tags.length > 0;
+
+  /* подходит ли пост под выбранные темы и теги (внутри группы — «или», между группами — «и») */
+  function match(p) {
+    if (state.topics.length && !state.topics.includes(topicOf(p))) return false;
+    if (state.tags.length) {
+      const ts = tagsOf(p);
+      if (!state.tags.some(t => ts.has(t))) return false;
+    }
+    return true;
+  }
+
+  function counts() {
+    const t = {}, g = {};
+    posts().forEach(p => {
+      const tp = topicOf(p); t[tp] = (t[tp] || 0) + 1;
+      tagsOf(p).forEach(x => { g[x] = (g[x] || 0) + 1; });
+    });
+    return { t, g };
+  }
+
+  function updateBtn() {
+    const btn = document.getElementById('btnToggleFeedTopicTagBar');
+    const dot = document.getElementById('feedFilterActiveDot');
+    const on = isActive();
+    if (dot) dot.classList.toggle('hidden', !on);
+    if (btn) {
+      btn.classList.toggle('hg-accent-text', on || open);
+      btn.classList.toggle('hg-accent-soft', on || open);
+      btn.title = on ? 'Фильтры включены: ' + (state.topics.length + state.tags.length) : 'Фильтр по темам и тегам';
+    }
+  }
+
+  function chip(attr, val, n, active) {
+    return '<button type="button" ' + attr + '="' + esc(val) + '" class="hg-pill-chip' + (active ? ' active' : '') + '">'
+      + (attr === 'data-tag' ? '#' : '') + esc(val) + '<span class="hg-ff-n">' + n + '</span></button>';
+  }
+
+  function ensureBar() {
+    const box = document.getElementById('feedContainer'), scroll = document.getElementById('feedScrollArea');
+    if (!box || !scroll) return null;
+    let bar = document.getElementById('hgFeedTopicTagBar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'hgFeedTopicTagBar';
+      bar.className = 'hg-feed-filter-pills hidden';
+      box.insertBefore(bar, scroll);
+    }
+    if (!bar.__hgFF) { bar.__hgFF = true; bar.addEventListener('click', onBarClick); }
+    return bar;
+  }
+
+  function refreshBar() {
+    updateBtn();
+    const bar = ensureBar();
+    if (!bar) return;
+    bar.classList.toggle('hidden', !open);
+    if (!open) return;
+    const { t, g } = counts();
+    const topicList = TOPICS.concat(Object.keys(t).filter(x => !TOPICS.includes(x)), state.topics.filter(x => !TOPICS.includes(x) && !(x in t)));
+    const topicChips = topicList.map(tp => chip('data-topic', tp, t[tp] || 0, state.topics.includes(tp))).join('');
+    const tagNames = Object.keys(g).sort((a, b) => g[b] - g[a] || a.localeCompare(b)).slice(0, 24);
+    state.tags.forEach(x => { if (!tagNames.includes(x)) tagNames.push(x); });
+    const tagChips = tagNames.length
+      ? tagNames.map(tg => chip('data-tag', tg, g[tg] || 0, state.tags.includes(tg))).join('')
+      : '<span class="hg-ff-hint">Тегов пока нет — добавляйте #хэштеги к постам</span>';
+    const badge = document.getElementById('feedTotalBadge');
+    const shown = badge ? badge.textContent : '';
+    const q = String(window.__hgFeedSearchQuery || '').trim();
+    bar.innerHTML =
+      '<div class="hg-ff-row"><span class="hg-ff-label">Темы</span>' + topicChips + '</div>' +
+      '<div class="hg-ff-row"><span class="hg-ff-label">Теги</span>' + tagChips + '</div>' +
+      '<div class="hg-ff-status"><span>Показано ' + esc(shown) + ' из ' + posts().length + '</span>' +
+      ((isActive() || q) ? '<button type="button" data-reset class="hg-ff-reset">Сбросить</button>' : '') + '</div>';
+  }
+
+  function apply() {
+    updateBtn();
+    if (typeof window.renderIfLoggedIn === 'function') window.renderIfLoggedIn();
+    else refreshBar();
+  }
+
+  function toggle(kind, val) {
+    const arr = state[kind], i = arr.indexOf(val);
+    if (i > -1) arr.splice(i, 1); else arr.push(val);
+    save(); apply();
+  }
+
+  function reset() {
+    state = { topics: [], tags: [] };
+    save();
+    window.__hgFeedSearchQuery = '';
+    const inp = document.getElementById('feedSearchInput');
+    if (inp) inp.value = '';
+    apply();
+  }
+
+  /* клик по теме/тегу прямо в посте: оставить только её (повторный клик — снять) */
+  function pick(kind, val) {
+    val = kind === 'tags' ? clean(val) : String(val);
+    open = true;
+    const arr = state[kind];
+    const was = arr.length === 1 && arr[0] === val && state.topics.length + state.tags.length === 1;
+    state = { topics: [], tags: [] };
+    if (!was) state[kind] = [val];
+    save();
+    const sc = document.getElementById('feedScrollArea');
+    if (sc && sc.scrollTo) sc.scrollTo({ top: 0, behavior: 'smooth' });
+    apply();
+  }
+
+  function onBarClick(e) {
+    const el = e.target.closest('[data-topic],[data-tag],[data-reset]');
+    if (!el) return;
+    if (el.hasAttribute('data-reset')) reset();
+    else if (el.hasAttribute('data-topic')) toggle('topics', el.getAttribute('data-topic'));
+    else toggle('tags', clean(el.getAttribute('data-tag')));
+  }
+
+  window.toggleFeedTopicTagBar = function (force) {
+    open = typeof force === 'boolean' ? force : !open;
+    refreshBar();
+  };
+  window.hgRememberTags = function () {};
+  window.HGFeed = {
+    match, isActive, reset, refreshBar,
+    pickTopic: v => pick('topics', v),
+    pickTag: v => pick('tags', v),
+    _state: () => state
+  };
+  updateBtn();
+})();
+</script>
+<style id="hgFix1212">#sidebarUserSubtitle{display:none!important}</style>
+<style id="hgFix1212b">
+/* меню настроек: подписи не сжимаются, иконки одного размера */
+#hgMore button>svg,#hgMore a>svg,#hgMore button>.hg-ic,#hgMore a>.hg-ic{width:18px!important;height:18px!important;flex:none!important;margin:0!important}
+#hgMore button>span.w-4,#hgMore a>span.w-4{width:18px!important;height:18px!important;flex:none!important;display:inline-flex!important;align-items:center;justify-content:center}
+#hgMore button>span:not(.w-4),#hgMore a>span:not(.w-4){width:auto!important;height:auto!important;flex:1 1 auto!important;min-width:0;display:block!important;text-align:left;line-height:1.25}
+#hgMore button,#hgMore a{gap:12px!important;min-height:40px;text-align:left}
+#hgMore button .hg-ic,#hgMore a .hg-ic{width:18px;height:18px}
+/* иконки в аватарках чатов крупнее */
+.overflow-hidden>.hg-ic,#chatHeaderAvatar>.hg-ic{width:1.7em;height:1.7em}
+</style>
+
+<style id="hgUpgradeCss">
+/* ---------- выравнивание пунктов Premium / Избранное и др. ---------- */
+#hgMore button,#hgMore a{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:10px!important;text-align:left!important}
+#hgMore button>:first-child,#hgMore a>:first-child{flex:0 0 16px!important;width:16px!important;height:16px!important;display:inline-flex!important;align-items:center;justify-content:center;margin:0!important}
+#hgMore button>:first-child svg,#hgMore a>:first-child svg{width:16px;height:16px}
+#hgMore button>:last-child:not(:first-child),#hgMore a>:last-child:not(:first-child){flex:1 1 auto!important;width:auto!important;min-width:0;height:auto!important;display:block!important;text-align:left!important;margin:0!important;white-space:nowrap}
+#drawerPremium{color:var(--md-p,#c4b5fd)}
+#drawerPremium>:first-child{color:var(--md-p,#c4b5fd)}
+
+/* ---------- строка ввода: в канале без прав её нет вообще ---------- */
+#composerControls.hidden,#composerJoinBar.hidden,#composerRestriction.hidden{display:none!important}
+#composerRestriction:not(.hidden){display:flex!important;align-items:center;justify-content:center;gap:8px;margin:2px 12px 8px;padding:10px 16px;border-radius:999px;font-size:12.5px;font-weight:600;letter-spacing:.01em;background:color-mix(in srgb,currentColor 8%,transparent)!important;border:1px solid color-mix(in srgb,currentColor 22%,transparent)!important}
+
+/* ---------- пароль: свёрнутый блок ---------- */
+.hg-pw{border-radius:18px;border:1px solid rgba(148,155,164,.22);overflow:hidden}
+.hg-pw>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:14px 16px;user-select:none}
+.hg-pw>summary::-webkit-details-marker{display:none}
+.hg-pw>summary .t{font-size:13px;font-weight:700}
+.hg-pw>summary .s{font-size:11.5px;opacity:.6;margin-top:1px}
+.hg-pw>summary .chev{margin-left:auto;opacity:.6;transition:transform .2s}
+.hg-pw[open]>summary .chev{transform:rotate(90deg)}
+.hg-pw>summary:hover{background:rgba(148,155,164,.08)}
+.hg-pw>form{padding:4px 16px 16px;border-top:1px solid rgba(148,155,164,.18)}
+
+/* ---------- вкладки-папки над списком чатов ---------- */
+#chatFilterTabs{gap:6px!important;padding:2px 12px 10px!important;align-items:center}
+#chatFilterTabs>.hg-ftab{flex:0 0 auto;height:30px;padding:0 14px!important;border-radius:999px!important;font-size:12px!important;font-weight:600!important;white-space:nowrap;border:1px solid transparent!important;background:rgba(148,155,164,.13)!important;color:inherit!important;opacity:.8;transition:background .15s,opacity .15s}
+#chatFilterTabs>.hg-ftab:hover{opacity:1;background:rgba(148,155,164,.24)!important}
+#chatFilterTabs>.hg-ftab.on{opacity:1;background:var(--md-p,#6750a4)!important;color:var(--md-op,#fff)!important}
+#chatFilterTabs>.hg-ftab.add{width:30px;padding:0!important;display:inline-flex;align-items:center;justify-content:center;background:transparent!important;border:1px dashed rgba(148,155,164,.55)!important}
+#chatFilterTabs>.hg-ftab.add:hover{border-style:solid!important;background:rgba(148,155,164,.15)!important}
+#chatFilterTabs>.hg-ftab svg{width:14px;height:14px}
+
+/* ---------- настройки папок ---------- */
+.hg-card{padding:16px;border-radius:18px;background:rgba(148,155,164,.09);border:1px solid rgba(148,155,164,.18)}
+.hg-card h4{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.6;margin:0 0 10px}
+.hg-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(148,155,164,.15)}
+.hg-row:last-child{border-bottom:0}
+.hg-row .grow{flex:1;min-width:0}
+.hg-row .nm{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hg-row .sb{font-size:11px;opacity:.6}
+.hg-btn{height:32px;padding:0 14px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid rgba(148,155,164,.35);background:transparent;color:inherit;cursor:pointer;white-space:nowrap}
+.hg-btn:hover{background:rgba(148,155,164,.16)}
+.hg-btn.pri{background:var(--md-p,#6750a4);color:var(--md-op,#fff);border-color:transparent}
+.hg-btn.dng{color:#f87171;border-color:rgba(248,113,113,.4)}
+.hg-btn.sm{height:28px;padding:0 11px;font-size:11px}
+.hg-in{flex:1;min-width:0;height:38px;padding:0 14px;border-radius:999px;border:1px solid rgba(148,155,164,.3);background:rgba(0,0,0,.18);color:inherit;font-size:13px;outline:0}
+.hg-in:focus{border-color:var(--md-p,#6750a4)}
+.hg-x{width:28px;height:28px;border-radius:50%;border:0;background:transparent;color:#f87171;font-size:18px;line-height:1;cursor:pointer}
+.hg-x:hover{background:rgba(248,113,113,.15)}
+.hg-empty{padding:18px 8px;text-align:center;font-size:12.5px;opacity:.6}
+.hg-dot{display:inline-flex;min-width:18px;height:18px;padding:0 5px;border-radius:9px;align-items:center;justify-content:center;font-size:10px;font-weight:800;background:#ef4444;color:#fff;margin-left:6px}
+
+/* ---------- участники группы / канала ---------- */
+.hg-mem{border-radius:18px;background:rgba(148,155,164,.09);border:1px solid rgba(148,155,164,.14);overflow:hidden;transition:background .15s}
+.hg-mem:hover{background:rgba(148,155,164,.14)}
+.hg-mem-top{display:flex;align-items:center;gap:12px;padding:10px 12px;cursor:pointer}
+.hg-mem-info{min-width:0;flex:1}
+.hg-mem-name{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13.5px;font-weight:700;line-height:1.25}
+.hg-mem-name .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.hg-mem-sub{font-size:11.5px;opacity:.6;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hg-role{font-size:9.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:999px}
+.hg-role.own{background:color-mix(in srgb,var(--md-p,#6750a4) 28%,transparent);color:var(--md-p,#c4b5fd)}
+.hg-role.adm{background:rgba(99,102,241,.2);color:#a5b4fc}
+.hg-mem-at{flex:none;width:32px;height:32px;border-radius:50%;border:0;background:rgba(148,155,164,.16);color:inherit;font-weight:800;font-size:14px;cursor:pointer}
+.hg-mem-at:hover{background:var(--md-p,#6750a4);color:var(--md-op,#fff)}
+.hg-mem-manage>summary{list-style:none;cursor:pointer;padding:8px 14px;font-size:11.5px;font-weight:700;opacity:.65;border-top:1px solid rgba(148,155,164,.14);display:flex;justify-content:space-between}
+.hg-mem-manage>summary::-webkit-details-marker{display:none}
+.hg-mem-manage>summary:hover{opacity:1}
+.hg-mem-manage>div{display:flex;flex-wrap:wrap;gap:6px;padding:4px 12px 12px}
+.hg-mem-manage select,.hg-mem-manage input{height:28px;border-radius:999px;border:1px solid rgba(148,155,164,.3);background:rgba(0,0,0,.18);color:inherit;font-size:11px;padding:0 10px}
+.hg-mem-manage input{width:110px}
+.hg-invite{display:flex;gap:8px}
+.hg-invite select{flex:1;min-width:0;height:38px;border-radius:999px;padding:0 12px;border:1px solid rgba(148,155,164,.3);background:rgba(0,0,0,.18);color:inherit;font-size:12.5px}
+</style>
+
+<script id="hgFriends">(function(){
+const st={friends:[],incoming:[],outgoing:[]};
+let sig='',q='',busy=false,loaded=false;
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const users=()=>(window.hgx&&window.hgx.users())||{};
+const meId=()=>{const u=window.__hg&&window.__hg.user();return u?u.id:''};
+const api=p=>window.hgApi.request(p);
+const toast=(t,k)=>window.showToast&&window.showToast(t,k||'info');
+const nm=id=>{const u=users()[id];return u?u.displayName:id};
+function redraw(){
+  drawModal();
+  if(window.hgRerenderInfo)window.hgRerenderInfo();
+}
+
+function ensureModal(){
+  let m=document.getElementById('hgFriendsModal');if(m)return m;
+  m=document.createElement('div');m.id='hgFriendsModal';
+  m.innerHTML='<div class="box"><div class="hd"><b>Друзья</b><button class="cl" type="button" aria-label="Закрыть" onclick="HGF.close()">×</button></div><div class="bd" id="hgFriendsBody"></div></div>';
+  m.addEventListener('mousedown',e=>{if(e.target===m)window.HGF.close()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&m.classList.contains('open'))window.HGF.close()});
+  document.body.appendChild(m);return m;
+}
+function drawModal(){
+  const m=document.getElementById('hgFriendsModal');if(!m||!m.classList.contains('open'))return;
+  const body=document.getElementById('hgFriendsBody');
+  const old=document.getElementById('hgFrSearch');const v=old?old.value:'';const focus=old&&document.activeElement===old;
+  body.innerHTML=window.HGF.render();
+  const n=document.getElementById('hgFrSearch');if(n&&v){n.value=v;if(focus)n.focus()}
+}
+async function refresh(force){
+  if(!meId()||busy)return;busy=true;
+  try{
+    const r=await api({action:'friends'});
+    const next={friends:r.friends||[],incoming:r.incoming||[],outgoing:r.outgoing||[]};
+    const s=JSON.stringify(next);
+    if(s!==sig||force){sig=s;Object.assign(st,next);loaded=true;redraw();}
+  }catch(e){}finally{busy=false}
+}
+async function act(action,id,okText){
+  try{await api({action,user:id});if(okText)toast(okText,'success');}
+  catch(e){toast(e&&e.message?e.message:'Не получилось','error')}
+  await refresh(true);
+}
+function userRow(id,right){
+  const u=users()[id]||{id,displayName:id,username:'@'+id,initials:'?'};
+  return `<div class="hg-row">
+    <div onclick="HGF.close();openUserProfile('${esc(id)}')" style="cursor:pointer">${window.__hgAvatar?window.__hgAvatar(u):''}</div>
+    <div class="grow"><div class="nm">${esc(u.displayName)}</div><div class="sb">${esc(u.username||'')}</div></div>${right}</div>`;
+}
+window.HGF={
+  open:()=>{ensureModal().classList.add('open');drawModal();refresh(true)},
+  close:()=>{const m=document.getElementById('hgFriendsModal');if(m)m.classList.remove('open')},
+  isFriend:id=>st.friends.includes(id),
+  state:()=>st,
+  refresh,
+  count:()=>st.incoming.length,
+  add:async id=>{await act('friend_request',id,'Заявка отправлена')},
+  accept:async id=>{await act('friend_accept',id,'Теперь вы друзья')},
+  remove:async id=>{await act('friend_remove',id)},
+  removeAsk:async id=>{if(confirm('Удалить '+nm(id)+' из друзей?'))await act('friend_remove',id,'Удалён из друзей')},
+  addByName:async()=>{
+    const inp=document.getElementById('hgFrSearch');if(!inp)return;
+    const raw=inp.value.trim().replace(/^@+/,'').toLowerCase().replace(/[^a-z0-9_а-яё]/gi,'');
+    if(!raw)return;
+    if(!users()[raw]){toast('Пользователь не найден','error');return}
+    inp.value='';q='';await act('friend_request',raw,'Заявка отправлена');
+  },
+  inviteSelect:chat=>{
+    const mem=new Set(chat.members||[]);
+    const opts=st.friends.filter(id=>!mem.has(id)&&users()[id]);
+    if(!opts.length)return '<select id="addMemberInput" disabled class="hg-invite-sel"><option>Нет друзей для приглашения</option></select>';
+    return '<select id="addMemberInput">'+opts.map(id=>`<option value="${esc(id)}">${esc(users()[id].displayName)} · ${esc(users()[id].username||id)}</option>`).join('')+'</select>';
+  },
+  profileBtn:id=>{
+    if(id===meId())return '';
+    if(st.friends.includes(id))return `<button onclick="HGF.removeAsk('${esc(id)}')" title="Удалить из друзей" class="hg-btn sm">В друзьях ✓</button>`;
+    if(st.outgoing.includes(id))return `<button onclick="HGF.remove('${esc(id)}')" title="Отменить заявку" class="hg-btn sm">Заявка отправлена</button>`;
+    if(st.incoming.includes(id))return `<button onclick="HGF.accept('${esc(id)}')" class="hg-btn sm pri">Принять заявку</button>`;
+    return `<button onclick="HGF.add('${esc(id)}')" class="hg-btn sm pri">+ В друзья</button>`;
+  },
+  render:()=>{
+    const me=meId();
+    const inc=st.incoming.filter(id=>users()[id]),out=st.outgoing.filter(id=>users()[id]),fr=st.friends.filter(id=>users()[id]);
+    return `<div id="hgFrBox" class="space-y-5">
+      <div class="hg-card"><h4>Добавить в друзья</h4>
+        <div style="display:flex;gap:8px">
+          <input id="hgFrSearch" class="hg-in" placeholder="@username" autocomplete="off" oninput="HGF._q(this.value)" onkeydown="if(event.key==='Enter')HGF.addByName()">
+          <button class="hg-btn pri" onclick="HGF.addByName()">Отправить</button>
+        </div>
+        <div class="sb" style="font-size:11.5px;opacity:.6;margin-top:8px">Приглашать в группы и каналы можно только друзей.</div>
+      </div>
+      ${inc.length?`<div class="hg-card"><h4>Входящие заявки · ${inc.length}</h4>${inc.map(id=>userRow(id,`<button class="hg-btn sm pri" onclick="HGF.accept('${esc(id)}')">Принять</button><button class="hg-btn sm" onclick="HGF.remove('${esc(id)}')">Отклонить</button>`)).join('')}</div>`:''}
+      <div class="hg-card"><h4>Мои друзья · ${fr.length}</h4>
+        ${fr.length?fr.map(id=>userRow(id,`<button class="hg-btn sm" onclick="HGF.close();startDm('${esc(id)}')">Написать</button><button class="hg-x" title="Удалить из друзей" onclick="HGF.removeAsk('${esc(id)}')">×</button>`)).join(''):'<div class="hg-empty">Пока никого. Найдите человека по @username выше.</div>'}
+      </div>
+      ${out.length?`<div class="hg-card"><h4>Исходящие заявки · ${out.length}</h4>${out.map(id=>userRow(id,`<button class="hg-btn sm" onclick="HGF.remove('${esc(id)}')">Отменить</button>`)).join('')}</div>`:''}
+    </div>`;
+  },
+  _q:v=>{q=v}
+};
+/* настройки папок и вкладок */
+const FIXED=[['dm','Личные'],['group','Группы'],['channel','Каналы']];
+window.HGF.foldersHtml=()=>{
+  const S=window.hgx.settings(),hidden=S.hiddenFilters||[],list=S.chatFolders||[];
+  return `<div class="hg-card"><h4>Вкладки над списком чатов</h4>
+    ${FIXED.map(([k,l])=>`<div class="hg-row"><div class="grow nm">${l}</div><button type="button" role="switch" aria-checked="${!hidden.includes(k)}" onclick="HGF.toggleTab('${k}')" class="hg-switch"></button></div>`).join('')}
+    <div class="sb" style="font-size:11.5px;opacity:.6;margin-top:6px">Вкладка «Все» остаётся всегда.</div></div>
+  <div class="hg-card"><h4>Мои папки · ${list.length}</h4>
+    ${list.length?list.map(f=>`<div class="hg-row"><div class="grow"><div class="nm">${esc(f.name)}</div><div class="sb">Чатов: ${(f.chats||[]).length}</div></div><button class="hg-x" title="Удалить папку" onclick="HGF.delFolder('${esc(f.id)}')">×</button></div>`).join(''):'<div class="hg-empty">Папок пока нет.</div>'}
+    <div style="display:flex;gap:8px;margin-top:10px"><input id="hgNewFolderName" class="hg-in" maxlength="20" placeholder="Название новой папки" onkeydown="if(event.key==='Enter')HGF.addFolder()"><button class="hg-btn pri" onclick="HGF.addFolder()">Добавить</button></div>
+    ${list.length?'<button class="hg-btn" style="margin-top:10px" onclick="closeSettingsModal();hgEditFolders()">Выбрать чаты для папок…</button>':''}
+  </div>`;
+};
+window.HGF.toggleTab=k=>{
+  const S=window.hgx.settings(),h=new Set(S.hiddenFilters||[]);
+  h.has(k)?h.delete(k):h.add(k);S.hiddenFilters=[...h];
+  const cur=window.hgx.filter();if(h.has(cur))window.hgx.setFilter('all');
+  window.hgx.save();window.setSettingsTab('chats');
+};
+window.HGF.delFolder=id=>{
+  const S=window.hgx.settings(),f=(S.chatFolders||[]).find(x=>x.id===id);if(!f)return;
+  if(!confirm('Удалить папку «'+f.name+'»? Сами чаты останутся.'))return;
+  S.chatFolders=S.chatFolders.filter(x=>x.id!==id);
+  if(window.hgx.filter()==='f:'+id)window.hgx.setFilter('all');
+  window.hgx.save();window.setSettingsTab('chats');
+};
+window.HGF.addFolder=()=>{
+  const inp=document.getElementById('hgNewFolderName');const name=(inp&&inp.value||'').trim();
+  if(!name){inp&&inp.focus();return}
+  const S=window.hgx.settings(),list=S.chatFolders||[];
+  const prem=!!(window.__hg&&window.__hg.isPremium());
+  const cap=prem?20:2;
+  if(list.length>=cap){toast('Можно создать не больше '+cap+' папок'+(prem?'':' — больше в Premium'),'error');if(!prem&&window.openPremium)window.openPremium();return}
+  S.chatFolders=[...list,{id:Date.now().toString(36),name,chats:[]}];
+  window.hgx.save();window.setSettingsTab('chats');
+};
+
+/* выравнивание пунктов «Ещё» в настройках: инлайн-стили, чтобы не зависеть от чужого CSS */
+function fixMore(){
+  document.querySelectorAll('#hgMore button,#hgMore a').forEach(b=>{
+    const S=(el,o)=>Object.entries(o).forEach(([k,v])=>el.style.setProperty(k,v,'important'));
+    S(b,{display:'flex','align-items':'center','justify-content':'flex-start',gap:'10px','text-align':'left'});
+    const kids=Array.from(b.children);
+    kids.forEach((k,i)=>{
+      if(i===0&&kids.length>1){S(k,{flex:'0 0 16px',width:'16px',height:'16px',display:'inline-flex','align-items':'center','justify-content':'center',margin:'0',padding:'0'})}
+      else if(kids.length>1){S(k,{flex:'1 1 auto',width:'auto',display:'block','text-align':'left','justify-content':'flex-start',margin:'0',padding:'0'})}
+    });
+  });
+}
+setInterval(fixMore,800);
+function badge(){
+  const el=document.getElementById('hgFrBadge');if(!el)return;
+  const n=st.incoming.length;el.textContent=n>9?'9+':n;el.style.display=n?'inline-flex':'none';
+}
+setInterval(badge,1000);
+setInterval(()=>{if(!document.hidden)refresh()},20000);
+setTimeout(()=>refresh(),2500);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+})();</script>
+
+<style id="hgFriendsModalCss">
+#hgFriendsModal{position:fixed;inset:0;z-index:440;display:none;align-items:center;justify-content:center;padding:12px;background:rgba(0,0,0,.6);backdrop-filter:blur(2px)}
+#hgFriendsModal.open{display:flex}
+#hgFriendsModal .box{width:min(520px,100%);max-height:88vh;display:flex;flex-direction:column;border-radius:28px;background:var(--md-s2,#211f1c);color:var(--md-os,#e7e5e4);box-shadow:0 24px 60px rgba(0,0,0,.5);overflow:hidden}
+#hgFriendsModal .hd{display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid rgba(148,155,164,.18)}
+#hgFriendsModal .hd b{font-size:17px;flex:1}
+#hgFriendsModal .cl{width:34px;height:34px;border-radius:50%;border:0;background:rgba(148,155,164,.15);color:inherit;font-size:20px;line-height:1;cursor:pointer}
+#hgFriendsModal .cl:hover{background:rgba(148,155,164,.3)}
+#hgFriendsModal .bd{padding:16px;overflow-y:auto}
+#hgFrBox{display:flex;flex-direction:column;gap:14px}
 </style>
 </body>

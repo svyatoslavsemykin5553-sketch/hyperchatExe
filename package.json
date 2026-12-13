@@ -38,7 +38,7 @@
       "icon.png"
     ],
     "win": {
-      "icon": "hypemes.ico",
+      "icon": "hypermes.ico",
       "target": [
         {
           "target": "nsis",

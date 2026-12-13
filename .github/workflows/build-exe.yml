@@ -26,20 +26,13 @@ jobs:
       - name: Установить зависимости Electron и AutoUpdater
         run: npm install
 
-      - name: Создать иконку icon.png (256x256)
+      - name: Проверить наличие иконки hypemes.ico
         shell: pwsh
         run: |
-          Add-Type -AssemblyName System.Drawing
-          $bmp = New-Object System.Drawing.Bitmap 256, 256
-          $g = [System.Drawing.Graphics]::FromImage($bmp)
-          $brush = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(79, 70, 229))
-          $g.FillRectangle($brush, 0, 0, 256, 256)
-          $font = New-Object System.Drawing.Font("Arial", 140, [System.Drawing.FontStyle]::Bold)
-          $sf = New-Object System.Drawing.StringFormat
-          $sf.Alignment = 'Center'
-          $sf.LineAlignment = 'Center'
-          $g.DrawString("H", $font, [System.Drawing.Brushes]::White, (New-Object System.Drawing.RectangleF(0, 0, 256, 256)), $sf)
-          $bmp.Save("icon.png", [System.Drawing.Imaging.ImageFormat]::Png)
+          if (-not (Test-Path "hypemes.ico")) {
+            Write-Error "Файл hypemes.ico не найден в корне репозитория!"
+            exit 1
+          }
 
       - name: Собрать .exe (установщик с выбором диска и portable) + файлы автообновления
         env:

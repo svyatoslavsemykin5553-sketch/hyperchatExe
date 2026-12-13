@@ -3699,7 +3699,7 @@ document.addEventListener('DOMContentLoaded',()=>['settingsTabs','settingsBody',
       premiumRequest: (plan, note) => apiRequest({ action: 'premium_request', plan, note }),
       premiumCancel: () => apiRequest({ action: 'premium_cancel' })
     };
-    window.hgx = { messages: () => messagesList, chats: () => Object.values(chatsMap).filter(isChatMember).map(c => ({ id: c.id, title: getChatMeta(c).title })), settings: () => settings, users: () => usersMap, filter: () => chatFilter, setFilter: f => window.setChatFilter(f), save: () => { saveSettings(); renderChatList(); } };
+    window.hgx = { messages: () => messagesList, chats: () => Object.values(chatsMap).filter(c => isChatMember(c)).map(c => ({ id: c.id, title: getChatMeta(c).title })), settings: () => settings, users: () => usersMap, filter: () => chatFilter, setFilter: f => window.setChatFilter(f), save: () => { saveSettings(); renderChatList(); } };
     window.__hg = {
       user: () => usersMap[currentUserId] || null,
       peer: () => { const c = chatsMap[activeChatId]; if (!c || c.type !== 'dm') return null; const id = (c.participants || []).find(i => i !== currentUserId); return id ? (usersMap[id] || null) : null; },
@@ -9682,6 +9682,7 @@ setInterval(drawer, 1500);
 
   window.hgM3Alert = (opts) => openDialog(Object.assign({ mode: 'alert' }, typeof opts === 'string' ? { desc: opts } : opts));
   window.hgM3Confirm = (opts) => openDialog(Object.assign({ mode: 'confirm' }, typeof opts === 'string' ? { desc: opts } : opts));
+  window.alert = (m) => { window.hgM3Alert(String(m)); };
   window.hgM3Prompt = (opts) => openDialog(Object.assign({ mode: 'prompt' }, typeof opts === 'string' ? { title: opts } : opts));
 })();
 </script>
@@ -12916,7 +12917,7 @@ window.HGF={
   add:async id=>{await act('friend_request',id,'Заявка отправлена')},
   accept:async id=>{await act('friend_accept',id,'Теперь вы друзья')},
   remove:async id=>{await act('friend_remove',id)},
-  removeAsk:async id=>{if(confirm('Удалить '+nm(id)+' из друзей?'))await act('friend_remove',id,'Удалён из друзей')},
+  removeAsk:async id=>{if(await window.hgM3Confirm({title:'Удалить из друзей?',desc:nm(id)+' пропадёт из списка друзей.',confirmText:'Удалить',danger:true}))await act('friend_remove',id,'Удалён из друзей')},
   addByName:async()=>{
     const inp=document.getElementById('hgFrSearch');if(!inp)return;
     const raw=inp.value.trim().replace(/^@+/,'').toLowerCase().replace(/[^a-z0-9_а-яё]/gi,'');
@@ -12959,12 +12960,12 @@ window.HGF={
 };
 document.head.insertAdjacentHTML('beforeend','<style>.hg-frtabs{display:flex;gap:6px;flex-wrap:wrap}.hg-frst{font-size:11px;opacity:.55;white-space:nowrap}.hg-frst.on{color:#3ba55d;opacity:1}#chatFilterTabs{scrollbar-width:none!important}#chatFilterTabs::-webkit-scrollbar{display:none!important}</style>');
 /* долгое нажатие или правый клик по вкладке — убрать её */
-document.addEventListener('contextmenu',e=>{
+document.addEventListener('contextmenu',async e=>{
   const b=e.target.closest&&e.target.closest('#chatFilterTabs>.hg-ftab'),k=b&&((b.getAttribute('onclick')||'').match(/setChatFilter\('([^']+)'\)/)||[])[1];
   if(!k||k==='all'||k==='new')return;
   e.preventDefault();e.stopPropagation();
-  if(k.startsWith('f:'))window.HGF.delFolder(k.slice(2));
-  else if(confirm('Убрать вкладку «'+b.textContent.trim()+'»? Вернуть можно в настройках чатов.'))window.HGF.toggleTab(k);
+  if(k.startsWith('f:'))await window.HGF.delFolder(k.slice(2));
+  else if(await window.hgM3Confirm({title:'Убрать вкладку «'+b.textContent.trim()+'»?',desc:'Вернуть можно в настройках чатов.',confirmText:'Убрать'}))window.HGF.toggleTab(k);
   window.hgx.setFilter(window.hgx.filter());
 },true);
 /* настройки папок и вкладок */
@@ -12987,9 +12988,9 @@ window.HGF.toggleTab=k=>{
   const cur=window.hgx.filter();if(h.has(cur))window.hgx.setFilter('all');
   window.hgx.save();window.setSettingsTab('chats');
 };
-window.HGF.delFolder=id=>{
+window.HGF.delFolder=async id=>{
   const S=window.hgx.settings(),f=(S.chatFolders||[]).find(x=>x.id===id);if(!f)return;
-  if(!confirm('Удалить папку «'+f.name+'»? Сами чаты останутся.'))return;
+  if(!await window.hgM3Confirm({title:'Удалить папку «'+f.name+'»?',desc:'Сами чаты останутся.',confirmText:'Удалить',danger:true}))return;
   S.chatFolders=S.chatFolders.filter(x=>x.id!==id);
   if(window.hgx.filter()==='f:'+id)window.hgx.setFilter('all');
   window.hgx.save();window.setSettingsTab('chats');
@@ -13354,3 +13355,4 @@ window.openPremium=function(){
 };
 })();</script>
 </body>
+</html>

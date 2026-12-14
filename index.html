@@ -10718,19 +10718,22 @@ setInterval(drawer, 1500);
   </div>
 </div>
 
-<!-- ВСПЛЫВАЮЩЕЕ ОКНО WINDOWS-УВЕДОМЛЕНИЯ С БЫСТРЫМ ОТВЕТОМ -->
-<div id="hgWinQuickReplyToast" class="hidden fixed bottom-4 right-4 z-[99999] w-80 sm:w-96 rounded-2xl bg-[#1e1f22] border border-white/15 shadow-2xl p-3.5 text-white space-y-2.5">
-  <div class="flex items-start justify-between gap-2">
-    <div class="min-w-0">
-      <div class="text-[10px] font-bold uppercase tracking-wider hg-accent-text">Новое сообщение • Быстрый ответ</div>
-      <div id="hgWinQrSender" class="text-xs font-bold truncate mt-0.5"></div>
-      <div id="hgWinQrText" class="text-xs text-[#dbdee1] line-clamp-2 mt-0.5"></div>
+<!-- ВСПЛЫВАЮЩЕЕ ОКНО WINDOWS-УВЕДОМЛЕНИЯ С БЫСТРЫМ ОТВЕТОМ (MATERIAL YOU) -->
+<div id="hgWinQuickReplyToast" class="hidden fixed bottom-5 right-5 z-[99999] w-[356px] max-w-[calc(100vw-24px)] rounded-[28px] p-4 shadow-2xl space-y-3.5 transition-all" style="background: var(--md-s2, #211f26); color: var(--md-os, #e6e0e9); border: 1px solid var(--md-olv, rgba(255,255,255,0.12));">
+  <div class="flex items-start gap-3">
+    <div id="hgWinQrAvatar" class="w-11 h-11 rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0 overflow-hidden" style="background: var(--md-pc, #4f378b); color: var(--md-opc, #eaddff);">HG</div>
+    <div class="min-w-0 flex-1">
+      <div class="flex items-center justify-between gap-2">
+        <div id="hgWinQrSender" class="text-[15px] font-bold truncate leading-tight"></div>
+        <button type="button" onclick="window.closeWinQuickReplyToast()" title="Закрыть" class="w-7 h-7 -mr-1 -mt-1 rounded-full flex items-center justify-center text-xs opacity-75 hover:opacity-100 transition" style="background: var(--md-s3, #2b2930);">✕</button>
+      </div>
+      <div id="hgWinQrChat" class="text-xs font-semibold truncate mt-0.5" style="color: var(--md-p, #d0bcff);">Чат</div>
+      <div id="hgWinQrText" class="text-[13.5px] line-clamp-2 mt-1 leading-snug" style="color: var(--md-os, #e6e0e9);"></div>
     </div>
-    <button type="button" onclick="window.closeWinQuickReplyToast()" class="text-xs text-[#949ba4] hover:text-white px-1.5"></button>
   </div>
-  <form onsubmit="event.preventDefault(); window.submitWinQuickReply();" class="flex items-center gap-1.5">
-    <input id="hgWinQrInput" type="text" placeholder="Ответить прямо отсюда..." class="flex-1 px-3 py-1.5 rounded-xl bg-[#141517] border border-white/10 text-xs text-white placeholder-[#949ba4] focus:outline-none" />
-    <button type="submit" class="px-3 py-1.5 rounded-xl hg-accent-bg text-white text-xs font-bold"></button>
+  <form onsubmit="event.preventDefault(); window.submitWinQuickReply();" class="flex items-center gap-2">
+    <input id="hgWinQrInput" type="text" placeholder="Быстрый ответ..." class="flex-1 min-w-0 h-10 px-4 rounded-full text-[13px] focus:outline-none transition" style="background: var(--md-s3, #2b2930); color: var(--md-os, #e6e0e9); border: 1px solid var(--md-olv, rgba(255,255,255,0.1));" />
+    <button type="submit" class="h-10 px-4 rounded-full text-xs font-bold flex-shrink-0 transition active:scale-95" style="background: var(--md-p, #d0bcff); color: var(--md-op, #381e72);">Отправить</button>
   </form>
 </div>
 
@@ -13582,5 +13585,234 @@ const hex=c=>'#'+c.slice(0,3).map(n=>Math.round(n).toString(16).padStart(2,'0'))
 if(k!==last){last=k;window.HgBars.set(hex(t),hex(b),.299*t[0]+.587*t[1]+.114*t[2]>150)}},400);
 })();
 </script>
+
+<style id="hgDesktopFeedAndM3QuickReply">
+  /* 1. Исправление шапки и раскладки ленты на десктопе */
+  #feedContainer:not(.hidden) {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 0 !important;
+  }
+  #feedHeader {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    flex-wrap: nowrap !important;
+    gap: 16px !important;
+    height: auto !important;
+    min-height: 68px !important;
+    padding: 12px 24px !important;
+    background: var(--md-s1, #1d1b20) !important;
+    border-bottom: 1px solid var(--md-olv, #49454f) !important;
+  }
+  #feedHeader > div:first-child {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+  }
+  #feedHeader div:has(> div > #feedSearchInput) {
+    display: flex !important;
+    align-items: center !important;
+    flex-wrap: nowrap !important;
+    gap: 8px !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    flex: 0 0 auto !important;
+  }
+  #feedHeader #feedSearchInput {
+    width: 220px !important;
+    height: 36px !important;
+    border-radius: 999px !important;
+    background: var(--md-s3, #2b2930) !important;
+  }
+  #feedHeader #btnToggleFeedTopicTagBar {
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex: none !important;
+  }
+  #feedHeader #feedTabAll,
+  #feedHeader #feedTabMine {
+    height: 34px !important;
+    padding: 0 14px !important;
+    border-radius: 999px !important;
+    white-space: nowrap !important;
+  }
+  #feedScrollArea > div {
+    max-width: 660px !important;
+    margin: 0 auto !important;
+  }
+
+  /* 2. Material You стиль для всплывающего окна быстрого ответа (#hgWinQuickReplyToast) */
+  #hgWinQuickReplyToast {
+    background: var(--md-s2, #211f26) !important;
+    color: var(--md-os, #e6e0e9) !important;
+    border: 1px solid var(--md-olv, rgba(255,255,255,0.12)) !important;
+    border-radius: 28px !important;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.28) !important;
+  }
+  #hgWinQuickReplyToast #hgWinQrInput {
+    background: var(--md-s3, #2b2930) !important;
+    color: var(--md-os, #e6e0e9) !important;
+    border: 1px solid transparent !important;
+    border-radius: 999px !important;
+  }
+  #hgWinQuickReplyToast #hgWinQrInput:focus {
+    border-color: var(--md-p, #d0bcff) !important;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--md-p, #d0bcff) 18%, transparent) !important;
+  }
+  #hgWinQuickReplyToast #hgWinQrInput::placeholder {
+    color: var(--md-osv, #949ba4) !important;
+  }
+  #hgWinQuickReplyToast button[type="submit"] {
+    background: var(--md-p, #d0bcff) !important;
+    color: var(--md-op, #381e72) !important;
+    border-radius: 999px !important;
+    font-weight: 700 !important;
+  }
+  #hgWinQuickReplyToast button[type="submit"]:hover {
+    filter: brightness(1.07);
+  }
+</style>
+
+<script id="hgDesktopSendAndM3ToastController">
+(function () {
+  'use strict';
+
+  // 1. Заполнение аватарки и названия чата в Material You тосте быстрого ответа
+  function enhanceQuickReplyToast() {
+    const rawTrigger = window.triggerDesktopQuickReplyToast;
+    if (typeof rawTrigger === 'function' && !rawTrigger.__hgM3Enhanced) {
+      const wrapped = function (info) {
+        rawTrigger.apply(this, arguments);
+        if (!info || !info.chatId) return;
+        const avEl = document.getElementById('hgWinQrAvatar');
+        const chatEl = document.getElementById('hgWinQrChat');
+        const users = (window.hgx && window.hgx.users) ? window.hgx.users() : {};
+        const chats = (window.hgx && window.hgx.chats) ? window.hgx.chats() : [];
+        const sender = info.senderId ? users[info.senderId] : null;
+        const chatObj = chats.find(c => c.id === info.chatId);
+
+        if (chatEl) {
+          chatEl.textContent = (chatObj && chatObj.title && info.chatId !== info.senderId)
+            ? chatObj.title
+            : 'Чат';
+        }
+        if (avEl) {
+          if (sender && sender.avatarUrl && /^(data:image\/|https?:\/\/)/i.test(sender.avatarUrl)) {
+            avEl.innerHTML = '<img src="' + sender.avatarUrl.replace(/"/g, '&quot;') + '" alt="" class="w-full h-full object-cover" />';
+          } else {
+            const name = (sender && sender.displayName) || info.senderName || 'HG';
+            const ini = (sender && sender.initials) || name.trim().slice(0, 2).toUpperCase();
+            avEl.textContent = ini;
+          }
+        }
+      };
+      wrapped.__hgM3Enhanced = true;
+      window.triggerDesktopQuickReplyToast = wrapped;
+    }
+  }
+
+  // 2. Защита от двойной отправки при ответе и нажатии Enter / кнопки отправки
+  let sendInFlight = false;
+  let lastSendTs = 0;
+
+  function patchSingleSend() {
+    if (typeof window.sendMessage === 'function' && !window.sendMessage.__hgSingleLock) {
+      const origSend = window.sendMessage;
+      const lockedSend = async function () {
+        const now = Date.now();
+        if (sendInFlight || (now - lastSendTs) < 300) return;
+        sendInFlight = true;
+        lastSendTs = now;
+        try {
+          return await origSend.apply(this, arguments);
+        } finally {
+          setTimeout(() => { sendInFlight = false; }, 140);
+        }
+      };
+      lockedSend.__hgSingleLock = true;
+      window.sendMessage = lockedSend;
+    }
+  }
+
+  document.addEventListener('keydown', function (e) {
+    const inp = document.getElementById('messageInput');
+    if (!inp || document.activeElement !== inp || e.key !== 'Enter') return;
+
+    const sendOnEnter = window.hgx?.settings ? window.hgx.settings().sendOnEnter !== false : true;
+    if (sendOnEnter && !e.shiftKey && !e.ctrlKey && !e.metaKey) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (typeof window.sendMessage === 'function') window.sendMessage();
+    } else if (!sendOnEnter && (e.ctrlKey || e.metaKey)) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (typeof window.sendMessage === 'function') window.sendMessage();
+    }
+  }, true);
+
+  // 3. Стабильная отправка: удерживаем отправленное сообщение в sync-снимке до ответа сервера
+  const pendingSentMsgs = new Map();
+  const rawFetch = window.fetch;
+  if (typeof rawFetch === 'function' && !rawFetch.__hgDesktopSyncGuard) {
+    window.fetch = async function (url, opts) {
+      if (opts && typeof opts.body === 'string' && String(url).includes('api.php')) {
+        let parsed = null;
+        try { parsed = JSON.parse(opts.body); } catch (e) {}
+        if (parsed && parsed.action === 'set' && parsed.collection === 'hg_messages' && parsed.id && parsed.data) {
+          pendingSentMsgs.set(parsed.id, { data: parsed.data, ts: Date.now() });
+        }
+        const resp = await rawFetch.apply(this, arguments);
+        if (parsed && parsed.action === 'sync') {
+          try {
+            const clone = resp.clone();
+            const json = await clone.json();
+            if (json && json.ok && json.data) {
+              const now = Date.now();
+              json.data.hg_messages = json.data.hg_messages || {};
+              pendingSentMsgs.forEach((entry, id) => {
+                if (now - entry.ts < 20000 && !json.data.hg_messages[id]) {
+                  json.data.hg_messages[id] = Object.assign({ pending: true }, entry.data);
+                }
+              });
+              return new Response(JSON.stringify(json), {
+                status: resp.status,
+                statusText: resp.statusText,
+                headers: resp.headers
+              });
+            }
+          } catch (e) {}
+        }
+        return resp;
+      }
+      return rawFetch.apply(this, arguments);
+    };
+    window.fetch.__hgDesktopSyncGuard = true;
+  }
+
+  function loop() {
+    enhanceQuickReplyToast();
+    patchSingleSend();
+    const now = Date.now();
+    pendingSentMsgs.forEach((v, k) => {
+      if (now - v.ts > 20000) pendingSentMsgs.delete(k);
+    });
+  }
+
+  setInterval(loop, 400);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', loop);
+  else loop();
+})();
+</script>
+
 </body>
 </html>

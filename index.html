@@ -3463,7 +3463,18 @@ document.addEventListener('DOMContentLoaded',()=>['settingsTabs','settingsBody',
         ensureSavedMessagesChat();
       }
 
-      const nextMsgs = Object.values(data.hg_messages || {});
+      const rawMsgsObj = { ...(data.hg_messages || {}) };
+      if (window.__hgPendingMsgs) {
+        const nowTs = Date.now();
+        window.__hgPendingMsgs.forEach((entry, pid) => {
+          if (nowTs - entry.ts > 25000) {
+            window.__hgPendingMsgs.delete(pid);
+          } else if (!rawMsgsObj[pid]) {
+            rawMsgsObj[pid] = { ...entry.data, pending: true };
+          }
+        });
+      }
+      const nextMsgs = Object.values(rawMsgsObj);
       nextMsgs.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
       window.__rawMsgs = nextMsgs;
       const mySavedId = currentUserId ? getSavedChatId(currentUserId) : '';
@@ -3514,8 +3525,9 @@ document.addEventListener('DOMContentLoaded',()=>['settingsTabs','settingsBody',
     var hgOutbox, hgSync;
     function hgCore() {
       if (hgSync) return;
+      try { localStorage.removeItem('hg_outbox_v1'); } catch (e) {}
       hgOutbox = HG.createOutbox({ request: apiRequest, uid: () => currentUserId,
-        onReject: e => showToast('Сообщение не отправлено: ' + e.message, 'error') });
+        onReject: e => console.warn('Outbox:', e) });
       hgSync = HG.createSync({ request: apiRequest, token: getAuthToken, apply: applyServerSnapshot,
         render: () => renderIfLoggedIn(), writing: () => apiPending > 0, ready: () => useCloud, outbox: hgOutbox });
     }
@@ -3581,13 +3593,35 @@ document.addEventListener('DOMContentLoaded',()=>['settingsTabs','settingsBody',
       }
     }
 
+    window.__hgPendingMsgs = window.__hgPendingMsgs || new Map();
+
     async function dbSet(colName, docId, data) {
-      applyLocalMutation('set', colName, docId, data);
+      const isMsg = colName === 'hg_messages';
+      const localCopy = isMsg ? { ...data, pending: true } : data;
+      if (isMsg) {
+        window.__hgPendingMsgs.set(docId, { data: { ...data }, ts: Date.now() });
+      }
+      applyLocalMutation('set', colName, docId, localCopy);
+      renderIfLoggedIn();
       if (useCloud) {
         const payload = { action: 'set', collection: colName, id: docId, data };
-        if (colName === 'hg_messages') { hgCore(); await hgOutbox.send(payload); }
-        else await apiRequest(payload);
+        try {
+          await apiRequest(payload);
+          if (isMsg) {
+            const existing = messagesList.find(m => m.id === docId);
+            if (existing) delete existing.pending;
+            setTimeout(() => { window.__hgPendingMsgs.delete(docId); }, 6000);
+          }
+        } catch (err) {
+          if (isMsg) window.__hgPendingMsgs.delete(docId);
+          throw err;
+        }
       } else {
+        if (isMsg) {
+          const existing = messagesList.find(m => m.id === docId);
+          if (existing) delete existing.pending;
+          window.__hgPendingMsgs.delete(docId);
+        }
         saveFallback();
       }
       renderIfLoggedIn();
@@ -5703,13 +5737,17 @@ document.addEventListener('DOMContentLoaded',()=>['settingsTabs','settingsBody',
       showToast('Пост опубликован!', 'success');
     };
 
-    window.togglePostLike = async function(postId) {
+    window.togglePostLike = async function(postId, btnEl) {
       const post = postsList.find(p => p.id === postId);
       if (!post || !currentUserId) return;
       const likes = Array.isArray(post.likes) ? [...post.likes] : [];
       const idx = likes.indexOf(currentUserId);
-      if (idx > -1) likes.splice(idx, 1);
-      else likes.push(currentUserId);
+      const willLike = idx === -1;
+      if (willLike) likes.push(currentUserId);
+      else likes.splice(idx, 1);
+      if (window.triggerFeedLikeAnim && btnEl) {
+        window.triggerFeedLikeAnim(btnEl, willLike);
+      }
       await dbUpdate('hg_posts', postId, { likes });
     };
 
@@ -5936,9 +5974,9 @@ document.addEventListener('DOMContentLoaded',()=>['settingsTabs','settingsBody',
 
             <!-- Панель действий (Лайк, Комментарии, Поделиться) -->
             <div class="px-4 py-2.5 flex items-center gap-5 border-t border-slate-200/70 dark:border-[#2b2d31] text-xs font-semibold">
-              <button onclick="togglePostLike('${post.id}')" class="flex items-center gap-1.5 transition ${isLiked ? 'text-rose-500' : 'text-slate-500 dark:text-[#949ba4] hover:text-rose-500'}">
-                <svg class="w-4 h-4" fill="${isLiked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.4s-8-4.7-8-10.6A4.6 4.6 0 0112 7.5a4.6 4.6 0 018 2.3c0 5.9-8 10.6-8 10.6z"/></svg>
-                <span>${likes.length}</span>
+              <button type="button" data-like-post="${post.id}" onclick="togglePostLike('${post.id}', this)" class="hg-like-btn relative flex items-center gap-1.5 px-2.5 py-1 rounded-full transition ${isLiked ? 'is-liked text-rose-500 bg-rose-500/10' : 'text-slate-500 dark:text-[#949ba4] hover:text-rose-500 hover:bg-rose-500/10'}">
+                <svg class="hg-like-heart w-4 h-4" fill="${isLiked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.4s-8-4.7-8-10.6A4.6 4.6 0 0112 7.5a4.6 4.6 0 018 2.3c0 5.9-8 10.6-8 10.6z"/></svg>
+                <span class="hg-like-count tabular-nums">${likes.length}</span>
               </button>
 
               <button onclick="togglePostComments('${post.id}')" class="flex items-center gap-1.5 transition ${commentsExpanded ? 'hg-accent-text' : 'text-slate-500 dark:text-[#949ba4] hover:text-slate-900 dark:hover:text-white'}">
@@ -13578,7 +13616,106 @@ if(k!==last){last=k;window.HgBars.set(hex(t),hex(b),.299*t[0]+.587*t[1]+.114*t[2
 </script>
 
 <style id="hgDesktopFeedAndM3QuickReply">
-  /* 1. Исправление шапки и раскладки ленты на десктопе */
+  /* =========================================================
+     1. МИНИМАЛИСТИЧНЫЙ СТИЛЬ СООБЩЕНИЙ В ДУХЕ СОЦСЕТИ HYPERMES
+     ========================================================= */
+  #messagesContainer {
+    padding: 16px 22px 20px !important;
+    gap: 2px !important;
+  }
+
+  /* Строка сообщения — чистая, воздушная, без лишнего визуального шума */
+  #messagesContainer .dc-msg-row {
+    border-radius: 16px !important;
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+    transition: background-color 0.16s ease !important;
+    border: 1px solid transparent !important;
+  }
+  #messagesContainer .dc-msg-row:hover {
+    background: color-mix(in srgb, var(--md-os, #e6e0e9) 4.5%, transparent) !important;
+    border-color: color-mix(in srgb, var(--md-os, #e6e0e9) 6%, transparent) !important;
+  }
+
+  /* Первое сообщение в группе отправителя */
+  #messagesContainer .dc-msg-row:not(.py-0\.5) {
+    margin-top: 12px !important;
+    padding-top: 8px !important;
+    padding-bottom: 6px !important;
+  }
+  #messagesContainer .dc-msg-row:first-child {
+    margin-top: 0 !important;
+  }
+
+  /* Сгруппированные подряд сообщения */
+  #messagesContainer .dc-msg-row.py-0\.5 {
+    padding-top: 3px !important;
+    padding-bottom: 3px !important;
+  }
+
+  /* Аватар автора в чате — аккуратный круг с тонкой обводкой */
+  #messagesContainer .dc-msg-row > div > div:first-child > div {
+    width: 38px !important;
+    height: 38px !important;
+    border-radius: 50% !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+  }
+
+  /* Текст сообщения — читаемый, сбалансированный межстрочный интервал */
+  #messagesContainer .hg-msg-text {
+    line-height: 1.48 !important;
+    letter-spacing: -0.004em !important;
+    color: var(--md-os, #e6e0e9) !important;
+  }
+  html:not(.dark) #messagesContainer .hg-msg-text {
+    color: #1c1b1f !important;
+  }
+
+  /* Цитата ответа в стиле соцсети (акцентная левая полоска + мягкая подложка) */
+  #messagesContainer .dc-msg-row [onclick^="scrollToMsg"] {
+    border-radius: 10px !important;
+    padding: 4px 10px !important;
+    margin-bottom: 5px !important;
+    background: color-mix(in srgb, var(--md-p, #d0bcff) 8%, transparent) !important;
+    border-left: 2.5px solid var(--md-p, #d0bcff) !important;
+  }
+
+  /* Всплывающая мини-панель действий над сообщением при наведении */
+  #messagesContainer .dc-msg-row > div[class*="group-hover:opacity-100"] {
+    top: -14px !important;
+    right: 12px !important;
+    background: var(--md-s2, #211f26) !important;
+    border: 1px solid color-mix(in srgb, var(--md-os, #e6e0e9) 10%, transparent) !important;
+    border-radius: 999px !important;
+    padding: 2px 4px !important;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28) !important;
+  }
+  #messagesContainer .dc-msg-row > div[class*="group-hover:opacity-100"] button {
+    width: 28px !important;
+    height: 28px !important;
+    border-radius: 50% !important;
+  }
+
+  /* Чипы реакций под сообщением */
+  #messagesContainer .dc-msg-row button[onclick^="toggleReaction"] {
+    border-radius: 999px !important;
+    padding: 2px 9px !important;
+    font-size: 12px !important;
+    border: 1px solid color-mix(in srgb, var(--md-os, #e6e0e9) 10%, transparent) !important;
+    transition: transform 0.15s ease, background-color 0.15s ease !important;
+  }
+  #messagesContainer .dc-msg-row button[onclick^="toggleReaction"]:hover {
+    transform: translateY(-1px);
+  }
+
+  /* Изображения и карточки вложений в чате */
+  #messagesContainer .dc-msg-row img {
+    border-radius: 16px !important;
+  }
+
+  /* =========================================================
+     2. УЛУЧШЕННАЯ ВЕРХНЯЯ ПАНЕЛЬ ЛЕНТЫ (#feedHeader)
+     ========================================================= */
   #feedContainer:not(.hidden) {
     display: flex !important;
     flex-direction: column !important;
@@ -13593,31 +13730,60 @@ if(k!==last){last=k;window.HgBars.set(hex(t),hex(b),.299*t[0]+.587*t[1]+.114*t[2
     justify-content: space-between !important;
     flex-wrap: nowrap !important;
     gap: 16px !important;
-    height: auto !important;
-    min-height: 68px !important;
-    padding: 12px 24px !important;
-    background: var(--md-s1, #1d1b20) !important;
-    border-bottom: 1px solid var(--md-olv, #49454f) !important;
+    height: 64px !important;
+    min-height: 64px !important;
+    padding: 0 24px !important;
+    background: color-mix(in srgb, var(--md-s1, #1a1917) 88%, transparent) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
+    border-bottom: 1px solid color-mix(in srgb, var(--md-os, #e6e0e9) 9%, transparent) !important;
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 25 !important;
   }
   #feedHeader > div:first-child {
     flex: 1 1 auto !important;
     min-width: 0 !important;
   }
-  #feedHeader div:has(> div > #feedSearchInput) {
+  #feedHeader > div:first-child .font-display {
+    font-size: 18px !important;
+    letter-spacing: -0.02em !important;
+  }
+  #feedHeader > div:first-child .truncate {
+    opacity: 0.72;
+    font-size: 11.5px !important;
+  }
+  #feedHeader #feedTotalBadge {
+    font-size: 11px !important;
+    padding: 2px 9px !important;
+    border-radius: 999px !important;
+    background: color-mix(in srgb, var(--md-p, #d0bcff) 18%, transparent) !important;
+    color: var(--md-p, #d0bcff) !important;
+  }
+
+  /* Правая группа контролов в шапке ленты */
+  #feedHeader > div:last-child {
     display: flex !important;
     align-items: center !important;
     flex-wrap: nowrap !important;
-    gap: 8px !important;
-    padding: 0 !important;
-    border-radius: 0 !important;
-    background: transparent !important;
+    gap: 10px !important;
     flex: 0 0 auto !important;
   }
   #feedHeader #feedSearchInput {
-    width: 220px !important;
+    width: 235px !important;
     height: 36px !important;
     border-radius: 999px !important;
-    background: var(--md-s3, #2b2930) !important;
+    padding-left: 34px !important;
+    padding-right: 14px !important;
+    font-size: 12.5px !important;
+    background: color-mix(in srgb, var(--md-os, #e6e0e9) 7%, transparent) !important;
+    border: 1px solid color-mix(in srgb, var(--md-os, #e6e0e9) 8%, transparent) !important;
+    transition: border-color 0.18s ease, background-color 0.18s ease, width 0.2s ease !important;
+  }
+  #feedHeader #feedSearchInput:focus {
+    width: 265px !important;
+    background: var(--md-s2, #211f26) !important;
+    border-color: var(--md-p, #d0bcff) !important;
   }
   #feedHeader #btnToggleFeedTopicTagBar {
     width: 36px !important;
@@ -13625,24 +13791,109 @@ if(k!==last){last=k;window.HgBars.set(hex(t),hex(b),.299*t[0]+.587*t[1]+.114*t[2
     min-width: 36px !important;
     padding: 0 !important;
     border-radius: 50% !important;
+    background: color-mix(in srgb, var(--md-os, #e6e0e9) 7%, transparent) !important;
+    border: 1px solid color-mix(in srgb, var(--md-os, #e6e0e9) 8%, transparent) !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
     flex: none !important;
+    transition: background-color 0.16s ease, transform 0.15s ease !important;
+  }
+  #feedHeader #btnToggleFeedTopicTagBar:hover {
+    background: color-mix(in srgb, var(--md-p, #d0bcff) 16%, transparent) !important;
+    color: var(--md-p, #d0bcff) !important;
+  }
+
+  /* Сегментированный переключатель «Все / Мои» в шапке ленты */
+  #feedHeader > div:last-child > div:last-child {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 2px !important;
+    padding: 3px !important;
+    border-radius: 999px !important;
+    background: color-mix(in srgb, var(--md-os, #e6e0e9) 7%, transparent) !important;
+    border: 1px solid color-mix(in srgb, var(--md-os, #e6e0e9) 8%, transparent) !important;
   }
   #feedHeader #feedTabAll,
   #feedHeader #feedTabMine {
-    height: 34px !important;
+    height: 30px !important;
     padding: 0 14px !important;
     border-radius: 999px !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
     white-space: nowrap !important;
+    transition: background-color 0.18s ease, color 0.18s ease, transform 0.15s ease !important;
   }
   #feedScrollArea > div {
-    max-width: 660px !important;
+    max-width: 640px !important;
     margin: 0 auto !important;
   }
 
-  /* 2. Material You стиль для всплывающего окна быстрого ответа (#hgWinQuickReplyToast) */
+  /* =========================================================
+     3. АНИМАЦИЯ ЛАЙКА В ЛЕНТЕ (SPRING POP + ИСКРЫ)
+     ========================================================= */
+  @keyframes hgHeartPop {
+    0%   { transform: scale(1); }
+    28%  { transform: scale(1.42) rotate(-8deg); }
+    58%  { transform: scale(0.86) rotate(4deg); }
+    82%  { transform: scale(1.14); }
+    100% { transform: scale(1) rotate(0deg); }
+  }
+  @keyframes hgHeartUnpop {
+    0%   { transform: scale(1); }
+    45%  { transform: scale(0.78); }
+    100% { transform: scale(1); }
+  }
+  @keyframes hgLikeRing {
+    0%   { transform: scale(0.5); opacity: 0.85; }
+    100% { transform: scale(2.1); opacity: 0; }
+  }
+  @keyframes hgLikeSpark {
+    0%   { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+    100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0); opacity: 0; }
+  }
+
+  .hg-like-btn {
+    overflow: visible !important;
+    user-select: none;
+  }
+  .hg-like-btn:active {
+    transform: scale(0.93);
+  }
+  .hg-like-btn.anim-pop .hg-like-heart {
+    animation: hgHeartPop 0.46s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+  }
+  .hg-like-btn.anim-unpop .hg-like-heart {
+    animation: hgHeartUnpop 0.28s ease both !important;
+  }
+  .hg-like-ring {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    width: 18px;
+    height: 18px;
+    margin-left: -9px;
+    margin-top: -9px;
+    border-radius: 50%;
+    border: 2px solid #f43f5e;
+    pointer-events: none;
+    animation: hgLikeRing 0.48s cubic-bezier(0.2, 0, 0, 1) forwards;
+  }
+  .hg-like-spark {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #fb7185;
+    pointer-events: none;
+    animation: hgLikeSpark 0.48s cubic-bezier(0.2, 0, 0, 1) forwards;
+  }
+
+  /* =========================================================
+     4. MATERIAL YOU ТОСТ БЫСТРОГО ОТВЕТА
+     ========================================================= */
   #hgWinQuickReplyToast {
     background: var(--md-s2, #211f26) !important;
     color: var(--md-os, #e6e0e9) !important;
@@ -13658,19 +13909,12 @@ if(k!==last){last=k;window.HgBars.set(hex(t),hex(b),.299*t[0]+.587*t[1]+.114*t[2
   }
   #hgWinQuickReplyToast #hgWinQrInput:focus {
     border-color: var(--md-p, #d0bcff) !important;
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--md-p, #d0bcff) 18%, transparent) !important;
-  }
-  #hgWinQuickReplyToast #hgWinQrInput::placeholder {
-    color: var(--md-osv, #949ba4) !important;
   }
   #hgWinQuickReplyToast button[type="submit"] {
     background: var(--md-p, #d0bcff) !important;
     color: var(--md-op, #381e72) !important;
     border-radius: 999px !important;
     font-weight: 700 !important;
-  }
-  #hgWinQuickReplyToast button[type="submit"]:hover {
-    filter: brightness(1.07);
   }
 </style>
 
@@ -13776,6 +14020,34 @@ if(k!==last){last=k;window.HgBars.set(hex(t),hex(b),.299*t[0]+.587*t[1]+.114*t[2
     });
   }
 
+  // Анимация сердечка и разлетающихся искр при нажатии лайка в ленте
+  window.triggerFeedLikeAnim = function (btnEl, isLiked) {
+    if (!btnEl) return;
+    btnEl.classList.remove('anim-pop', 'anim-unpop');
+    void btnEl.offsetWidth;
+    btnEl.classList.add(isLiked ? 'anim-pop' : 'anim-unpop');
+
+    if (isLiked) {
+      const ring = document.createElement('span');
+      ring.className = 'hg-like-ring';
+      btnEl.appendChild(ring);
+      setTimeout(() => ring.remove(), 520);
+
+      const angles = [-75, -25, 25, 75, 145, -145];
+      angles.forEach((deg, idx) => {
+        const rad = (deg * Math.PI) / 180;
+        const dist = 16 + (idx % 2) * 5;
+        const sp = document.createElement('span');
+        sp.className = 'hg-like-spark';
+        sp.style.setProperty('--dx', Math.round(Math.cos(rad) * dist) + 'px');
+        sp.style.setProperty('--dy', Math.round(Math.sin(rad) * dist) + 'px');
+        sp.style.background = idx % 2 === 0 ? '#f43f5e' : '#fbbf24';
+        btnEl.appendChild(sp);
+        setTimeout(() => sp.remove(), 520);
+      });
+    }
+  };
+
   setInterval(loop, 500);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', loop);
   else loop();
@@ -13783,3 +14055,4 @@ if(k!==last){last=k;window.HgBars.set(hex(t),hex(b),.299*t[0]+.587*t[1]+.114*t[2
 </script>
 
 </body>
+</html>

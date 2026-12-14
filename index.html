@@ -3409,12 +3409,16 @@ document.addEventListener('DOMContentLoaded',()=>['settingsTabs','settingsBody',
         'X-HG-Token': bodyObj.token
       };
       if (window.hgDesktop && typeof window.hgDesktop.apiRequest === 'function') {
-        const res = await window.hgDesktop.apiRequest({ url: API_URL, method: 'POST', headers, body: bodyStr });
-        if (!res || res.status >= 400) throw hgHttpError(res ? res.status : 0, res && res.text);
-        let json;
-        try { json = JSON.parse(res.text); } catch (e) { console.warn('api.php вернул не JSON:', String(res.text).slice(0, 300)); throw new Error('api.php вернул не JSON'); }
-        if (!json.ok) throw new Error(json.error || 'API error');
-        return json;
+        try {
+          const res = await window.hgDesktop.apiRequest({ url: API_URL, method: 'POST', headers, body: bodyStr });
+          if (!res || res.status >= 400) throw hgHttpError(res ? res.status : 0, res && res.text);
+          let json;
+          try { json = JSON.parse(res.text); } catch (e) { throw new Error('api.php вернул не JSON'); }
+          if (!json.ok) throw new Error(json.error || 'API error');
+          return json;
+        } catch (ipcErr) {
+          console.warn('hgDesktop.apiRequest fallback to fetch:', ipcErr);
+        }
       }
       const ctl = new AbortController();
       const tm = setTimeout(() => ctl.abort(), payload && payload.wait > 0 ? 35000 : 20000);
@@ -6924,11 +6928,14 @@ window.__hgSeekVoice = function(e, msgId) {
       showToast('Статус-подпись сохранена', 'success');
     };
 
+    let __hgSendLock = false;
     window.sendMessage = async function() {
-      if (mediaUploading) return;
+      if (mediaUploading || __hgSendLock) return;
       const input = document.getElementById('messageInput');
       const rawText = input.value.trim();
       if ((!rawText && !pendingMedia) || !activeChatId) return;
+      __hgSendLock = true;
+      setTimeout(() => { __hgSendLock = false; }, 220);
 
       const chat = chatsMap[activeChatId];
       const perm = canWriteToChat(chat);
@@ -11088,23 +11095,7 @@ setInterval(drawer, 1500);
     }, 80);
   };
 
-  // Listen for native Windows notification click / inline reply from Electron main process
-  if (window.hgDesktop && window.hgDesktop.onEvent) {
-    window.hgDesktop.onEvent((channel, payload) => {
-      if (channel === 'hg:notif-reply' && payload && payload.chatId) {
-        if (window.selectChat) window.selectChat(payload.chatId);
-        if (payload.replyText) {
-          setTimeout(() => {
-            const mainInp = document.getElementById('messageInput');
-            if (mainInp && window.sendMessage) {
-              mainInp.value = payload.replyText;
-              window.sendMessage();
-            }
-          }, 120);
-        }
-      }
-    });
-  }
+  // Native notification reply is handled by unified controller below
 })();
 </script>
 
@@ -13687,7 +13678,7 @@ if(k!==last){last=k;window.HgBars.set(hex(t),hex(b),.299*t[0]+.587*t[1]+.114*t[2
 (function () {
   'use strict';
 
-  // 1. Заполнение аватарки и названия чата в Material You тосте быстрого ответа
+  // Заполнение аватарки и названия чата в Material You тосте быстрого ответа
   function enhanceQuickReplyToast() {
     const rawTrigger = window.triggerDesktopQuickReplyToast;
     if (typeof rawTrigger === 'function' && !rawTrigger.__hgM3Enhanced) {
@@ -13721,29 +13712,7 @@ if(k!==last){last=k;window.HgBars.set(hex(t),hex(b),.299*t[0]+.587*t[1]+.114*t[2
     }
   }
 
-  // 2. Защита от двойной отправки при ответе и нажатии Enter / кнопки отправки
-  let sendInFlight = false;
-  let lastSendTs = 0;
-
-  function patchSingleSend() {
-    if (typeof window.sendMessage === 'function' && !window.sendMessage.__hgSingleLock) {
-      const origSend = window.sendMessage;
-      const lockedSend = async function () {
-        const now = Date.now();
-        if (sendInFlight || (now - lastSendTs) < 300) return;
-        sendInFlight = true;
-        lastSendTs = now;
-        try {
-          return await origSend.apply(this, arguments);
-        } finally {
-          setTimeout(() => { sendInFlight = false; }, 140);
-        }
-      };
-      lockedSend.__hgSingleLock = true;
-      window.sendMessage = lockedSend;
-    }
-  }
-
+  // Перехват Enter в поле ввода без дублирования
   document.addEventListener('keydown', function (e) {
     const inp = document.getElementById('messageInput');
     if (!inp || document.activeElement !== inp || e.key !== 'Enter') return;
@@ -13760,7 +13729,7 @@ if(k!==last){last=k;window.HgBars.set(hex(t),hex(b),.299*t[0]+.587*t[1]+.114*t[2
     }
   }, true);
 
-  // 3. Стабильная отправка: удерживаем отправленное сообщение в sync-снимке до ответа сервера
+  // Стабильная отправка: удерживаем отправленное сообщение в sync-снимке до ответа сервера
   const pendingSentMsgs = new Map();
   const rawFetch = window.fetch;
   if (typeof rawFetch === 'function' && !rawFetch.__hgDesktopSyncGuard) {
@@ -13801,18 +13770,16 @@ if(k!==last){last=k;window.HgBars.set(hex(t),hex(b),.299*t[0]+.587*t[1]+.114*t[2
 
   function loop() {
     enhanceQuickReplyToast();
-    patchSingleSend();
     const now = Date.now();
     pendingSentMsgs.forEach((v, k) => {
       if (now - v.ts > 20000) pendingSentMsgs.delete(k);
     });
   }
 
-  setInterval(loop, 400);
+  setInterval(loop, 500);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', loop);
   else loop();
 })();
 </script>
 
 </body>
-</html>

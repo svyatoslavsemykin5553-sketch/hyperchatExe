@@ -904,9 +904,12 @@ ipcMain.handle('hg:api-request', async (_event, opts) => {
   const doNodeReq = (urlStr, family, useSni, redirects = 0) => new Promise((resolve, reject) => {
     const u = new URL(urlStr);
     const lib = u.protocol === 'https:' ? https : http;
+    const incomingHeaders = (opts && typeof opts.headers === 'object' && opts.headers) ? opts.headers : {};
     const headers = {
       'Accept': 'application/json',
-      'User-Agent': 'HYPERMES-Desktop/1.0'
+      'User-Agent': 'HYPERMES-Desktop/1.0',
+      ...(incomingHeaders['X-HG-User'] ? { 'X-HG-User': String(incomingHeaders['X-HG-User']) } : {}),
+      ...(incomingHeaders['X-HG-Token'] ? { 'X-HG-Token': String(incomingHeaders['X-HG-Token']) } : {})
     };
     if (bodyStr) {
       headers['Content-Type'] = 'application/json';

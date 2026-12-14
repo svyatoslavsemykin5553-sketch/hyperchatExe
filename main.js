@@ -455,7 +455,7 @@ function spawnTelegramDesktopToast(data) {
   const bodyText = escapeHtmlMain(String(data.body || 'Новое сообщение').slice(0, 260));
   const chatId = String(data.chatId || '');
   const isDark = data.isDark !== false;
-  const accent = /^#[0-9a-fA-F]{6}$/.test(data.accentHex || '') ? data.accentHex : '#5865f2';
+  const accent = /^#[0-9a-fA-F]{6}$/.test(data.accentHex || '') ? data.accentHex : '#6750a4';
   const initials = escapeHtmlMain(String(data.initials || (data.senderName || 'H').slice(0, 2)).toUpperCase());
   const avatarUrl = (data.avatarUrl && /^(data:image\/|https?:\/\/)/i.test(data.avatarUrl)) ? data.avatarUrl : '';
 
@@ -467,8 +467,8 @@ function spawnTelegramDesktopToast(data) {
   }
 
   const toastWin = new BrowserWindow({
-    width: 376,
-    height: 126,
+    width: 384,
+    height: 162,
     frame: false,
     transparent: true,
     resizable: false,
@@ -488,84 +488,141 @@ function spawnTelegramDesktopToast(data) {
 
   toastWin.setAlwaysOnTop(true, 'screen-saver');
 
-  const bgCard = isDark ? '#1c1d21' : '#ffffff';
-  const borderCol = isDark ? 'rgba(255,255,255,0.11)' : 'rgba(15,23,42,0.12)';
-  const textMain = isDark ? '#f3f4f6' : '#0f172a';
-  const textBody = isDark ? '#d1d5db' : '#334155';
-  const inputBg = isDark ? '#27292e' : '#f1f5f9';
-  const inputBorder = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.10)';
+  const bgCard = isDark ? '#1d1b20' : '#ffffff';
+  const bgTop = isDark ? '#26232b' : '#f3eff7';
+  const borderCol = isDark ? 'rgba(208, 188, 255, 0.16)' : 'rgba(103, 80, 164, 0.16)';
+  const textMain = isDark ? '#e6e0e9' : '#1d1b20';
+  const textBody = isDark ? '#cbc4cf' : '#49454f';
+  const inputBg = isDark ? '#2b2930' : '#ece6f0';
+  const inputBorder = isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.08)';
+  const closeBg = isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.06)';
 
   const avatarHtml = avatarUrl
     ? `<img src="${escapeHtmlMain(avatarUrl)}" alt="" />`
     : `<span>${initials}</span>`;
 
-  const showSubtitle = chatTitle && chatTitle !== senderName;
+  const subLabel = chatTitle && chatTitle !== senderName ? chatTitle : 'Личный чат';
 
   const toastHtml = `<!DOCTYPE html>
 <html>
 <head>
 <meta charset="UTF-8" />
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
-  html, body { width: 376px; height: 126px; background: transparent; overflow: hidden; }
-  @keyframes slideIn {
-    0% { opacity: 0; transform: translateX(28px) scale(0.97); }
-    100% { opacity: 1; transform: translateX(0) scale(1); }
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; font-family: 'Roboto Flex', 'Segoe UI', system-ui, -apple-system, sans-serif; }
+  html, body { width: 384px; height: 162px; background: transparent; overflow: hidden; }
+  @keyframes m3PopIn {
+    0% { opacity: 0; transform: translateY(18px) scale(0.96); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
   }
-  @keyframes slideOut {
-    0% { opacity: 1; transform: translateX(0) scale(1); }
-    100% { opacity: 0; transform: translateX(28px) scale(0.97); }
+  @keyframes m3PopOut {
+    0% { opacity: 1; transform: translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateY(14px) scale(0.96); }
   }
-  @keyframes shrinkBar {
+  @keyframes m3Progress {
     0% { transform: scaleX(1); }
     100% { transform: scaleX(0); }
   }
   .card {
     position: relative;
-    width: 368px;
-    height: 118px;
+    width: 376px;
+    height: 154px;
     margin: 4px;
-    border-radius: 16px;
+    border-radius: 26px;
     background: ${bgCard};
     border: 1px solid ${borderCol};
     color: ${textMain};
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.38), 0 2px 8px rgba(0, 0, 0, 0.22);
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    padding: 11px 13px 10px 15px;
-    cursor: pointer;
     overflow: hidden;
-    animation: slideIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+    cursor: pointer;
+    animation: m3PopIn 0.24s cubic-bezier(0.2, 0, 0, 1) both;
   }
   .card.closing {
-    animation: slideOut 0.18s ease forwards;
+    animation: m3PopOut 0.18s cubic-bezier(0.3, 0, 0.8, 0.15) forwards;
   }
-  .accent-strip {
-    position: absolute;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    width: 4px;
-    background: ${accent};
-  }
-  .top-row {
+  .top-bar {
     display: flex;
     align-items: center;
-    gap: 11px;
+    justify-content: space-between;
+    padding: 7px 12px 7px 14px;
+    background: ${bgTop};
+    border-bottom: 1px solid ${borderCol};
+  }
+  .brand-left {
+    display: flex;
+    align-items: center;
+    gap: 7px;
     min-width: 0;
   }
-  .avatar {
-    width: 44px;
-    height: 44px;
+  .brand-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: ${textMain};
+  }
+  .brand-dot {
+    width: 8px;
+    height: 8px;
     border-radius: 50%;
     background: ${accent};
-    color: #ffffff;
-    font-weight: 700;
-    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .context-tag {
+    font-size: 11px;
+    font-weight: 600;
+    color: ${accent};
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 180px;
+  }
+  .close-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: none;
+    background: ${closeBg};
+    color: ${textMain};
+    font-size: 12px;
+    line-height: 1;
+    cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
+    transition: transform 0.15s ease, opacity 0.15s ease;
+  }
+  .close-btn:hover { opacity: 0.85; transform: scale(1.06); }
+  .close-btn:active { transform: scale(0.92); }
+  .content-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 14px 4px;
+    min-width: 0;
+  }
+  .avatar-box {
+    position: relative;
+    width: 46px;
+    height: 46px;
+    flex-shrink: 0;
+  }
+  .avatar {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: ${accent};
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     overflow: hidden;
   }
   .avatar img {
@@ -573,125 +630,134 @@ function spawnTelegramDesktopToast(data) {
     height: 100%;
     object-fit: cover;
   }
-  .meta {
+  .online-badge {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #23a559;
+    border: 2.5px solid ${bgCard};
+  }
+  .msg-meta {
     flex: 1;
     min-width: 0;
   }
-  .title-line {
+  .sender-line {
     display: flex;
-    align-items: center;
+    align-items: baseline;
     justify-content: space-between;
-    gap: 6px;
+    gap: 8px;
   }
   .sender {
-    font-size: 13.5px;
+    font-size: 14px;
     font-weight: 700;
     color: ${textMain};
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .chat-pill {
+  .now-label {
     font-size: 10.5px;
-    font-weight: 600;
-    color: ${accent};
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    margin-top: 1px;
-  }
-  .msg-text {
-    font-size: 12.5px;
     color: ${textBody};
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    margin-top: 2px;
-  }
-  .close-btn {
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    border: none;
-    background: transparent;
-    color: ${textBody};
-    font-size: 12px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    opacity: 0.75;
     flex-shrink: 0;
-    opacity: 0.7;
   }
-  .close-btn:hover {
-    opacity: 1;
-    background: rgba(128,128,128,0.18);
+  .msg-preview {
+    font-size: 13px;
+    line-height: 1.32;
+    color: ${textBody};
+    margin-top: 3px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
   }
   .reply-row {
     display: flex;
     align-items: center;
-    gap: 6px;
-    margin-top: 7px;
+    gap: 8px;
+    padding: 4px 12px 11px;
   }
   .reply-input {
     flex: 1;
-    height: 28px;
-    border-radius: 9px;
+    min-width: 0;
+    height: 36px;
+    border-radius: 999px;
     border: 1px solid ${inputBorder};
     background: ${inputBg};
     color: ${textMain};
-    font-size: 12px;
-    padding: 0 10px;
+    font-size: 12.5px;
+    padding: 0 14px;
     outline: none;
     user-select: text;
+    transition: border-color 0.15s ease;
   }
   .reply-input:focus {
     border-color: ${accent};
   }
+  .reply-input::placeholder {
+    color: ${textBody};
+    opacity: 0.65;
+  }
   .send-btn {
-    height: 28px;
-    padding: 0 11px;
-    border-radius: 9px;
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 999px;
     border: none;
     background: ${accent};
     color: #ffffff;
-    font-size: 11.5px;
+    font-size: 12px;
     font-weight: 700;
     cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     flex-shrink: 0;
+    transition: transform 0.15s ease, filter 0.15s ease;
   }
-  .send-btn:hover {
-    filter: brightness(1.08);
-  }
+  .send-btn:hover { filter: brightness(1.08); }
+  .send-btn:active { transform: scale(0.94); }
   .timer-bar {
     position: absolute;
-    left: 4px;
+    left: 0;
     right: 0;
     bottom: 0;
     height: 2.5px;
     background: ${accent};
     transform-origin: left;
-    animation: shrinkBar 6s linear forwards;
+    animation: m3Progress 6.5s linear forwards;
   }
 </style>
 </head>
 <body>
   <div id="card" class="card">
-    <div class="accent-strip"></div>
-    <div class="top-row">
-      <div class="avatar">${avatarHtml}</div>
-      <div class="meta">
-        <div class="title-line">
+    <div class="top-bar">
+      <div class="brand-left">
+        <div class="brand-pill"><span class="brand-dot"></span><span>HYPERMES</span></div>
+        <span class="context-tag">• ${subLabel}</span>
+      </div>
+      <button id="closeBtn" class="close-btn" title="Закрыть">✕</button>
+    </div>
+    <div class="content-row">
+      <div class="avatar-box">
+        <div class="avatar">${avatarHtml}</div>
+        <span class="online-badge"></span>
+      </div>
+      <div class="msg-meta">
+        <div class="sender-line">
           <div class="sender">${senderName}</div>
-          <button id="closeBtn" class="close-btn" title="Закрыть">✕</button>
+          <span class="now-label">сейчас</span>
         </div>
-        ${showSubtitle ? `<div class="chat-pill">${chatTitle}</div>` : ''}
-        <div class="msg-text">${bodyText}</div>
+        <div class="msg-preview">${bodyText}</div>
       </div>
     </div>
     <div class="reply-row" id="replyBox">
       <input id="replyInput" class="reply-input" type="text" placeholder="Быстрый ответ..." />
-      <button id="sendBtn" class="send-btn">Отправить</button>
+      <button id="sendBtn" class="send-btn" type="button">
+        <span>Отправить</span>
+      </button>
     </div>
     <div id="timerBar" class="timer-bar"></div>
   </div>
@@ -705,6 +771,7 @@ function spawnTelegramDesktopToast(data) {
     const timerBar = document.getElementById('timerBar');
     let hovered = false;
     let closed = false;
+    let submitted = false;
 
     function dismiss() {
       if (closed) return;
@@ -713,7 +780,7 @@ function spawnTelegramDesktopToast(data) {
       setTimeout(() => ipcRenderer.send('hg:toast-close'), 180);
     }
 
-    let autoTimer = setTimeout(() => { if (!hovered && document.activeElement !== input) dismiss(); }, 6000);
+    let autoTimer = setTimeout(() => { if (!hovered && document.activeElement !== input) dismiss(); }, 6500);
 
     card.addEventListener('mouseenter', () => {
       hovered = true;
@@ -735,8 +802,11 @@ function spawnTelegramDesktopToast(data) {
     document.getElementById('replyBox').addEventListener('click', (e) => e.stopPropagation());
 
     function submitReply() {
+      if (submitted) return;
       const val = (input.value || '').trim();
       if (!val) return;
+      submitted = true;
+      sendBtn.disabled = true;
       ipcRenderer.send('hg:toast-reply', { chatId, replyText: val });
       dismiss();
     }

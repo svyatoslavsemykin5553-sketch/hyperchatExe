@@ -13582,4 +13582,274 @@ const hex=c=>'#'+c.slice(0,3).map(n=>Math.round(n).toString(16).padStart(2,'0'))
 if(k!==last){last=k;window.HgBars.set(hex(t),hex(b),.299*t[0]+.587*t[1]+.114*t[2]>150)}},400);
 })();
 </script>
+
+<style id="hgDesktopFeedAndM3Bubbles">
+  /* 1. Исправление шапки и раскладки ленты на десктопе */
+  #feedContainer:not(.hidden) {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 0 !important;
+  }
+  #feedHeader {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    flex-wrap: nowrap !important;
+    gap: 16px !important;
+    height: auto !important;
+    min-height: 68px !important;
+    padding: 12px 24px !important;
+    background: var(--md-s1, #1d1b20) !important;
+    border-bottom: 1px solid var(--md-olv, #49454f) !important;
+  }
+  #feedHeader > div:first-child {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+  }
+  /* Сбрасываем сломанный контейнер из hgUiPack */
+  #feedHeader div:has(> div > #feedSearchInput) {
+    display: flex !important;
+    align-items: center !important;
+    flex-wrap: nowrap !important;
+    gap: 8px !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    flex: 0 0 auto !important;
+  }
+  #feedHeader #feedSearchInput {
+    width: 220px !important;
+    height: 36px !important;
+    border-radius: 999px !important;
+    background: var(--md-s3, #2b2930) !important;
+  }
+  #feedHeader #btnToggleFeedTopicTagBar {
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex: none !important;
+  }
+  #feedHeader #feedTabAll,
+  #feedHeader #feedTabMine {
+    height: 34px !important;
+    padding: 0 14px !important;
+    border-radius: 999px !important;
+    white-space: nowrap !important;
+  }
+  #feedScrollArea > div {
+    max-width: 660px !important;
+    margin: 0 auto !important;
+  }
+
+  /* 2. Сообщения в стиле мессенджера Material You */
+  #messagesContainer {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 4px !important;
+    padding: 16px 20px !important;
+  }
+  #messagesContainer .dc-msg-row {
+    background: transparent !important;
+    padding: 2px 4px !important;
+    margin-top: 6px !important;
+    border-radius: 0 !important;
+    max-width: 100% !important;
+  }
+  #messagesContainer .dc-msg-row:hover {
+    background: transparent !important;
+  }
+  /* Входящие — слева в контейнере surface-container-high */
+  #messagesContainer .dc-msg-row.hg-m3-in {
+    align-self: flex-start !important;
+    max-width: min(74%, 580px) !important;
+  }
+  #messagesContainer .dc-msg-row.hg-m3-in .hg-m3-bubble {
+    background: var(--md-s3, #2b2930) !important;
+    color: var(--md-os, #e6e0e9) !important;
+    border-radius: 22px 22px 22px 6px !important;
+    padding: 10px 14px !important;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.16);
+  }
+  /* Исходящие — справа в primary-container */
+  #messagesContainer .dc-msg-row.hg-m3-out {
+    align-self: flex-end !important;
+    max-width: min(74%, 580px) !important;
+  }
+  #messagesContainer .dc-msg-row.hg-m3-out > .flex {
+    flex-direction: row-reverse !important;
+  }
+  #messagesContainer .dc-msg-row.hg-m3-out .hg-m3-avatar {
+    display: none !important;
+  }
+  #messagesContainer .dc-msg-row.hg-m3-out .hg-m3-bubble {
+    background: var(--md-pc, #4f378b) !important;
+    color: var(--md-opc, #eaddff) !important;
+    border-radius: 22px 22px 6px 22px !important;
+    padding: 10px 14px !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+  }
+  #messagesContainer .dc-msg-row.hg-m3-out .hg-msg-text,
+  #messagesContainer .dc-msg-row.hg-m3-out .hg-msg-text * {
+    color: var(--md-opc, #eaddff) !important;
+  }
+  #messagesContainer .dc-msg-row.hg-m3-in .hg-msg-text {
+    color: var(--md-os, #e6e0e9) !important;
+  }
+  /* Группировка подряд идущих сообщений */
+  #messagesContainer .dc-msg-row.hg-m3-grouped {
+    margin-top: 1px !important;
+  }
+  #messagesContainer .dc-msg-row.hg-m3-in.hg-m3-grouped {
+    padding-left: 54px !important;
+  }
+  #messagesContainer .dc-msg-row.hg-m3-in.hg-m3-grouped .hg-m3-bubble {
+    border-radius: 6px 22px 22px 6px !important;
+  }
+  #messagesContainer .dc-msg-row.hg-m3-out.hg-m3-grouped .hg-m3-bubble {
+    border-radius: 22px 6px 6px 22px !important;
+  }
+</style>
+
+<script id="hgDesktopSendAndM3Controller">
+(function () {
+  'use strict';
+
+  // 1. Защита от двойной отправки при ответе и нажатии Enter / кнопки отправки
+  let sendInFlight = false;
+  let lastSendTs = 0;
+
+  function patchSingleSend() {
+    if (typeof window.sendMessage === 'function' && !window.sendMessage.__hgSingleLock) {
+      const origSend = window.sendMessage;
+      const lockedSend = async function () {
+        const now = Date.now();
+        if (sendInFlight || (now - lastSendTs) < 300) return;
+        sendInFlight = true;
+        lastSendTs = now;
+        try {
+          return await origSend.apply(this, arguments);
+        } finally {
+          setTimeout(() => { sendInFlight = false; }, 140);
+        }
+      };
+      lockedSend.__hgSingleLock = true;
+      window.sendMessage = lockedSend;
+    }
+  }
+
+  // Перехват Enter в фазе capture, чтобы не срабатывали дублирующие обработчики
+  document.addEventListener('keydown', function (e) {
+    const inp = document.getElementById('messageInput');
+    if (!inp || document.activeElement !== inp || e.key !== 'Enter') return;
+
+    const sendOnEnter = window.hgx?.settings ? window.hgx.settings().sendOnEnter !== false : true;
+    if (sendOnEnter && !e.shiftKey && !e.ctrlKey && !e.metaKey) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (typeof window.sendMessage === 'function') window.sendMessage();
+    } else if (!sendOnEnter && (e.ctrlKey || e.metaKey)) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (typeof window.sendMessage === 'function') window.sendMessage();
+    }
+  }, true);
+
+  // 2. Стабильная отправка: удерживаем отправленное сообщение в sync-снимке до ответа сервера
+  const pendingSentMsgs = new Map();
+  const rawFetch = window.fetch;
+  if (typeof rawFetch === 'function' && !rawFetch.__hgDesktopSyncGuard) {
+    window.fetch = async function (url, opts) {
+      if (opts && typeof opts.body === 'string' && String(url).includes('api.php')) {
+        let parsed = null;
+        try { parsed = JSON.parse(opts.body); } catch (e) {}
+        if (parsed && parsed.action === 'set' && parsed.collection === 'hg_messages' && parsed.id && parsed.data) {
+          pendingSentMsgs.set(parsed.id, { data: parsed.data, ts: Date.now() });
+        }
+        const resp = await rawFetch.apply(this, arguments);
+        if (parsed && parsed.action === 'sync') {
+          try {
+            const clone = resp.clone();
+            const json = await clone.json();
+            if (json && json.ok && json.data) {
+              const now = Date.now();
+              json.data.hg_messages = json.data.hg_messages || {};
+              pendingSentMsgs.forEach((entry, id) => {
+                if (now - entry.ts < 20000 && !json.data.hg_messages[id]) {
+                  json.data.hg_messages[id] = Object.assign({ pending: true }, entry.data);
+                }
+              });
+              return new Response(JSON.stringify(json), {
+                status: resp.status,
+                statusText: resp.statusText,
+                headers: resp.headers
+              });
+            }
+          } catch (e) {}
+        }
+        return resp;
+      }
+      return rawFetch.apply(this, arguments);
+    };
+    window.fetch.__hgDesktopSyncGuard = true;
+  }
+
+  // 3. Оформление сообщений в пузыри Material You
+  function applyM3Bubbles() {
+    const container = document.getElementById('messagesContainer');
+    if (!container) return;
+
+    let myId = '';
+    try {
+      const s = JSON.parse(localStorage.getItem('hyperchat_session_v1') || 'null');
+      myId = s && s.userId ? s.userId : '';
+    } catch (e) {}
+
+    const msgMap = new Map((window.__rawMsgs || []).map(m => [m.id, m]));
+
+    container.querySelectorAll('.dc-msg-row').forEach(row => {
+      const mid = row.id.replace(/^msg_/, '');
+      const msg = msgMap.get(mid) || pendingSentMsgs.get(mid)?.data;
+      const isOut = msg ? (msg.senderId === myId) : row.classList.contains('hg-m3-out');
+
+      row.classList.toggle('hg-m3-out', !!isOut);
+      row.classList.toggle('hg-m3-in', !isOut);
+
+      const isGrouped = !row.querySelector('[onclick^="openUserProfile"] > div, [onclick^="openUserProfile"] > img');
+      row.classList.toggle('hg-m3-grouped', isGrouped);
+
+      const bubbleBox = row.querySelector('.min-w-0.flex-1');
+      if (bubbleBox && !bubbleBox.classList.contains('hg-m3-bubble')) {
+        bubbleBox.classList.add('hg-m3-bubble');
+      }
+      const av = row.querySelector('[onclick^="openUserProfile"].w-10');
+      if (av) av.classList.add('hg-m3-avatar');
+    });
+  }
+
+  function loop() {
+    patchSingleSend();
+    applyM3Bubbles();
+    const now = Date.now();
+    pendingSentMsgs.forEach((v, k) => {
+      if (now - v.ts > 20000) pendingSentMsgs.delete(k);
+    });
+  }
+
+  const mc = document.getElementById('messagesContainer');
+  if (mc) new MutationObserver(applyM3Bubbles).observe(mc, { childList: true, subtree: true });
+  setInterval(loop, 400);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', loop);
+  else loop();
+})();
+</script>
+
 </body>
+</html>

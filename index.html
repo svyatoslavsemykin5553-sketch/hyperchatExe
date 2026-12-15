@@ -20,11 +20,11 @@
 
   
 @keyframes hgMsgIn {
-  0% { opacity: 0; transform: translateY(8px) scale(0.985); }
+  0% { opacity: 0; transform: translateX(-8px) scale(0.985); }
   100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 @keyframes hgPanelIn {
-  0% { opacity: 0; transform: translateY(6px) scale(0.97); }
+  0% { opacity: 0; transform: translateX(-6px) scale(0.97); }
   100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 @keyframes hgVoicePulse {
@@ -319,7 +319,7 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
     body.hg-no-anim *, body.hg-no-anim .msg-animate { animation: none !important; transition: none !important; }
 
     @keyframes fadeSlideUp {
-      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      from { opacity: 0; transform: translateX(-10px) scale(0.98); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
     .msg-animate {
@@ -366,7 +366,7 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
   </style>
 <style id="hgFixedPopovers">
 @keyframes hgPopoverIn {
-  0% { opacity: 0; transform: translateY(6px) scale(0.97); }
+  0% { opacity: 0; transform: translateX(-6px) scale(0.97); }
   100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 body:not(.hg-no-anim) #attachPlusPopover:not(.hidden),
@@ -438,7 +438,7 @@ div:has(>.hg-actions){flex-wrap:wrap;gap:8px}
 #hgPostCommentsModal .hgx-thread-compose button svg{display:block!important;width:21px!important;height:21px!important}
 body.hg-comments-open{overflow:hidden!important}
 @keyframes hgThreadFade{from{opacity:0}to{opacity:1}}
-@keyframes hgThreadRise{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes hgThreadRise{from{opacity:0;transform:translateX(-12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
 .hg-post-link-highlight{outline:2px solid var(--md-primary,#b7c4ff)!important;outline-offset:4px!important;box-shadow:0 0 0 7px color-mix(in srgb,var(--md-primary,#b7c4ff) 16%,transparent)!important;transition:outline-color .3s,box-shadow .3s!important}
 @media(max-width:640px){
  #feedPostsList .hgx-act{gap:3px!important}
@@ -581,7 +581,7 @@ body.hg-comments-open{overflow:hidden!important}
 #hgPostCommentsModal{animation:hgCommentsScreenIn .22s ease-out both!important}
 #hgPostCommentsModal .hgx-thread-panel{animation:hgCommentsPanelIn .28s cubic-bezier(.2,.8,.2,1) both!important}
 @keyframes hgCommentsScreenIn{from{opacity:0}to{opacity:1}}
-@keyframes hgCommentsPanelIn{from{opacity:.65;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes hgCommentsPanelIn{from{opacity:.65;transform:translateX(-14px)}to{opacity:1;transform:translateY(0)}}
 /* Restore message quick reactions in right-click and long-press context menu. */
 #msgContextMenu .hg-ctx-reacts{display:flex!important;visibility:visible!important;opacity:1!important;gap:5px!important}
 #msgContextMenu>.hg-ctx-sep:first-of-type{display:block!important}
@@ -1509,7 +1509,7 @@ body.hg-comments-open{overflow:hidden!important}
 
   <!-- ЛОГИКА ПРИЛОЖЕНИЯ -->
   <style id="hgQrAuthStyles">
-    @keyframes hgAuthPanelIn { 0% { opacity: 0; transform: translateY(12px) scale(0.985); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes hgAuthPanelIn { 0% { opacity: 0; transform: translateX(-12px) scale(0.985); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
     .hg-auth-card-anim { animation: hgAuthPanelIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; }
   </style>
   <script id="hgLibQrGen">
@@ -6017,156 +6017,124 @@ document.addEventListener('DOMContentLoaded',()=>['settingsTabs','settingsBody',
     };
     function hgCommentsEscapeHandler(event) { if (event.key === 'Escape') window.closePostComments(); }
 
+    (()=>{
+  const E=escapeHtml, num=n=>n>=1000?(n/1000).toFixed(1).replace('.0','')+'K':n;
+  const plural=(n,a,b,c)=>n%10===1&&n%100!==11?a:n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?b:c;
+  const likesOf=a=>a.reduce((s,p)=>s+(p.likes||[]).length,0);
+  const since=t=>t&&!isNaN(new Date(t))?new Date(t).toLocaleDateString('ru-RU',{month:'long',year:'numeric'}):'';
+  const stats=list=>`<div class="pf-stats">${list.map(([n,a,b,c])=>`<div><b>${num(n)}</b><small>${plural(n,a,b,c)}</small></div>`).join('')}</div>`;
+  const latest=posts=>{const p=[...posts].sort((x,y)=>y.timestamp-x.timestamp)[0]; if(!p) return '';
+    return `<button type="button" class="pf-last" data-a="post" data-id="${E(String(p.id))}"><small>Последний пост, ${formatPostRelativeTime(p.timestamp)}</small><span>${E(String(p.text||'Фото').slice(0,140))}</span><small>♥ ${(p.likes||[]).length} · комментариев: ${(p.comments||[]).length}</small></button>`;};
+  const copy=url=>navigator.clipboard?.writeText(url).then(()=>showToast('Ссылка скопирована','success')).catch(()=>showToast('Не удалось скопировать','error'));
+  const onKey=e=>{if(e.key==='Escape'){e.stopImmediatePropagation(); shut();}};
+  const shut=()=>{document.getElementById('hgCard')?.remove(); document.removeEventListener('keydown',onKey,true);};
+  const show=(html,acts)=>{shut(); const o=document.createElement('div'); o.id='hgCard';
+    o.innerHTML=`<div class="pf" role="dialog" aria-modal="true"><div class="pf-cover"></div><button type="button" class="pf-x" data-a="x" aria-label="Закрыть">✕</button>${html}</div>`;
+    o.onclick=e=>{const el=e.target.closest('[data-a]'); if(e.target===o||el?.dataset.a==='x') return shut(); if(!el) return;
+      if(el.dataset.a==='post'){const f=document.getElementById('feedContainer'); if(f?.offsetParent){shut(); window.openPostCommentsModal(el.dataset.id);}} else acts[el.dataset.a]?.();};
+    document.body.append(o); document.addEventListener('keydown',onKey,true);};
+  const leaveFeed=()=>{shut(); window.closePostComments();};
+  window.hgUserCard=id=>{const u=usersMap[id]; if(!u) return;
+    const posts=postsList.filter(p=>p.authorId===id&&!p.channelId), handle=String(u.username||'').replace(/^@/,''), me=id===currentUserId, d=since(u.createdAt);
+    show(`<div class="pf-av">${avatarBoxHtml(u,'w-20 h-20 rounded-full text-xl')}</div><div class="pf-body">
+      <h3>${E(u.displayName||handle||'Пользователь')} ${renderBadges(u.badges,true)}</h3><p class="pf-sub">${handle?'@'+E(handle):''}${me?' · это вы':''}</p>
+      ${u.bio?`<p class="pf-about">${E(u.bio)}</p>`:''}${stats([[posts.length,'пост','поста','постов'],[likesOf(posts),'лайк','лайка','лайков']])}
+      ${d?`<p class="pf-sub">В HYPERMES с: ${d}</p>`:''}${latest(posts)}
+      <div class="pf-acts">${me?'':'<button type="button" class="pf-main" data-a="dm">Написать</button>'}<button type="button" data-a="open">Профиль</button>${handle?'<button type="button" class="pf-icon" data-a="link" aria-label="Скопировать ссылку">🔗</button>':''}</div></div>`,
+    {dm:()=>{leaveFeed(); window.startDm(id);},open:()=>{leaveFeed(); window.openUserProfile(id);},link:()=>copy(HG_SITE_BASE+'/@'+encodeURIComponent(handle))});};
+  window.hgChannelProfile=id=>{const c=chatsMap[id]; if(!c) return;
+    const mem=Array.isArray(c.members)?c.members:[], mine=c.ownerId===currentUserId, sub=mine||mem.includes(currentUserId), owner=usersMap[c.ownerId], posts=postsList.filter(p=>p.channelId===id);
+    const img=c.avatarUrl&&/^(data:image\/|https?:\/\/)/i.test(c.avatarUrl), d=since(c.createdAt);
+    show(`<div class="pf-av">${img?`<img src="${E(c.avatarUrl)}" alt="">`:`<span>${E(String(c.initials||c.title||'К').slice(0,2))}</span>`}</div><div class="pf-body">
+      <h3>${E(c.title||'Канал')}</h3><p class="pf-sub">${c.isPublic?'Публичный канал':'Канал'}${d?' · с '+d:''}</p>
+      ${c.description?`<p class="pf-about">${E(c.description)}</p>`:''}${stats([[mem.length,'подписчик','подписчика','подписчиков'],[posts.length,'пост в ленте','поста в ленте','постов в ленте'],[likesOf(posts),'лайк','лайка','лайков']])}
+      ${owner?`<button type="button" class="pf-owner" data-a="owner">${avatarBoxHtml(owner,'w-8 h-8 rounded-full text-xs')}<span><small>Владелец</small>${E(owner.displayName||owner.username||'')}</span><i>›</i></button>`:''}${latest(posts)}
+      <div class="pf-acts">${mine?'':`<button type="button" class="${sub?'':'pf-main'}" data-a="sub">${sub?'Вы подписаны ✓':'Подписаться'}</button>`}<button type="button" class="${sub?'pf-main':''}" data-a="open">Открыть канал</button></div></div>`,
+    {owner:()=>window.hgUserCard(c.ownerId),open:()=>{leaveFeed(); window.selectChat(id);},
+     sub:async()=>{shut(); try{await (sub?window.leaveChat:window.joinChatById)(id);}catch(e){showToast('Не удалось изменить подписку','error');} setTimeout(()=>window.hgChannelProfile(id),900);}});};
+})();
+
     window.openPostCommentsModal = function(postId) {
-      const post = postsList.find(p => String(p.id) === String(postId));
-      if (!post) return;
-      activePostCommentsId = postId;
-      const comments = Array.isArray(post.comments) ? post.comments : [];
-      const author = usersMap[post.authorId] || { id: post.authorId, displayName: 'Пользователь', initials: '?', avatarColor: 'bg-slate-600', badges: {} };
-      const rows = comments.length ? comments.map((c, index) => {
-        const ca = usersMap[c.authorId] || { id: c.authorId, displayName: 'Пользователь', initials: '?', avatarColor: 'bg-slate-600', badges: {} };
-        const canDel = c.authorId === currentUserId || post.authorId === currentUserId || isAdmin();
-        const likes = Array.isArray(c.likes) ? c.likes : [];
-        const liked = !!currentUserId && likes.includes(currentUserId);
-        const prev = index > 0 ? comments[index - 1] : null;
-        const grouped = !!prev && String(prev.authorId) === String(c.authorId) && !c.replyToId && !prev.replyToId
-          && Math.abs((Number(c.timestamp) || 0) - (Number(prev.timestamp) || 0)) < 5 * 60 * 1000;
-        const time = c.timestamp ? new Date(c.timestamp).toLocaleTimeString('ru-RU', {hour:'2-digit',minute:'2-digit'}) : '';
-        const name = ca.displayName || ca.username || 'Пользователь';
-        const handle = String(ca.username || ca.id || 'user').replace(/^@+/, '');
-        const badges = renderBadges(ca.badges, true);
-        const nameHtml = ca.badges ? hgNameHtml({displayName:name, badges:ca.badges, premiumStyle:ca.premiumStyle}) : escapeHtml(name);
-        const text = String(c.text || '');
-        const longText = text.length > 240 || text.split('\n').length > 5;
-        const formattedText = text ? `<div class="itd-body-text ${longText ? 'is-clamped' : ''}">${formatMessageBodyHtml(text)}</div>${longText ? `<button type="button" class="itd-more-btn" onclick="toggleItdTextExpand(this)">Показать полностью ⌄</button>` : ''}` : '';
-        const content = `${formattedText}${c.imageUrl ? `<img class="itd-media" src="${escapeHtml(c.imageUrl)}" alt="Фото в комментарии" loading="lazy" onclick="window.openMediaLightbox&&openMediaLightbox('${escapeHtml(c.imageUrl)}','','image','comment.jpg')">` : ''}
-          <div class="itd-item-foot"><button type="button" class="itd-reply-btn" onclick="replyToItdComment('${escapeHtml(postId)}','${escapeHtml(handle)}')">Ответить</button><div class="itd-item-right">
-          <button type="button" class="itd-icon-btn ${liked ? 'is-liked' : ''}" onclick="togglePostCommentLike('${escapeHtml(postId)}','${escapeHtml(c.id)}')" aria-label="Нравится">${hgIco('like','w-4 h-4')}<span>${likes.length || ''}</span></button>
-          ${canDel ? `<button type="button" class="itd-reply-btn" title="Удалить" onclick="deletePostComment('${escapeHtml(postId)}','${escapeHtml(c.id)}')">×</button>` : ''}</div></div>`;
-        if (grouped) return `<div id="hg_comment_${escapeHtml(c.id)}" class="itd-item itd-grouped"><div class="itd-rail itd-rail-grouped"><span class="itd-group-time">${time}</span></div><div class="itd-item-main">${content}</div></div>`;
-        return `<div id="hg_comment_${escapeHtml(c.id)}" class="itd-item ${index === comments.length - 1 ? 'is-last' : ''}" data-comment-id="${escapeHtml(c.id)}">
-          <div class="itd-rail"><div onclick="openUserProfile('${escapeHtml(ca.id)}')">${avatarBoxHtml(ca, 'w-8 h-8 rounded-full text-xs cursor-pointer')}</div><div class="itd-line"></div></div>
-          <div class="itd-item-main"><div class="itd-item-top"><span class="itd-name" onclick="openUserProfile('${escapeHtml(ca.id)}')">${nameHtml}</span>${badges}${ca.customTitle ? `<span class="itd-custom-title">${escapeHtml(ca.customTitle)}</span>` : ''}<span class="itd-time">${formatPostRelativeTime(c.timestamp)}</span></div>${content}</div></div>`;
-      }).join('') : `<div class="hgx-thread-empty"><div class="hgx-thread-empty-icon">${hgIco('comment','w-7 h-7')}</div><strong>Пока нет комментариев</strong><span>Напишите первое сообщение в обсуждении.</span></div>`;
-      const feedContainer = document.getElementById('feedContainer');
-      if (!feedContainer) return;
-      let modal = document.getElementById('hgPostCommentsModal');
-      if (!modal) { modal = document.createElement('div'); modal.id = 'hgPostCommentsModal'; feedContainer.appendChild(modal); }
-      const feedHeader = document.getElementById('feedHeader');
-      const feedScrollArea = document.getElementById('feedScrollArea');
-      if (feedHeader) feedHeader.classList.add('hg-feed-view-hidden');
-      if (feedScrollArea) feedScrollArea.classList.add('hg-feed-view-hidden');
-      feedContainer.classList.add('hg-comments-screen-active');
-      document.body.classList.add('hg-comments-open');
-      document.removeEventListener('keydown', hgCommentsEscapeHandler);
-      document.addEventListener('keydown', hgCommentsEscapeHandler);
-      const commentCountLabel = comments.length === 1 ? '1 комментарий' : (comments.length > 1 && comments.length < 5 ? `${comments.length} комментария` : `${comments.length} комментариев`);
-      const pendingImage = window.__hgPendingCommentImage || '';
-      const titleWords = String(post.text || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().split(' ').filter(Boolean).slice(0, 3).join(' ');
-      const threadTitle = (titleWords || 'Публикация') + '..';
-      const postLikes = Array.isArray(post.likes) ? post.likes.length : 0;
-      const postViews = Array.isArray(post.views) ? post.views.length : 0;
-      const postImage = post.imageUrl ? `<img src="${escapeHtml(post.imageUrl)}" alt="Фото публикации" loading="lazy" class="hgx-thread-post-image">` : '';
-      const postText = post.text ? `<div class="hgx-thread-post-text ${String(post.text).length > 260 || String(post.text).split('\n').length > 5 ? 'is-collapsible' : ''}">${formatMessageBodyHtml(post.text)}</div>${String(post.text).length > 260 || String(post.text).split('\n').length > 5 ? `<button type="button" class="hgx-thread-expand" onclick="toggleThreadPostExpanded(this)">Показать полностью <span aria-hidden="true">⌄</span></button>` : ''}` : '';
-      modal.innerHTML = `<section class="hgx-thread-panel" role="region" aria-label="Комментарии к публикации">
-        <header class="hgx-thread-header"><button type="button" class="hgx-thread-close" onclick="closePostComments()" aria-label="Назад к ленте" title="Назад к ленте"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6M9 12h11"/></svg></button><div class="hgx-thread-heading"><strong>${escapeHtml(threadTitle)}</strong><span>${commentCountLabel}</span></div></header>
-        <div class="hgx-thread-post">
-          <div class="hgx-thread-post-author">${avatarBoxHtml(author,'w-10 h-10 rounded-full text-[10px]')}<div class="hgx-thread-post-author-meta"><strong>${escapeHtml(author.displayName || author.username || 'Пользователь')}</strong><span>${formatPostRelativeTime(post.timestamp || post.createdAt)}</span></div></div>
-          ${postText}${postImage}
-          <div class="hgx-thread-post-stats">
-            <span class="hgx-thread-stat" title="Нравится">${hgIco('like','w-4 h-4')}<b>${hgCompactNum(postLikes)}</b></span>
-            <span class="hgx-thread-stat" title="Комментарии">${hgIco('comment','w-4 h-4')}<b>${hgCompactNum(comments.length)}</b></span>
-            <span class="hgx-thread-stat" title="Просмотры">${hgIco('eye','w-4 h-4')}<b>${hgCompactNum(postViews)}</b></span>
-          </div>
-        </div>
-        <div class="hgx-thread-list" role="log" aria-live="polite">${rows}</div>
-        <form class="hgx-thread-compose" onsubmit="event.preventDefault();submitPostComment('${escapeHtml(postId)}')">
-          <input id="hgCommentImageInput" type="file" accept="image/*" hidden onchange="handlePostCommentImage(event,'${escapeHtml(postId)}')">
-          <button class="hgx-thread-attach" type="button" title="Прикрепить фото" aria-label="Прикрепить фото" onclick="document.getElementById('hgCommentImageInput').click()"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9" r="1.5"/><path d="M21 15l-5-5L5 20"/></svg></button>
-          <div class="hgx-thread-compose-main">${pendingImage ? `<div class="hgx-thread-preview"><img src="${escapeHtml(pendingImage)}" alt="Предпросмотр"><button type="button" onclick="clearPostCommentImage()" aria-label="Убрать фото">×</button></div>` : ''}<input id="commentInput_${escapeHtml(postId)}" type="text" maxlength="250" autocomplete="off" placeholder="Написать комментарий…" aria-label="Написать комментарий"></div>
-          <button type="submit" title="Отправить комментарий" aria-label="Отправить комментарий"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg></button>
-        </form></section>`
-      const inp = document.getElementById('commentInput_' + postId);
-      if (inp) setTimeout(() => inp.focus({ preventScroll: true }), 80);
-      const list = modal.querySelector('.hgx-thread-list');
-      if (list) list.scrollTop = 0;
-    };
+  const find=()=>postsList.find(p=>String(p.id)===String(postId)), box=document.getElementById('feedContainer'), post=find();
+  if(!post||!box) return;
+  window.closePostComments(); activePostCommentsId=postId;
+  const E=escapeHtml, U=id=>usersMap[id]||{id,displayName:'Пользователь',initials:'?',avatarColor:'bg-slate-600',badges:{}};
+  const list=p=>Array.isArray(p.comments)?p.comments:[], name=u=>u.displayName||u.username||'Пользователь';
+  const P={like:'<path d="M12 20s-8-4.7-8-10.5A4.5 4.5 0 0112 7a4.5 4.5 0 018 2.5C20 15.3 12 20 12 20z"/>',talk:'<path d="M21 11.5a8.4 8.4 0 01-12 7.6L3 21l1.9-5.7A8.4 8.4 0 1121 11.5z"/>',share:'<path d="M12 15V3M8 7l4-4 4 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"/>',eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',clip:'<path d="M21 11l-9 9a6 6 0 01-8.5-8.5l9-9a4 4 0 015.7 5.7l-9 9a2 2 0 01-2.9-2.9L14.6 6"/>',send:'<path d="M12 19V5M5 12l7-7 7 7"/>',back:'<path d="M19 12H5M11 18l-6-6 6-6"/>'};
+  const I=n=>`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none">${P[n]}</svg>`;
+  let reply=null, busy=false, seen='', sort='top', pop=null;
+  const open=new Set(), shown=new Set(), a=U(post.authorId), m=document.createElement('div'); m.id='hgPostCommentsModal';
+  const time=t=>t?formatPostRelativeTime(t):'';
+  m.innerHTML=`<div class="tc-col"><header class="tc-head"><button type="button" data-act="close" aria-label="Назад">${I('back')}</button><b>Обсуждение</b></header>
+  <div class="tc-scroll"><article class="tc-post"><div class="tc-author" data-act="user" data-u="${E(String(a.id))}">${avatarBoxHtml(a,'w-10 h-10 rounded-full text-xs')}<div><b>${E(name(a))}</b><small>${time(post.timestamp)}</small></div></div>
+  ${post.text?`<div class="tc-ptext">${formatMessageBodyHtml(post.text)}</div>`:''}${post.imageUrl?`<img class="tc-img" data-act="zoom" src="${E(post.imageUrl)}" alt="">`:''}
+  <div class="tc-bar"><button type="button" data-act="plike" aria-label="Нравится"></button><button type="button" data-act="focus" aria-label="Комментировать">${I('talk')}<i class="tc-n"></i></button><button type="button" data-act="share">${I('share')}<i>Поделиться</i></button><span></span></div></article>
+  <nav class="tc-sort">${[['top','Популярные'],['new','Новые'],['old','Старые']].map(s=>`<button type="button" data-act="sort" data-s="${s[0]}">${s[1]}</button>`).join('')}</nav><div class="tc-list"></div></div>
+  <div class="tc-compose"><div class="tc-reply" hidden><span></span><button type="button" data-act="noreply" aria-label="Отменить ответ">✕</button></div>
+  <div class="tc-pre" hidden><img alt=""><button type="button" data-act="nophoto" aria-label="Убрать фото">✕</button></div>
+  <div class="tc-row"><input type="file" accept="image/*" hidden><button type="button" data-act="photo" aria-label="Фото">${I('clip')}</button><textarea rows="1" maxlength="1000" placeholder="Ваш комментарий"></textarea><button type="button" data-act="send" class="tc-send" aria-label="Отправить">${I('send')}</button></div></div></div>`;
+  const q=s=>m.querySelector(s), inp=q('textarea'), file=q('input');
+  const item=(c,child,p)=>{const u=U(c.authorId), likes=c.likes||[], id=String(c.id), fresh=!shown.has(id); shown.add(id);
+    const del=c.authorId===currentUserId||p.authorId===currentUserId||isAdmin();
+    return `<div class="tc-item${child?' tc-child':''}${fresh?' tc-new':''}" data-id="${E(id)}"><span data-act="user" data-u="${E(String(u.id))}">${avatarBoxHtml(u,(child?'w-7 h-7':'w-9 h-9')+' rounded-full text-xs')}</span><div class="tc-main">
+    <div class="tc-meta"><b data-act="user" data-u="${E(String(u.id))}">${E(name(u))}</b>${c.authorId===p.authorId?'<em>автор</em>':''}<small>${time(c.timestamp)}</small></div>
+    <div class="tc-text">${c.replyToName?`<a>@${E(c.replyToName)}</a> `:''}${c.text?formatMessageBodyHtml(c.text):''}</div>${c.imageUrl?`<img class="tc-img" data-act="zoom" src="${E(c.imageUrl)}" alt="">`:''}
+    <div class="tc-foot"><button type="button" data-act="like" aria-label="Нравится" class="${likes.includes(currentUserId)?'on':''}${pop===id?' pop':''}">${I('like')}${likes.length||''}</button><button type="button" data-act="reply">Ответить</button>${del?'<button type="button" data-act="del" class="tc-del">Удалить</button>':''}</div></div></div>`;};
+  const paint=()=>{const p=find(); if(!p) return window.closePostComments();
+    const all=list(p), likes=p.likes||[], lb=q('[data-act=plike]'); seen=JSON.stringify([all,likes]);
+    lb.className=likes.includes(currentUserId)?'on':''; lb.innerHTML=I('like')+'<i>'+likes.length+'</i>'; q('.tc-n').textContent=all.length; q('.tc-bar span').innerHTML=I('eye')+(p.views||[]).length;
+    m.querySelectorAll('[data-s]').forEach(b=>b.classList.toggle('sel',b.dataset.s===sort));
+    const ids=new Set(all.map(c=>String(c.id))), root=c=>!c.replyToId||!ids.has(String(c.replyToId)), n=c=>(c.likes||[]).length;
+    const roots=all.filter(root).sort((x,y)=>sort==='new'?y.timestamp-x.timestamp:sort==='old'?x.timestamp-y.timestamp:n(y)-n(x)||x.timestamp-y.timestamp);
+    q('.tc-list').innerHTML=roots.map(c=>{const id=String(c.id), kids=all.filter(r=>!root(r)&&String(r.replyToId)===id), cut=kids.length>2&&!open.has(id);
+      return '<section class="tc-group">'+item(c,false,p)+(cut?kids.slice(-1):kids).map(r=>item(r,true,p)).join('')+(cut?`<button type="button" class="tc-more" data-act="more" data-r="${E(id)}">Показать ещё ответы: ${kids.length-1}</button>`:'')+'</section>';}).join('')
+      ||`<div class="tc-empty">${I('talk')}<b>Здесь пока тихо</b><span>Начните обсуждение первым</span></div>`; pop=null;};
+  const photo=()=>{const s=window.__hgPendingCommentImage; q('.tc-pre').hidden=!s; if(s) q('.tc-pre img').src=s; ready();};
+  const ready=()=>q('.tc-send').classList.toggle('go',!!(inp.value.trim()||window.__hgPendingCommentImage));
+  const setReply=c=>{reply=c; q('.tc-reply').hidden=!c; if(c){q('.tc-reply span').textContent='Ответ для '+name(U(c.authorId)); inp.focus();}};
+  const save=async comments=>{const p=find(); if(!p) return; p.comments=comments; paint(); await dbUpdate('hg_posts',postId,{comments});};
+  const like=c=>{if(!currentUserId) return; const l=c.likes||[]; pop=String(c.id); save(list(find()).map(x=>x===c?{...c,likes:l.includes(currentUserId)?l.filter(i=>i!==currentUserId):[...l,currentUserId]}:x));};
+  const send=async()=>{const p=find(), text=inp.value.trim(), imageUrl=window.__hgPendingCommentImage||'';
+    if(busy||!p||!currentUserId||(!text&&!imageUrl)) return;
+    if(getCurrentUser()?.banned) return showToast('Ваш аккаунт заблокирован','error');
+    busy=true; const c={id:'cmt_'+Date.now()+'_'+Math.random().toString(36).slice(2,7),authorId:currentUserId,text:applyEmoticons(text),imageUrl,likes:[],timestamp:Date.now()};
+    if(reply){c.replyToId=reply.replyToId||reply.id; c.replyToName=name(U(reply.authorId)); open.add(String(c.replyToId));}
+    try{await save([...list(p),c]); inp.value=''; inp.style.height=''; window.__hgPendingCommentImage=''; photo(); setReply(null); q(`[data-id="${c.id}"]`)?.scrollIntoView({block:'nearest',behavior:'smooth'});}
+    catch(e){showToast('Не удалось отправить','error');} finally{busy=false;}};
+  const card=id=>{const u=U(id), o=document.createElement('div'); o.id='hgUser'; o.className='hgch';
+    o.innerHTML=`<div class="hgch-box"><button type="button" class="hgch-x" aria-label="Закрыть">✕</button><div class="hgch-ban"></div><div class="hgch-av" style="display:inline-block">${avatarBoxHtml(u,'w-20 h-20 rounded-full text-xl')}</div><div class="hgch-t"><b>${E(name(u))}</b></div><div class="hgch-s">${u.username?'@'+E(String(u.username).replace(/^@/,'')):''}</div>${u.bio?`<p class="hgch-d">${E(u.bio)}</p>`:''}<div class="hgch-b"><button type="button" class="hgch-main">Открыть профиль</button></div></div>`;
+    o.onclick=e=>{if(e.target===o||e.target.closest('.hgch-x')) o.remove(); else if(e.target.closest('.hgch-main')){o.remove(); window.closePostComments(); openUserProfile(id);}};
+    document.body.append(o);};
+  m.onclick=e=>{const el=e.target.closest('[data-act]'); if(!el) return;
+    const act=el.dataset.act, p=find(), id=el.closest('[data-id]')?.dataset.id, c=p&&list(p).find(x=>String(x.id)===id);
+    if(act==='close') window.closePostComments();
+    else if(act==='send') send();
+    else if(act==='photo') file.click();
+    else if(act==='focus') inp.focus();
+    else if(act==='nophoto'){window.__hgPendingCommentImage='';photo();}
+    else if(act==='noreply') setReply(null);
+    else if(act==='sort'){sort=el.dataset.s; shown.clear(); paint();}
+    else if(act==='more'){open.add(el.dataset.r); paint();}
+    else if(act==='user') window.hgUserCard(el.dataset.u);
+    else if(act==='zoom') window.open(el.src,'_blank');
+    else if(act==='plike'){if(!p||!currentUserId) return; const l=p.likes||[]; p.likes=l.includes(currentUserId)?l.filter(i=>i!==currentUserId):[...l,currentUserId]; paint(); q('[data-act=plike]').classList.add('pop'); dbUpdate('hg_posts',postId,{likes:p.likes});}
+    else if(act==='share'){const url=HG_SITE_BASE+'/?post='+encodeURIComponent(postId); if(navigator.share) navigator.share({url}).catch(()=>{}); else navigator.clipboard?.writeText(url).then(()=>showToast('Ссылка скопирована','success')).catch(()=>showToast('Не удалось скопировать','error'));}
+    else if(!c) return;
+    else if(act==='reply') setReply(c);
+    else if(act==='like') like(c);
+    else if(act==='del'&&(c.authorId===currentUserId||p.authorId===currentUserId||isAdmin())) save(list(p).filter(x=>x!==c));};
+  m.ondblclick=e=>{const id=e.target.closest('.tc-text')?.closest('[data-id]')?.dataset.id, c=id&&list(find()).find(x=>String(x.id)===id); if(c&&!(c.likes||[]).includes(currentUserId)) like(c);};
+  inp.oninput=()=>{inp.style.height='auto';inp.style.height=Math.min(inp.scrollHeight,120)+'px';ready();};
+  inp.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(pointer:fine)').matches){e.preventDefault();send();}};
+  file.onchange=async()=>{const f=file.files[0]; file.value=''; if(!f||!f.type.startsWith('image/')) return;
+    try{const d=await compressChatImage(f); if(d.length>950000) throw 0; window.__hgPendingCommentImage=d; photo();}catch(e){showToast('Не удалось обработать фото','error');}};
+  ['feedHeader','feedScrollArea'].forEach(i=>document.getElementById(i)?.classList.add('hg-feed-view-hidden'));
+  box.classList.add('hg-comments-screen-active'); document.body.classList.add('hg-comments-open');
+  box.appendChild(m); paint(); photo(); document.addEventListener('keydown',hgCommentsEscapeHandler);
+  const timer=setInterval(()=>{if(!m.isConnected) return clearInterval(timer); const p=find(); if(!p||JSON.stringify([list(p),p.likes||[]])!==seen) paint();},1500);
+};
 
-    window.toggleItdTextExpand = function(btn) {
-      const box = btn && btn.previousElementSibling;
-      if (!box) return;
-      const open = box.classList.toggle('is-expanded');
-      btn.textContent = open ? 'Свернуть ⌃' : 'Показать полностью ⌄';
-    };
-    window.replyToItdComment = function(postId, username) {
-      const inp = document.getElementById('commentInput_' + postId);
-      if (!inp) return;
-      const prefix = '@' + String(username || '').replace(/^@+/, '') + ', ';
-      if (!inp.value.startsWith(prefix)) inp.value = prefix + inp.value.replace(/^@[^,\s]+,\s*/, '');
-      inp.focus();
-      inp.dispatchEvent(new Event('input', {bubbles:true}));
-    };
-
-    window.toggleThreadPostExpanded = function(button) { const text = button?.previousElementSibling; if (!text) return; const expanded = text.classList.toggle('is-expanded'); button.closest('.hgx-thread-post')?.classList.toggle('is-expanded', expanded); button.innerHTML = expanded ? `Свернуть ${hgIco('chevron-up','w-4 h-4')}` : `Показать полностью ${hgIco('chevron-down','w-4 h-4')}`; };
-
-    window.handlePostCommentImage = async function(event, postId) {
-      const file = event.target?.files?.[0];
-      if (!file) return;
-      if (!file.type.startsWith('image/')) { showToast('Можно прикрепить только изображение', 'error'); return; }
-      if (file.size > 12 * 1024 * 1024) { showToast('Фото должно быть меньше 12 МБ', 'error'); event.target.value=''; return; }
-      try {
-        const data = await compressChatImage(file);
-        if (data.length > 950000) { showToast('Не удалось сжать фото до допустимого размера', 'error'); return; }
-        window.__hgPendingCommentImage = data;
-        window.openPostCommentsModal(postId);
-      } catch (e) { showToast('Не удалось обработать изображение', 'error'); }
-      finally { if (event.target) event.target.value = ''; }
-    };
-    window.clearPostCommentImage = function() { window.__hgPendingCommentImage = ''; if (activePostCommentsId) window.openPostCommentsModal(activePostCommentsId); };
-
-    window.togglePostCommentLike = async function(postId, commentId) {
-      const post = postsList.find(p => String(p.id) === String(postId));
-      if (!post || !currentUserId) { showToast('Войдите, чтобы поставить отметку', 'error'); return; }
-      const comments = (Array.isArray(post.comments) ? post.comments : []).map(c => {
-        if (String(c.id) !== String(commentId)) return c;
-        const likes = Array.isArray(c.likes) ? [...c.likes] : [];
-        const i = likes.indexOf(currentUserId);
-        if (i >= 0) likes.splice(i, 1); else likes.push(currentUserId);
-        return { ...c, likes };
-      });
-      await dbUpdate('hg_posts', postId, { comments });
-      if (activePostCommentsId === postId) window.openPostCommentsModal(postId);
-    };
-
-    window.submitPostComment = async function(postId) {
-      const post = postsList.find(p => String(p.id) === String(postId));
-      if (!post || !currentUserId) return;
-      if (getCurrentUser()?.banned) { showToast('Ваш аккаунт заблокирован', 'error'); return; }
-      const inp = document.getElementById('commentInput_' + postId);
-      const text = (inp?.value || '').trim();
-      const imageUrl = window.__hgPendingCommentImage || '';
-      if (!text && !imageUrl) return;
-      const comments = Array.isArray(post.comments) ? [...post.comments] : [];
-      comments.push({ id: 'cmt_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7), authorId: currentUserId, text: applyEmoticons(text), imageUrl, likes: [], timestamp: Date.now() });
-      window.__hgPendingCommentImage = '';
-      openCommentsPosts.add(postId);
-      await dbUpdate('hg_posts', postId, { comments });
-      if (activePostCommentsId === postId) window.openPostCommentsModal(postId);
-      showToast('Сообщение добавлено', 'success');
-    };
-
-    window.deletePostComment = async function(postId, commentId) {
-      const post = postsList.find(p => String(p.id) === String(postId));
-      if (!post) return;
-      const comment = (post.comments || []).find(c => String(c.id) === String(commentId));
-      if (!comment || (comment.authorId !== currentUserId && post.authorId !== currentUserId && !isAdmin())) return;
-      const comments = (post.comments || []).filter(c => String(c.id) !== String(commentId));
-      await dbUpdate('hg_posts', postId, { comments });
-      if (activePostCommentsId === postId) window.openPostCommentsModal(postId);
-      showToast('Комментарий удалён');
-    };
-
-    window.deleteFeedPost = async function(postId) {
+window.deleteFeedPost = async function(postId) {
       const post = postsList.find(p => p.id === postId);
       if (!post) return;
       if (post.authorId !== currentUserId && !isAdmin()) return;
@@ -6174,11 +6142,11 @@ document.addEventListener('DOMContentLoaded',()=>['settingsTabs','settingsBody',
       showToast('Пост удалён');
     };
 
-    window.createFeedPoll = function() {
-      const question = (window.prompt('Вопрос для опроса:') || '').trim();
+    window.createFeedPoll = async function() {
+      const question = (await window.hgM3Prompt({ title: 'Новый опрос', desc: 'Вопрос для опроса' }) || '').trim();
       if (!question) return;
-      const raw = window.prompt('Варианты ответа через точку с запятой (от 2 до 6):', 'Да;Нет');
-      if (raw === null) return;
+      const raw = await window.hgM3Prompt({ title: 'Варианты ответа', desc: 'Через точку с запятой, от 2 до 6', defaultValue: 'Да;Нет' });
+      if (raw == null) return;
       const options = [...new Set(raw.split(';').map(x => x.trim()).filter(Boolean))].slice(0, 6);
       if (options.length < 2) { showToast('Добавьте минимум два варианта', 'error'); return; }
       const input = document.getElementById('feedPostInput');
@@ -6191,9 +6159,13 @@ document.addEventListener('DOMContentLoaded',()=>['settingsTabs','settingsBody',
     };
     window.voteFeedPoll = async function(postId, optionIndex) {
       const post = postsList.find(p => p.id === postId);
-      if (!post || !currentUserId || !post.poll || !Array.isArray(post.poll.options) || optionIndex < 0 || optionIndex >= post.poll.options.length) return;
-      const poll = { ...post.poll, votes: { ...(post.poll.votes || {}), [currentUserId]: optionIndex } };
-      await dbUpdate('hg_posts', postId, { poll });
+      if (!post || !post.poll || !Array.isArray(post.poll.options) || optionIndex < 0 || optionIndex >= post.poll.options.length) return;
+      if (!currentUserId) { showToast('Войдите, чтобы голосовать', 'error'); return; }
+      const before = post.poll;
+      post.poll = { ...before, votes: { ...(before.votes || {}), [currentUserId]: optionIndex } };
+      renderFeedView();
+      try { await dbUpdate('hg_posts', postId, { poll: post.poll }); }
+      catch (e) { post.poll = before; renderFeedView(); showToast('Голос не сохранён: ' + ((e && e.message) || 'ошибка сервера'), 'error'); }
     };
 
     window.onFeedSearchInput = function(val) {
@@ -10011,12 +9983,12 @@ setInterval(drawer, 1500);
     to   { opacity: 1; }
   }
   @keyframes hgModalSpring {
-    0%   { opacity: 0; transform: translateY(18px) scale(0.93); }
+    0%   { opacity: 0; transform: translateX(-18px) scale(0.93); }
     70%  { opacity: 1; transform: translateY(-2px) scale(1.006); }
     100% { opacity: 1; transform: translateY(0) scale(1); }
   }
   @keyframes hgMenuPop {
-    0%   { opacity: 0; transform: scale(0.86) translateY(8px); }
+    0%   { opacity: 0; transform: scale(0.86) translateX(-8px); }
     70%  { opacity: 1; transform: scale(1.02) translateY(-1px); }
     100% { opacity: 1; transform: scale(1) translateY(0); }
   }
@@ -10033,7 +10005,7 @@ setInterval(drawer, 1500);
     100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
   }
   @keyframes hgTabSwitch {
-    from { opacity: 0; transform: translateY(6px); }
+    from { opacity: 0; transform: translateX(-6px); }
     to   { opacity: 1; transform: translateY(0); }
   }
 
@@ -10954,7 +10926,7 @@ setInterval(drawer, 1500);
 
   /* Smooth animations across modals, panels, and toasts */
   @keyframes hgFadeScaleIn {
-    0% { opacity: 0; transform: translateY(6px) scale(0.97); }
+    0% { opacity: 0; transform: translateX(-6px) scale(0.97); }
     100% { opacity: 1; transform: translateY(0) scale(1); }
   }
   @keyframes hgToastSlideIn {
@@ -12122,7 +12094,7 @@ body.hg-desktop-mini #bottomProfileBar>div{flex:none!important;padding:0!importa
 
   /* Floating Lock & Quick-Send Pill above the mic/send button (like Telegram Desktop) */
   @keyframes hgLockPillIn {
-    0% { opacity: 0; transform: translateY(14px) scale(0.85); }
+    0% { opacity: 0; transform: translateX(-14px) scale(0.85); }
     100% { opacity: 1; transform: translateY(0) scale(1); }
   }
   .hg-voice-lock-pill {
@@ -12468,7 +12440,7 @@ body.hg-desktop-mini #bottomProfileBar>div{flex:none!important;padding:0!importa
   }
 
   @keyframes hgTgToastIn {
-    0% { opacity: 0; transform: translateY(18px) scale(0.96); }
+    0% { opacity: 0; transform: translateX(-18px) scale(0.96); }
     100% { opacity: 1; transform: translateY(0) scale(1); }
   }
   @keyframes hgTgToastOut {
@@ -12603,7 +12575,7 @@ body.hg-desktop-mini #bottomProfileBar>div{flex:none!important;padding:0!importa
     100% { opacity: 1; transform: translateX(0); }
   }
   @keyframes hgArchiveRowPop {
-    0% { opacity: 0; transform: translateY(10px) scale(0.97); }
+    0% { opacity: 0; transform: translateX(-10px) scale(0.97); }
     100% { opacity: 1; transform: translateY(0) scale(1); }
   }
   @keyframes hgFilterBarDrop {
@@ -12611,7 +12583,7 @@ body.hg-desktop-mini #bottomProfileBar>div{flex:none!important;padding:0!importa
     100% { opacity: 1; transform: translateY(0); }
   }
   @keyframes hgSoftPop {
-    0% { opacity: 0; transform: scale(0.96) translateY(6px); }
+    0% { opacity: 0; transform: scale(0.96) translateX(-6px); }
     100% { opacity: 1; transform: scale(1) translateY(0); }
   }
 
@@ -13546,7 +13518,7 @@ window.hgFriendNotify=function(me,incoming){
 };
 </script>
 <style id="hgCallLogCss">
-@keyframes hgFade{from{opacity:0}}@keyframes hgPop{from{opacity:0;transform:translateY(16px) scale(.96)}}@keyframes hgSlide{from{opacity:0;transform:translateX(32px)}}@keyframes hgDrop{from{opacity:0;margin-top:-20px}}
+@keyframes hgFade{from{opacity:0}}@keyframes hgPop{from{opacity:0;transform:translateX(-16px) scale(.96)}}@keyframes hgSlide{from{opacity:0;transform:translateX(32px)}}@keyframes hgDrop{from{opacity:0;margin-top:-20px}}
 #hgFriendsModal.open,#hgCallsModal,[id$="Modal"]:not(.hidden),#callOverlay:not(.hidden),body>div[style*="z-index:430"],body>div[style*="z-index: 430"]{animation:hgFade .2s ease both}
 #hgFriendsModal.open>.box,#hgCallsModal>.box,#createChatModal:not(.hidden)>div,#adminModal:not(.hidden)>div,#pmModal>div,body>div[style*="z-index:430"]>div,body>div[style*="z-index: 430"]>div{animation:hgPop .25s cubic-bezier(.2,.8,.2,1) both}
 #rightInfoPanel:not(.hidden){animation:hgSlide .22s ease both}
@@ -14186,7 +14158,7 @@ document.addEventListener('click',e=>{const a=e.target.closest?.('a[download]');
 document.addEventListener('visibilitychange',()=>{if(document.hidden)bye()});window.addEventListener('pagehide',bye)})();
 </script>
 <style id="hgSheetPack">
-@keyframes hgUp{from{transform:translateY(40px);opacity:0}}
+@keyframes hgUp{from{transform:translateX(-40px);opacity:0}}
 @keyframes hgIn{from{transform:translateX(18px);opacity:0}}
 @keyframes hgFade{from{opacity:0}}
 [id$="Modal"]:not(.hidden),#hgM3Dialog:not(.hidden),.hgs{animation:hgFade .18s ease}
@@ -14699,7 +14671,7 @@ select option{background:#1d1b20;color:#e6e0e9}
 .hgch-b{display:grid;gap:8px;margin-top:18px}.hgch-b button{padding:12px;border-radius:999px;font-weight:700;transition:transform .15s,opacity .2s}
 .hgch-main{background:var(--md-p,#d0bcff);color:var(--md-op,#381e72)}.hgch-main.on{background:var(--md-sc,#4a4458);color:var(--md-osc,#e8def8)}
 .hgch-sec{background:var(--md-s3,#2b2930);color:inherit}.hgch-b button:disabled{opacity:.6}
-@keyframes hgPopIn{from{opacity:0;transform:translateY(18px) scale(.96)}}
+@keyframes hgPopIn{from{opacity:0;transform:translateX(-18px) scale(.96)}}
 .hgch-ban{height:110px!important;background:linear-gradient(135deg,color-mix(in srgb,var(--md-p,#d0bcff) 55%,#000),color-mix(in srgb,var(--md-p,#d0bcff) 22%,var(--md-s1,#1d1b20)))!important}
 .hgch-av{width:92px!important;height:92px!important;margin-top:-46px!important;background:var(--md-s3,#2b2930);box-shadow:0 6px 18px rgba(0,0,0,.35)}
 .hgch-t{margin-top:4px}.hgch-d{padding:12px 14px;border-radius:16px;background:var(--md-s2,#211f26);text-align:left}
@@ -14726,7 +14698,7 @@ input[placeholder*="оиск"]:focus{box-shadow:0 0 0 2px color-mix(in srgb,var(
 #feedPostInput:focus,#feedHashtagsInput:focus,#feedTopicSelect:focus,#hgPostAs:focus{border-color:var(--md-p,#d0bcff)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--md-p,#d0bcff) 22%,transparent);outline:0}
 #feedPostsList>article{border-radius:24px!important;animation:hgPostIn .35s cubic-bezier(.2,.8,.2,1) both;transition:transform .2s,box-shadow .2s}
 #feedPostsList>article:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(0,0,0,.28)}
-@keyframes hgPostIn{from{opacity:0;transform:translateY(14px)}}
+@keyframes hgPostIn{from{opacity:0;transform:translateX(-14px)}}
 .hg-ptext[data-long]{cursor:pointer;position:relative}
 .hg-ptext[data-long]:not(.open){max-height:9em;overflow:hidden}
 .hg-ptext[data-long]::after{content:'Показать полностью  ⌄';display:block;position:absolute;left:0;right:0;bottom:0;padding:34px 16px 4px;font-weight:700;font-size:13px;color:var(--md-p,#d0bcff);background:linear-gradient(transparent,var(--md-s1,#1d1b20) 75%)}
@@ -14759,17 +14731,7 @@ document.addEventListener('click',e=>{const t=e.target.closest?.('.hg-ptext[data
 
 /* профиль канала */
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-window.hgChannelProfile=id=>{const c=__hgx.chats[id];if(!c)return;const uid=__hgx.uid,mem=Array.isArray(c.members)?c.members:[],sub=mem.includes(uid)||c.ownerId===uid;
-document.getElementById('hgChModal')?.remove();const o=document.createElement('div');o.id='hgChModal';o.className='hgch';
-const img=c.avatarUrl&&/^(data:image\/|https?:\/\/)/i.test(c.avatarUrl);
-o.innerHTML=`<div class="hgch-box"><button class="hgch-x" aria-label="Закрыть">✕</button><div class="hgch-ban"></div>
-<div class="hgch-av">${img?`<img src="${esc(c.avatarUrl)}" alt="">`:`<span style="background:${esc(c.avatarColor||'#6750a4')}">${esc((c.initials||c.title||'К').slice(0,2))}</span>`}</div>
-<div class="hgch-t">${esc(c.title||'Канал')} <i>КАНАЛ</i></div><div class="hgch-s">${mem.length} подписчиков</div>
-${c.description?`<p class="hgch-d">${esc(c.description)}</p>`:''}
-<div class="hgch-b"><button class="hgch-main ${sub?'on':''}">${c.ownerId===uid?'Вы владелец':sub?'Вы подписаны ✓':'Подписаться'}</button><button class="hgch-sec">Открыть канал</button></div></div>`;
-const close=()=>o.remove();o.onclick=e=>{if(e.target===o)close()};o.querySelector('.hgch-x').onclick=close;
-o.querySelector('.hgch-main').onclick=async e=>{if(c.ownerId===uid)return;e.target.disabled=true;e.target.textContent='...';try{await(sub?window.leaveChat:window.joinChatById)(id)}catch(x){}setTimeout(()=>window.hgChannelProfile(id),900)};
-o.querySelector('.hgch-sec').onclick=()=>{close();window.selectChat&&window.selectChat(id)};document.body.append(o)};
+
 const wrapProfile=()=>{const f=window.openUserProfile;if(typeof f!=='function'||f.__ch)return;const w=function(id){return String(id).startsWith('ch:')?window.hgChannelProfile(String(id).slice(3)):f.apply(this,arguments)};w.__ch=1;window.openUserProfile=w};setInterval(wrapProfile,600);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.getElementById('hgChModal')?.remove()});
 
@@ -14861,7 +14823,7 @@ function hgCanPostAs(c,u){return c.ownerId===u||(Array.isArray(c.admins)?c.admin
 #rightInfoContent .relative.inline-block>div img,
 #rightInfoContent .relative.inline-block img{border-radius:50%!important;aspect-ratio:1/1!important;object-fit:cover!important;overflow:hidden!important}
 /* Admin panel entry points are intentionally removed from the interface for every role. */
-#btnHeaderAdmin,#drawerBtnAdmin,button[onclick*="openAdminModal"],a[onclick*="openAdminModal"]{display:none!important;visibility:hidden!important;pointer-events:none!important}
+
 /* Grouped settings navigation. */
 #settingsTabs{display:flex!important;flex-direction:column!important;gap:12px!important;overflow-y:auto!important;overflow-x:hidden!important}
 #settingsTabs .hg-settings-group{display:flex;flex-direction:column;gap:4px;padding:0 0 10px;border-bottom:1px solid var(--md-olv,rgba(127,127,127,.2))}
@@ -14888,10 +14850,7 @@ function hgCanPostAs(c,u){return c.ownerId===u||(Array.isArray(c.admins)?c.admin
 (()=>{
   const $=(s,r=document)=>r.querySelector(s);
   const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
-  const hideAdminEntries=()=>{
-    ['#btnHeaderAdmin','#drawerBtnAdmin'].forEach(sel=>{$$(sel).forEach(el=>{el.hidden=true;el.style.display='none';el.setAttribute('aria-hidden','true')})});
-    $$('button,a').forEach(el=>{if((el.textContent||'').replace(/\s+/g,' ').trim()==='Админ-панель'){el.hidden=true;el.style.display='none';el.setAttribute('aria-hidden','true')}});
-  };
+  const hideAdminEntries=()=>{};
   const groupSettings=()=>{
     const nav=$('#settingsTabs'); if(!nav)return;
     const buttons=$$('button',nav).filter(b=>/setSettingsTab\(/.test(b.getAttribute('onclick')||''));
@@ -15192,8 +15151,197 @@ function hgCanPostAs(c,u){return c.ownerId===u||(Array.isArray(c.admins)?c.admin
 #hgPostCommentsModal .itd-body-text{margin-top:5px!important;font-size:14px!important;line-height:1.48!important;color:var(--md-os,#e6e0e9)!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important;border:0!important}#hgPostCommentsModal .itd-body-text.is-clamped:not(.is-expanded){display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:5!important;overflow:hidden!important}#hgPostCommentsModal .itd-mention{color:var(--hg-accent,#e2461f)!important;font-weight:600!important}#hgPostCommentsModal .itd-more-btn{display:inline-flex!important;margin-top:4px!important;padding:2px 0!important;border:0!important;background:transparent!important;color:var(--hg-accent,#e2461f)!important;font-size:12.5px!important;font-weight:600!important;cursor:pointer!important}
 #hgPostCommentsModal .itd-item-foot{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;margin-top:5px!important;border:0!important}#hgPostCommentsModal .itd-reply-btn{padding:2px 0!important;border:0!important;background:transparent!important;color:var(--md-osv,#949ba4)!important;font-size:12px!important;cursor:pointer!important}#hgPostCommentsModal .itd-reply-btn:hover{color:var(--md-os,#e6e0e9)!important}#hgPostCommentsModal .itd-item-right{display:flex!important;align-items:center!important;gap:8px!important}#hgPostCommentsModal .itd-icon-btn{display:inline-flex!important;align-items:center!important;gap:5px!important;padding:3px 6px!important;border:0!important;border-radius:999px!important;background:transparent!important;color:var(--md-osv,#949ba4)!important;font-size:12.5px!important;cursor:pointer!important}#hgPostCommentsModal .itd-icon-btn:hover{color:var(--md-os,#e6e0e9)!important;background:var(--md-s2,#211f26)!important}#hgPostCommentsModal .itd-icon-btn.is-liked{color:#f43f5e!important}#hgPostCommentsModal .itd-icon-btn.is-liked svg{fill:currentColor!important}#hgPostCommentsModal .itd-grouped{padding-top:2px!important}#hgPostCommentsModal .itd-rail-grouped{justify-content:flex-start!important;padding-top:5px!important}#hgPostCommentsModal .itd-group-time{font-size:10px!important;color:var(--md-osv,#949ba4)!important;opacity:0!important}#hgPostCommentsModal .itd-grouped:hover .itd-group-time{opacity:1!important}
 #hgPostCommentsModal .hgx-thread-compose{display:flex!important;align-items:flex-end!important;gap:8px!important;flex:0 0 auto!important;padding:10px 14px max(12px,env(safe-area-inset-bottom))!important;background:var(--md-s1,#1a1917)!important;border:0!important;border-top:1px solid rgba(255,255,255,.06)!important;box-shadow:none!important}#hgPostCommentsModal .hgx-thread-attach{width:40px!important;height:40px!important;min-width:40px!important;border-radius:999px!important;border:0!important;background:var(--md-s2,#211f26)!important;color:var(--md-osv,#949ba4)!important;display:grid!important;place-items:center!important}#hgPostCommentsModal .hgx-thread-compose-main{flex:1 1 0!important;min-width:0!important;display:flex!important;flex-direction:column!important;gap:6px!important}#hgPostCommentsModal .hgx-thread-compose-main>input:not([type=file]){width:100%!important;height:40px!important;min-height:40px!important;padding:0 16px!important;border-radius:999px!important;border:0!important;outline:none!important;background:var(--md-s2,#211f26)!important;color:var(--md-os,#e6e0e9)!important;font-size:13.5px!important;box-shadow:none!important}#hgPostCommentsModal .hgx-thread-compose>button[type=submit]{width:40px!important;height:40px!important;min-width:40px!important;border-radius:999px!important;border:0!important;background:var(--md-s2,#211f26)!important;color:var(--md-osv,#949ba4)!important;display:grid!important;place-items:center!important;box-shadow:none!important}#hgPostCommentsModal .hgx-thread-compose.has-content>button[type=submit],#hgPostCommentsModal .hgx-thread-compose>button[type=submit]:hover{background:var(--hg-accent,#e2461f)!important;color:#fff!important}
-@keyframes itdCleanIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@keyframes itdCleanIn{from{opacity:0;transform:translateX(-5px)}to{opacity:1;transform:translateY(0)}}
 </style>
 
+<style id="hgFinal">
+#feedContainer{position:relative;min-width:0}
+#hgPostCommentsModal{position:absolute!important;inset:0!important;z-index:40;display:flex!important;flex-direction:column;background:var(--md-surface,#1e1f22);color:var(--md-on-surface,#e8e8ea);animation:hgR .3s cubic-bezier(.2,.8,.2,1)}
+#hgPostCommentsModal [hidden]{display:none!important}
+.cm-head{display:flex;gap:12px;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 10px}.cm-head button,.cm-row button{width:40px;height:40px;flex:none;border-radius:50%;font-size:20px}.cm-head i{opacity:.5;font-style:normal}
+.cm-scroll{flex:1;min-height:0;overflow:hidden auto;padding:0 12px 16px}.cm-scroll>*{max-width:680px;margin-inline:auto}
+.cm-post{padding:14px;border-radius:20px;background:rgba(127,127,127,.1)}.cm-top,.cm-meta{display:flex;gap:8px;align-items:center;min-width:0}
+.cm-item{display:flex;gap:10px;padding-top:16px;animation:hgL .28s ease-out}.cm-child{padding-left:44px}.cm-main{flex:1;min-width:0}
+.cm-meta b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cm-meta small{flex:none;opacity:.5;font-size:12px}
+.cm-text{font-size:14.5px;line-height:1.45;overflow-wrap:anywhere;margin-top:4px}.cm-text em,.cm-foot .on{color:var(--md-primary,#8ab4ff);font-style:normal;opacity:1}
+.cm-img{display:block;max-width:100%;max-height:320px;border-radius:14px;margin-top:8px}
+.cm-foot{display:flex;gap:16px;margin-top:6px}.cm-foot button{font-size:12.5px;opacity:.65;padding:4px 0;transition:transform .15s}.cm-foot button:active{transform:scale(1.25)}
+.cm-empty{text-align:center;opacity:.55;padding:40px 10px}
+.cm-compose{padding:8px 10px calc(env(safe-area-inset-bottom,0px) + 8px);border-top:1px solid rgba(127,127,127,.2)}
+.cm-row{display:flex;gap:8px;align-items:flex-end}.cm-row textarea{flex:1;min-width:0;resize:none;border:0;outline:0;border-radius:20px;padding:10px 14px;font-size:16px;line-height:20px;background:rgba(127,127,127,.15);color:inherit}
+.cm-send{background:var(--md-primary,#5b7cfa);color:var(--md-on-primary,#fff)}
+.cm-reply{display:flex;justify-content:space-between;font-size:12.5px;padding:0 8px 6px;animation:hgL .2s}.cm-pre{display:flex;gap:6px;padding-bottom:8px}.cm-pre img{height:64px;border-radius:10px}
+body.hg-comments-open #hgBottomNav,[data-hg-admin][hidden]{display:none!important}
+/* границы экрана */
+html,body{max-width:100%;overflow-x:hidden}img,video,canvas{max-width:100%}
+.hgx-main{min-width:0}.hgx-head,.hgx-act,.hgx-tags{min-width:0;flex-wrap:wrap}.hgx-text,.hgx-name,#messagesContainer .dc-msg-row{overflow-wrap:anywhere}.hgx-post pre{max-width:100%;overflow-x:auto}
+@media(max-width:640px){#adminModal>div,#settingsModal>div{max-width:calc(100vw - 12px)!important;max-height:92dvh!important}#adminModalBody{overflow:auto}#adminModal [id^=adminTab]{flex:1 1 auto;min-width:0}#feedPostsList{padding-inline:8px!important}.hgx-post{padding-inline:10px!important}.hgx-act{gap:6px}}
+/* анимации сбоку */
+@keyframes hgL{from{opacity:0;translate:-24px 0}}@keyframes hgR{from{opacity:0;translate:40px 0}}
+#feedPostsList .hgx-post{animation:hgL .35s ease-out backwards!important}#feedPostsList .hgx-post:nth-child(even){animation-name:hgR!important}
+#chatList>*,#settingsTabs button{animation:hgL .25s ease-out backwards}#adminModalBody>*{animation:hgR .25s ease-out backwards}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important}}
+</style>
+<style id="hgLook2">
+.hgch{animation:none}.hgch-box{position:relative!important;overflow:hidden!important;padding:0 0 18px!important;background:var(--md-s1,#1d1b20)!important;border:1px solid var(--md-olv,#49454f);border-radius:28px!important;width:min(380px,calc(100vw - 24px))!important;max-height:90dvh;overflow-y:auto!important;text-align:center;animation:hgR .3s ease-out}
+.hgch-ban{height:104px!important;margin:0!important;background:linear-gradient(120deg,var(--md-pc,#4f378b),var(--md-sc,#4a4458))!important}
+.hgch-x{position:absolute!important;top:12px!important;right:12px!important;left:auto!important;margin:0!important;transform:none!important;width:34px!important;height:34px!important;border-radius:50%!important;background:rgba(0,0,0,.4)!important;color:#fff!important;z-index:2}
+.hgch-av{margin:-42px auto 8px!important;position:relative}.hgch-b{display:flex;gap:8px;padding:0 18px}.hgch-b button{flex:1;border-radius:99px!important;padding:12px!important}.hgch-main{background:var(--md-p,#d0bcff)!important;color:var(--md-op,#381e72)!important}.hgch-main.on{background:var(--md-sc,#4a4458)!important;color:var(--md-osc,#e8def8)!important}
+.hgch-d{margin:12px 18px!important;overflow-wrap:anywhere}
+#hgUser{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.6)}
+#hgSel{position:fixed;z-index:99999;overflow:auto;max-height:45dvh;padding:6px;border-radius:18px;background:var(--md-s3,#2b2930);color:var(--md-os,#e6e0e9);box-shadow:0 8px 30px rgba(0,0,0,.5);animation:hgL .2s}
+#hgSel button{display:block;width:100%;text-align:left;padding:10px 14px;border-radius:12px;font-size:14px}#hgSel button.on,#hgSel button:hover{background:var(--md-sc,#4a4458)}
+input[type=range],input[type=checkbox],input[type=radio]{accent-color:var(--md-p,#d0bcff)}
+</style>
+<script id="hgLook2js">
+(()=>{
+const tabs=()=>{const h=document.getElementById('feedHeader'),a=document.getElementById('feedTabAll'),b=document.getElementById('feedTabMine'),f=document.getElementById('btnToggleFeedTopicTagBar');
+if(!h||!a||!b||document.getElementById('hgTabs'))return;const t=document.createElement('nav');t.id='hgTabs';t.append(a,b);if(f)t.append(f);h.after(t)};
+tabs();addEventListener('load',tabs);
+const shut=()=>document.getElementById('hgSel')?.remove();
+const open=s=>{shut();const r=s.getBoundingClientRect(),m=document.createElement('div');m.id='hgSel';
+[...s.options].forEach(o=>{const b=document.createElement('button');b.type='button';b.textContent=o.text;b.disabled=o.disabled;if(o.selected)b.className='on';b.onclick=()=>{s.value=o.value;s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}));shut()};m.append(b)});
+document.body.append(m);const w=Math.max(r.width,190);m.style.width=w+'px';m.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+'px';
+m.style.top=(r.bottom+m.offsetHeight+8<innerHeight?r.bottom+4:Math.max(8,r.top-m.offsetHeight-4))+'px'};
+addEventListener('mousedown',e=>{const s=e.target.closest?.('select');if(s&&!s.multiple&&!s.disabled){e.preventDefault();open(s)}else if(!e.target.closest?.('#hgSel'))shut()},true);
+addEventListener('keydown',e=>{if(e.key==='Escape')shut()});addEventListener('resize',shut);
+})();
+</script>
+<style id="hgLook3">
+.cm-head{background:none!important}.cm-scroll{padding:0 10px!important}.cm-card,.cm-compose{width:100%;max-width:720px!important;margin-inline:auto;background:var(--md-s1,#1d1b20)}
+.cm-card{border-radius:28px 28px 0 0;min-height:100%;overflow:hidden}.cm-compose{border-radius:0 0 28px 28px;margin-bottom:8px;border-top:1px solid var(--md-olv,#49454f)!important;box-sizing:border-box}
+.cm-post{padding:18px 20px 12px}.cm-top{display:flex;gap:10px;align-items:center;cursor:pointer}.cm-top small{opacity:.55}
+.cm-stats{display:flex;gap:6px;align-items:center;margin-top:12px}.cm-stats button,.cm-stats span{display:flex;gap:6px;align-items:center;padding:8px 12px;border-radius:99px;font-size:14px}.cm-stats button:hover{background:var(--md-s3,#2b2930)}.cm-stats span{margin-left:auto;opacity:.6}.cm-stats i,.cm-head i{font-style:normal}
+x-off{}.cm-stats .on{color:var(--md-p,#d0bcff)}
+.cm-sort{padding:10px 16px;border-block:1px solid var(--md-olv,#49454f)}.cm-sort select{background:transparent;color:inherit;border:0;font-weight:600;font-size:14px;cursor:pointer}
+.cm-group{padding:4px 20px 8px;border-bottom:1px solid var(--md-olv,#49454f)}.cm-item{display:flex;gap:14px;padding-top:10px!important;position:relative}
+.cm-item:not(:last-child)::before{content:"";position:absolute;left:17px;top:54px;bottom:-4px;width:3px;border-radius:3px;background:var(--md-olv,#49454f)}
+.cm-meta{display:flex;gap:8px;align-items:center}.cm-meta b{cursor:pointer}.cm-text em{color:var(--md-p,#d0bcff);font-style:normal}
+.cm-foot [data-act=like]{order:3;margin-left:auto}.cm-foot .on{color:var(--md-p,#d0bcff);opacity:1}.cm-send{background:var(--md-p,#d0bcff)!important;color:var(--md-op,#381e72)!important}
+#feedHeader{display:none!important}
+#hgFeedTopicTagBar{background:transparent!important;border:0!important;max-width:960px;width:100%;margin-inline:auto;animation:hgDrop .3s ease-out}#hgFeedTopicTagBar button{border-radius:10px!important;animation:hgPop2 .3s ease-out backwards;transition:scale .15s,background .2s}
+#hgSel,.hgx-menu,#msgContextMenu,#chatContextMenu,#emojiPopover,#attachPlusPopover,#callMiniMenu,.hg-m3-dialog-card{border-radius:22px!important;background:var(--md-s3,#2b2930)!important;border:1px solid var(--md-olv,#49454f)!important;box-shadow:var(--md-sh3,0 8px 30px rgba(0,0,0,.4))!important;animation:hgPop2 .26s cubic-bezier(.2,.9,.25,1.2)!important}
+#hgSel button,.hgx-menu button{border-radius:14px;animation:hgL .22s ease-out backwards;transition:background .2s}
+[id$=Modal]:not(#hgPostCommentsModal)>div{animation:hgPop2 .3s cubic-bezier(.2,.9,.25,1.2)}
+button{transition:scale .15s,background-color .2s,color .2s}button:active{scale:.94}
+#settingsBody>*,#rightInfoContent>*,#messagesContainer>*:last-child,.cm-group{animation:hgL .3s ease-out backwards}
+@keyframes hgPop2{from{opacity:0;scale:.9;translate:14px 0}}@keyframes hgDrop{from{opacity:0;translate:0 -14px;scale:.97}}
+</style>
+<style id="hgLook4">
+#hgTabs{display:flex;align-items:center;gap:2px;position:relative;box-sizing:border-box;flex:none;width:calc(100% - 20px);max-width:420px;margin:8px auto;padding:4px;border-radius:30px;background:var(--md-s2,#211f26);border:1px solid var(--md-olv,#49454f);animation:hgDrop .4s ease-out;transition:max-width .45s cubic-bezier(.3,1.2,.4,1),width .45s,margin .35s,border-radius .35s,box-shadow .35s}
+#hgTabs.dock{width:100%;max-width:100%;margin:0 auto 16px;border-radius:0 0 22px 22px;border-width:0 0 1px;padding-top:calc(env(safe-area-inset-top,0px) + 4px);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+#hgTabs>button{position:relative!important;z-index:1;flex:1;height:34px;border:0!important;border-radius:99px!important;background:transparent!important;color:var(--md-osv,#cac4d0)!important;font-size:13px;font-weight:600}
+#hgTabs>button.hg-accent-bg{color:var(--md-osc,#e8def8)!important}
+#hgTabs>#btnToggleFeedTopicTagBar,#hgTabs>#hgFindBtn,#hgTabs>button[onclick^="mobileBackToList"]{flex:0 0 36px;display:flex;align-items:center;justify-content:center}
+@media(min-width:768px){#hgTabs>button[onclick^="mobileBackToList"]{display:none}}
+#hgTabs>#hgFindBtn.open{background:var(--md-sc,#4a4458)!important}
+#hgTabs>u{position:absolute;height:34px;border-radius:99px;background:var(--md-sc,#4a4458);transition:left .35s cubic-bezier(.34,1.4,.64,1),width .35s}
+#hgFindRow{display:flex;align-items:center;gap:6px;flex:none;box-sizing:border-box;width:calc(100% - 20px);max-width:420px;margin:0 auto 8px;animation:hgPop2 .28s cubic-bezier(.2,.9,.25,1.2)}
+#hgFindRow[hidden]{display:none}#hgFindRow>div:first-child{flex:1;width:auto!important;min-width:0}
+#hgFindRow input{width:100%;height:38px;border:0!important;border-radius:99px!important;background:var(--md-s3,#2b2930)!important;color:var(--md-os,#e6e0e9)}
+#hgFindRow>button{width:36px;height:36px;flex:none;border-radius:50%;background:var(--md-s3,#2b2930)}
+</style>
+<script id="hgLook4js">
+(()=>{const go=()=>{const t=document.getElementById('hgTabs'),s=document.getElementById('feedSearchInput');if(!t||!s||document.getElementById('hgFindRow'))return;
+const back=document.querySelector('#feedHeader button[onclick^="mobileBackToList"]');if(back)t.prepend(back);
+const u=document.createElement('u');t.prepend(u);
+const btn=document.createElement('button');btn.type='button';btn.id='hgFindBtn';btn.setAttribute('aria-label','Поиск');btn.innerHTML='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>';t.append(btn);
+const row=document.createElement('div');row.id='hgFindRow';row.hidden=true;row.append(s.parentElement);
+const x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label','Убрать поиск');row.append(x);t.after(row);
+const show=on=>{row.hidden=!on;btn.classList.toggle('open',on);if(on)s.focus();else if(s.value){s.value='';s.dispatchEvent(new Event('input',{bubbles:true}))}};
+btn.onclick=()=>show(row.hidden);x.onclick=()=>show(false);s.addEventListener('keydown',e=>{if(e.key==='Escape')show(false)});
+const move=()=>{const b=t.querySelector('#feedTabAll.hg-accent-bg,#feedTabMine.hg-accent-bg');u.style.opacity=b?1:0;if(b){u.style.left=b.offsetLeft+'px';u.style.top=b.offsetTop+'px';u.style.width=b.offsetWidth+'px'}};
+new MutationObserver(move).observe(t,{subtree:true,attributes:true,attributeFilter:['class']});new ResizeObserver(move).observe(t);t.addEventListener('transitionend',move);move();
+let last=0;document.addEventListener('scroll',e=>{const a=e.target;if(a.id!=='feedScrollArea')return;const y=a.scrollTop,d=y-last;if(y<12)t.classList.remove('dock');else if(d>6)t.classList.add('dock');if(Math.abs(d)>6||y<12)last=y},true)};
+go();addEventListener('load',go)})();
+</script>
+<style id="hgLook5">
+.tc-col{display:flex;flex-direction:column;height:100%;min-height:0;width:100%;max-width:var(--hgw,704px);margin:0 auto;padding:0 8px;box-sizing:border-box}
+.tc-head{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 8px) 0 8px;font-size:16px}.tc-head button,.tc-row button{display:flex;align-items:center;justify-content:center;width:40px;height:40px;flex:none;border-radius:50%}
+.tc-scroll{flex:1;min-height:0;overflow:hidden auto;scrollbar-width:thin}
+.tc-post,.tc-group{background:var(--md-s1,#1d1b20);border-radius:24px}.tc-post{padding:16px 16px 8px}
+.tc-author,.tc-bar,.tc-meta,.tc-foot{display:flex;align-items:center;gap:10px;min-width:0}.tc-author{cursor:pointer}.tc-author small{display:block;opacity:.55;font-size:12px}
+.tc-ptext{font-size:16px;line-height:1.55;margin-top:12px;overflow-wrap:anywhere}.tc-img{display:block;max-width:100%;max-height:360px;border-radius:16px;margin-top:10px;cursor:zoom-in}
+.tc-bar{gap:4px;margin-top:10px}.tc-bar button,.tc-bar span{display:flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:99px;font-size:13px}.tc-bar button:hover{background:var(--md-s3,#2b2930)}.tc-bar span{margin-left:auto;opacity:.5;padding:0 6px}.tc-bar i{font-style:normal}
+.tc-sort{display:flex;gap:6px;padding:12px 4px 8px}.tc-sort button{padding:6px 14px;border-radius:10px;font-size:13px;border:1px solid var(--md-olv,#49454f)}.tc-sort .sel{background:var(--md-sc,#4a4458);color:var(--md-osc,#e8def8);border-color:transparent}
+.tc-group{padding:4px 14px;margin-bottom:8px}
+.tc-item{display:flex;gap:10px;padding:10px 0;position:relative}.tc-item>span{height:max-content;cursor:pointer}.tc-main{flex:1;min-width:0}
+.tc-child{margin-left:18px;padding-left:24px}.tc-child::before{content:"";position:absolute;left:0;top:0;width:16px;height:24px;border:solid var(--md-olv,#49454f);border-width:0 0 2px 2px;border-bottom-left-radius:12px}
+.tc-meta{gap:6px}.tc-meta b{font-size:13.5px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tc-meta small{font-size:12px;opacity:.5;flex:none}.tc-meta em{font-style:normal;font-size:10px;padding:1px 7px;border-radius:6px;background:var(--md-sc,#4a4458);flex:none}
+.tc-text{font-size:14.5px;line-height:1.5;margin-top:2px;overflow-wrap:anywhere}.tc-text a{color:var(--md-p,#d0bcff)}
+.tc-foot{gap:4px;margin:4px 0 -4px -8px}.tc-foot button{display:flex;align-items:center;gap:5px;min-height:32px;padding:0 8px;border-radius:99px;font-size:12.5px;color:var(--md-ol,#938f99)}.tc-foot svg{width:16px;height:16px}.tc-foot button:hover{background:var(--md-s3,#2b2930)}.tc-foot .tc-del{margin-left:auto}
+.tc-foot .on,.tc-bar .on{color:var(--md-p,#d0bcff)}.pop svg{animation:tcPop .4s cubic-bezier(.3,1.8,.5,1)}
+.tc-more{margin:0 0 6px 42px;font-size:12.5px;font-weight:600;color:var(--md-p,#d0bcff);padding:6px 8px}
+.tc-empty{display:flex;flex-direction:column;align-items:center;gap:6px;padding:44px 0;opacity:.6}.tc-empty svg{width:36px;height:36px}
+.tc-compose{margin:6px 0 calc(env(safe-area-inset-bottom,0px) + 8px);padding:6px;border-radius:28px;background:var(--md-s2,#211f26);border:1px solid var(--md-olv,#49454f);transition:border-color .25s}.tc-compose:focus-within{border-color:var(--md-p,#d0bcff)}
+.tc-row{display:flex;align-items:flex-end;gap:4px}.tc-row textarea{flex:1;min-width:0;resize:none;border:0!important;outline:0;box-shadow:none!important;background:transparent!important;color:inherit;font-size:16px;line-height:20px;padding:10px 4px}
+.tc-send{background:var(--md-s4,#36343b);opacity:.5;scale:.9;transition:.25s cubic-bezier(.3,1.6,.5,1)}.tc-send.go{background:var(--md-p,#d0bcff);color:var(--md-op,#381e72);opacity:1;scale:1}
+.tc-reply,.tc-pre{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:4px 12px 6px;font-size:12.5px;animation:hgL .2s}.tc-pre{justify-content:flex-start}.tc-pre img{height:64px;border-radius:12px}
+.tc-post{animation:hgL .3s ease-out}.tc-new{animation:hgR .3s ease-out backwards}@keyframes tcPop{40%{scale:1.5}}
+#hgDock{position:relative;z-index:20;height:0;flex:none}
+#hgTabs,#hgFindRow{max-width:var(--hgw,704px)!important}
+#hgTabs{margin:8px auto!important;border-radius:30px!important;border-width:1px!important;padding:4px!important;transition:max-width .4s,background-color .35s,box-shadow .35s,backdrop-filter .35s!important}
+#hgTabs.dock{max-width:calc(var(--hgw,704px) + 28px)!important;width:calc(100% - 12px)!important;background:color-mix(in srgb,var(--md-s2,#211f26) 58%,transparent)!important;backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 8px 24px rgba(0,0,0,.3)}
+#feedScrollArea{padding-top:66px!important}#feedContainer:has(#hgFindRow:not([hidden])) #feedScrollArea{padding-top:112px!important}
+#feedContainer:has(#hgFeedTopicTagBar:not(.hidden)) #hgFeedTopicTagBar{margin-top:62px}#feedContainer:has(#hgFeedTopicTagBar:not(.hidden)) #feedScrollArea{padding-top:12px!important}
+</style>
+<script id="hgLook5js">
+(()=>{const go=()=>{const t=document.getElementById('hgTabs'),r=document.getElementById('hgFindRow'),list=document.getElementById('feedPostsList');if(!t||!r||document.getElementById('hgDock'))return;
+const d=document.createElement('div');d.id='hgDock';t.before(d);d.append(t,r);
+if(!list)return;const fit=()=>{const a=list.querySelector('article');if(a&&a.offsetWidth)document.documentElement.style.setProperty('--hgw',(a.offsetWidth+16)+'px')};
+new ResizeObserver(fit).observe(list);new MutationObserver(fit).observe(list,{childList:true});fit()};
+go();addEventListener('load',go)})();
+</script>
+<style id="hgLook6">
+#hgTabs.dock{max-width:calc(var(--hgw,704px) + 90px)!important}
+.tc-foot .on svg,.tc-bar .on svg{fill:currentColor}
+.tc-head{display:none!important}
+#hgPostCommentsModal{padding-top:calc(env(safe-area-inset-top,0px) + 58px);box-sizing:border-box}
+body.hg-comments-open #hgDock{z-index:50}
+body.hg-comments-open #hgFeedTopicTagBar,body.hg-comments-open #hgFindRow{display:none!important}
+#hgBack{display:none;position:absolute;top:calc(env(safe-area-inset-top,0px) + 9px);left:max(8px,calc(50% - var(--hgw,704px)/2 - 52px));width:42px;height:42px;border-radius:50%;align-items:center;justify-content:center;background:var(--md-s2,#211f26);border:1px solid var(--md-olv,#49454f);color:var(--md-os,#e6e0e9)}
+body.hg-comments-open #hgBack{display:flex;animation:hgL .25s ease-out}
+@media(max-width:1100px){body.hg-comments-open #hgTabs{margin-left:58px!important;margin-right:8px!important;width:calc(100% - 66px)!important}body.hg-comments-open #hgBack{left:8px}}
+.tc-group>.tc-item:has(~.tc-child)::after{content:"";position:absolute;left:17px;top:50px;bottom:0;width:2px;background:var(--md-olv,#49454f)}
+.tc-child:has(~.tc-child)::after{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--md-olv,#49454f)}
+.tc-foot{gap:0}
+</style>
+<script id="hgLook6js">
+(()=>{const go=()=>{const d=document.getElementById('hgDock');if(!d||document.getElementById('hgBack'))return;
+const b=document.createElement('button');b.type='button';b.id='hgBack';b.setAttribute('aria-label','Назад к ленте');b.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>';
+b.onclick=()=>window.closePostComments();d.append(b);
+d.addEventListener('click',e=>{if(document.body.classList.contains('hg-comments-open')&&e.target.closest('#hgTabs>button'))window.closePostComments()},true)};
+go();addEventListener('load',go)})();
+</script>
+<style id="hgLook7">
+.hg-ripple-wave{position:absolute!important;pointer-events:none!important}
+html body #btnMainSend#btnMainSend,html body #btnMainSend#btnMainSend:is(:hover,:active,:focus){width:52px!important;height:52px!important;min-width:52px;flex:none;border-radius:50%!important}
+body.hg-comments-open #hgTabs,body.hg-comments-open #hgTabs.dock{width:calc(100% - 128px)!important;max-width:var(--hgw,704px)!important;margin:8px auto!important}
+body.hg-comments-open #hgBack{left:max(8px,calc(50% - min(var(--hgw,704px),100% - 128px)/2 - 54px))}
+@media(max-width:600px){body.hg-comments-open #hgTabs,body.hg-comments-open #hgTabs.dock{width:calc(100% - 66px)!important;margin:8px 8px 8px 58px!important}body.hg-comments-open #hgBack{left:8px}}
+</style>
+<style id="hgLook8">
+.tc-scroll{scrollbar-width:auto!important;scrollbar-color:auto!important}
+.tc-scroll::-webkit-scrollbar{width:6px}
+.tc-scroll::-webkit-scrollbar-button{display:none}
+.tc-scroll::-webkit-scrollbar-track,.tc-scroll::-webkit-scrollbar-thumb{background:transparent}
+@media(hover:hover){.tc-scroll:hover::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--md-p,#d0bcff) 35%,transparent);border-radius:99px}.tc-scroll::-webkit-scrollbar-thumb:hover{background:var(--md-p,#d0bcff)}}
+@media(hover:none){.tc-scroll::-webkit-scrollbar{display:none}}
+@supports not selector(::-webkit-scrollbar){.tc-scroll{scrollbar-width:thin!important;scrollbar-color:transparent transparent!important}.tc-scroll:hover{scrollbar-color:var(--md-olv,#49454f) transparent!important}}
+</style>
+<style id="hgLook9">
+#hgCard{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(0,0,0,.6);backdrop-filter:blur(8px);animation:pfFade .2s}
+.pf{position:relative;width:100%;max-width:380px;max-height:92dvh;overflow:hidden auto;scrollbar-width:none;border-radius:28px;background:var(--md-s1,#1d1b20);color:var(--md-os,#e6e0e9);border:1px solid var(--md-olv,#49454f);box-shadow:0 24px 60px rgba(0,0,0,.5);animation:hgPop2 .32s cubic-bezier(.2,.9,.25,1.15)}
+.pf-cover{height:84px;background:radial-gradient(120% 140% at 0 0,var(--md-pc,#4f378b),transparent 70%),var(--md-s3,#2b2930)}
+.pf-x{position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:50%;background:rgba(0,0,0,.35);color:#fff}
+.pf-av{position:relative;width:max-content;margin:-40px 0 0 20px;padding:4px;border-radius:28px;background:var(--md-s1,#1d1b20)}.pf-av>img,.pf-av>span{display:flex;align-items:center;justify-content:center;width:80px;height:80px;border-radius:24px;object-fit:cover;background:var(--md-sc,#4a4458);font-size:28px}
+.pf-body{display:flex;flex-direction:column;gap:10px;padding:8px 20px 20px}.pf h3{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0;font-size:21px;font-weight:700;overflow-wrap:anywhere}
+.pf-sub{margin:-6px 0 0;font-size:13px;opacity:.6}.pf-about{margin:0;font-size:14px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}
+.pf-stats{display:flex;gap:8px}.pf-stats>div{flex:1;min-width:0;padding:10px 12px;border-radius:16px;background:var(--md-s2,#211f26)}.pf-stats b{display:block;font-size:18px}.pf-stats small{display:block;font-size:11px;opacity:.6}
+.pf-owner,.pf-last{display:flex;gap:10px;align-items:center;width:100%;padding:10px 12px;border-radius:16px;background:var(--md-s2,#211f26);text-align:left;font-size:14px}.pf-owner span{flex:1;min-width:0}.pf-owner small{display:block;font-size:11px;opacity:.55}.pf-owner i{font-style:normal;opacity:.5;font-size:20px}
+.pf-last{flex-direction:column;align-items:flex-start;gap:4px}.pf-last small{font-size:11px;opacity:.55}.pf-last span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.pf-acts{display:flex;gap:8px;margin-top:4px}.pf-acts button{flex:1;height:44px;border-radius:99px;font-size:14px;font-weight:600;background:var(--md-s3,#2b2930)}.pf-acts .pf-main{background:var(--md-p,#d0bcff);color:var(--md-op,#381e72)}.pf-acts .pf-icon{flex:0 0 44px}
+@keyframes pfFade{from{opacity:0}}
+</style>
 </body>
 </html>

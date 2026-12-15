@@ -1776,6 +1776,7 @@ document.addEventListener('DOMContentLoaded',()=>['settingsTabs','settingsBody',
     let adminTab = 'users';
     let adminSearch = '';
     let settingsTab = 'profile';
+    window.__hgx = { get chats() { return chatsMap; }, get uid() { return currentUserId; }, get tab() { return settingsTab; } };
     let pinBuffer = '';
     let lastKnownMsgCount = 0;
     let typingStopTimer = null;
@@ -5653,6 +5654,7 @@ document.addEventListener('DOMContentLoaded',()=>['settingsTabs','settingsBody',
 
     window.setFeedFilter = function(filter) {
       feedFilter = filter;
+      const l=document.getElementById('feedPostsList'); if(l){l.textContent=''; l.__hgEmptyStateHtml=undefined; __domHtmlCache.delete(l);}
       renderFeedView();
     };
 
@@ -5719,6 +5721,7 @@ document.addEventListener('DOMContentLoaded',()=>['settingsTabs','settingsBody',
       const postObj = {
         id,
         authorId: currentUserId,
+        channelId: document.getElementById('hgPostAs')?.value || '',
         topic: topicVal,
         hashtags: parsedTags,
         text: applyEmoticons(text),
@@ -5913,7 +5916,8 @@ document.addEventListener('DOMContentLoaded',()=>['settingsTabs','settingsBody',
       }
 
       const nextFeedHtml = filtered.map(post => {
-        const author = usersMap[post.authorId] || {
+        const ch = post.channelId && chatsMap[post.channelId];
+        const author = ch && hgCanPostAs(ch, post.authorId) ? { id: 'ch:' + ch.id, displayName: ch.title || 'Канал', username: 'канал', initials: (ch.title || 'К').slice(0, 2), avatarUrl: ch.avatarUrl, avatarColor: ch.avatarColor, badges: {} } : usersMap[post.authorId] || {
           id: post.authorId,
           displayName: 'Пользователь',
           username: '@' + (post.authorId || 'user'),
@@ -5962,7 +5966,7 @@ document.addEventListener('DOMContentLoaded',()=>['settingsTabs','settingsBody',
 
             <!-- Текст поста -->
             ${post.text ? `
-              <div class="px-4 pb-3 text-sm leading-relaxed whitespace-pre-wrap break-words">${formatMessageBodyHtml(post.text)}</div>
+              <div class="hg-ptext px-4 pb-3 text-sm leading-relaxed whitespace-pre-wrap break-words" ${String(post.text||'').length > 260 || String(post.text||'').split('\n').length > 6 ? 'data-long' : ''}>${formatMessageBodyHtml(post.text)}</div>
             ` : ''}
 
             <!-- Картинка поста (Instagram style) -->
@@ -11207,7 +11211,7 @@ setInterval(drawer, 1500);
   };
 
   window.openReleasesPage = function () {
-    const url = 'https://github.com/svyatoslavsemykin5553-sketch/hypermesExe/releases';
+    const url = 'https://github.com/svyatoslavsemykin5553-sketch/hyperchatExe/releases';
     if (window.hgDesktop && window.hgDesktop.openReleasesPage) {
       window.hgDesktop.openReleasesPage(url);
     } else {
@@ -13601,12 +13605,11 @@ body.dc-light .hgs>div{background:#fff;color:#1d1b20}
 (()=>{
 function sheet(build){const o=document.createElement('div');o.className='hgs';const p=document.createElement('div');o.append(p);o.onclick=e=>{if(e.target===o)o.remove()};build(p,()=>o.remove());document.body.append(o)}
 const set=(el,v)=>{el.value=v;['input','change'].forEach(t=>el.dispatchEvent(new Event(t,{bubbles:true})))};
-function open(el){if(el.tagName==='SELECT')sheet((p,close)=>[...el.options].forEach(op=>{const b=document.createElement('button');b.type='button';b.textContent=op.textContent;b.disabled=op.disabled;b.setAttribute('aria-selected',op.selected);b.onclick=()=>{close();set(el,op.value)};p.append(b)}));
+function open(el){if(el.tagName==='SELECT')window.hgSelectMenu(el),0&&sheet((p,close)=>[...el.options].forEach(op=>{const b=document.createElement('button');b.type='button';b.textContent=op.textContent;b.disabled=op.disabled;b.setAttribute('aria-selected',op.selected);b.onclick=()=>{close();set(el,op.value)};p.append(b)}));
 else sheet((p,close)=>'#6750a4 #0ea5e9 #14b8a6 #22c55e #eab308 #f97316 #ef4444 #ec4899 #a855f7 #6366f1 #64748b #000000 #ffffff #141218 #0d1526 #17101f'.split(' ').forEach(c=>{const b=document.createElement('button');b.type='button';b.className='sw';b.style.cssText='width:48px;background:'+c;b.onclick=()=>{close();set(el,c)};p.append(b)}))}
 const pick=e=>e.target.closest?.('select:not([multiple]),input[type=color]');let y=0;
 document.addEventListener('touchstart',e=>{y=e.touches[0].clientY},{capture:true,passive:true});
 document.addEventListener('touchend',e=>{const el=pick(e);if(el&&!el.disabled&&Math.abs(e.changedTouches[0].clientY-y)<10){e.preventDefault();open(el)}},{capture:true,passive:false});
-document.addEventListener('mousedown',e=>{const el=pick(e);if(el&&el.tagName==='SELECT'){e.preventDefault();open(el)}},true);
 document.addEventListener('click',e=>{const el=pick(e);if(el&&el.type==='color'){e.preventDefault();open(el)}},true);
 // Android: системные полоски сверху и снизу красим в цвет приложения
 let last='';if(window.HgBars)setInterval(()=>{const at=y=>{for(let e=document.elementFromPoint(innerWidth/2,y);e;e=e.parentElement){const c=(getComputedStyle(e).backgroundColor.match(/[\d.]+/g)||[]).map(Number);if(c.length&&(c[3]??1)>.9)return c}return[20,18,24]};
@@ -14054,5 +14057,141 @@ if(k!==last){last=k;window.HgBars.set(hex(t),hex(b),.299*t[0]+.587*t[1]+.114*t[2
 })();
 </script>
 
+<style id="hgUp">
+html body .hg-voice-card{border-radius:22px!important;padding:10px 14px 10px 10px!important;gap:12px!important;box-shadow:inset 0 0 0 1px rgba(160,150,255,.25)}
+html body .hg-voice-play{width:46px!important;height:46px!important;border-radius:16px!important;transition:transform .2s,border-radius .25s}
+html body .hg-voice-play:active{transform:scale(.88)}
+html body .hg-voice-card.is-playing .hg-voice-play{border-radius:50%!important}
+button{transition:transform .15s,background-color .2s,color .2s}
+button:active{transform:scale(.94)}
+@media(prefers-reduced-motion:reduce){button:active{transform:none}}
+</style>
+<script>
+document.addEventListener('click',e=>{const b=e.target.closest('[onclick^="togglePostLike"]');if(!b||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+const on=!b.classList.contains('text-rose-500');(b.querySelector('svg')||b).animate((on?[1,1.6,.85,1]:[1,.7,1]).map(s=>({transform:`scale(${s})`})),{duration:on?450:250,easing:'ease-out'})},true);
+</script>
+<style id="hgUp2">
+html.hg-avc [data-prem],html.hg-avc #chatList .hg-chat-row>.rounded-full:first-child,html.hg-avc #chatHeaderAvatar,html.hg-avc #bottomUserAvatar,html.hg-avc #feedComposerAvatar{border-radius:var(--av-r,50%)!important}
+html.hg-avc [data-prem]{zoom:var(--av-z,1)}
+html.hg-avc #messagesContainer [data-prem],html.hg-avc .dc-msg-row [data-prem]{border-radius:50%!important;zoom:1}
+#messagesContainer{zoom:var(--chat-z,1)}
+#callOverlay{background:radial-gradient(circle at 50% 28%,#453c9c,#121018 68%)!important}
+#callOverlay button{border-radius:999px!important}
+#callOverlay [data-prem],#callOverlay [id*="vatar"]{animation:hgRing 1.8s ease-out infinite}
+@keyframes hgRing{0%{box-shadow:0 0 0 0 rgba(160,150,255,.6)}100%{box-shadow:0 0 0 28px rgba(160,150,255,0)}}
+#hgCustom{margin-top:20px;padding:16px;border-radius:20px;display:grid;gap:12px;font-size:13px;background:var(--md-s2,#211f26)}
+#hgCustom .hgc-t{font-weight:800;font-size:15px}
+#hgCustom input{accent-color:var(--md-p,#d0bcff);width:50%}
+.hgs>div{max-width:520px;margin:0 auto;border-radius:24px 24px 0 0}
+select option{background:#1d1b20;color:#e6e0e9}
+#hgCustom label{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.hgm{position:fixed;z-index:2147483000;overflow:auto;padding:6px;border-radius:16px;background:var(--md-s2,#211f26);color:var(--md-os,#e6e0e9);border:1px solid var(--md-olv,#49454f);box-shadow:0 10px 30px rgba(0,0,0,.45);animation:hgm .16s ease-out}
+.hgm button{display:block;width:100%;text-align:left;padding:10px 12px;border-radius:10px;font-size:14px}
+.hgm button:hover{background:color-mix(in srgb,var(--md-p,#d0bcff) 14%,transparent)}
+.hgm button[aria-selected]{background:var(--md-sc,#4a4458);font-weight:700}
+.hgch{position:fixed;inset:0;z-index:2147482000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.55);backdrop-filter:blur(4px);animation:hgFade .2s both}
+.hgch-box{position:relative;width:min(380px,100%);border-radius:28px;overflow:hidden;background:var(--md-s1,#1d1b20);color:var(--md-os,#e6e0e9);padding:0 20px 20px;text-align:center;animation:hgPopIn .28s cubic-bezier(.2,.8,.2,1) both}
+.hgch-ban{height:96px;margin:0 -20px;background:linear-gradient(135deg,var(--md-pc,#4f378b),var(--md-p,#d0bcff))}
+.hgch-x{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.35);color:#fff}
+.hgch-av{width:84px;height:84px;margin:-42px auto 10px;border-radius:var(--av-r,50%);overflow:hidden;border:4px solid var(--md-s1,#1d1b20);position:relative}
+.hgch-av img{width:100%;height:100%;object-fit:cover}.hgch-av span{display:flex;width:100%;height:100%;align-items:center;justify-content:center;font-size:28px;font-weight:800;color:#fff}
+.hgch-t{font-size:20px;font-weight:800}.hgch-t i{font-style:normal;font-size:10px;padding:2px 7px;border-radius:99px;background:var(--md-sc,#4a4458);vertical-align:middle}
+.hgch-s{opacity:.7;font-size:13px;margin-top:2px}.hgch-d{margin:12px 0 0;font-size:14px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
+.hgch-b{display:grid;gap:8px;margin-top:18px}.hgch-b button{padding:12px;border-radius:999px;font-weight:700;transition:transform .15s,opacity .2s}
+.hgch-main{background:var(--md-p,#d0bcff);color:var(--md-op,#381e72)}.hgch-main.on{background:var(--md-sc,#4a4458);color:var(--md-osc,#e8def8)}
+.hgch-sec{background:var(--md-s3,#2b2930);color:inherit}.hgch-b button:disabled{opacity:.6}
+@keyframes hgPopIn{from{opacity:0;transform:translateY(18px) scale(.96)}}
+.hgch-ban{height:110px!important;background:linear-gradient(135deg,color-mix(in srgb,var(--md-p,#d0bcff) 55%,#000),color-mix(in srgb,var(--md-p,#d0bcff) 22%,var(--md-s1,#1d1b20)))!important}
+.hgch-av{width:92px!important;height:92px!important;margin-top:-46px!important;background:var(--md-s3,#2b2930);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.hgch-t{margin-top:4px}.hgch-d{padding:12px 14px;border-radius:16px;background:var(--md-s2,#211f26);text-align:left}
+.hgch-b{grid-template-columns:1fr 1fr}.hgch-main:not(:disabled):active,.hgch-sec:active{transform:scale(.96)}
+.hgc-chips{display:flex;gap:8px}.hgc-chips button{flex:1;padding:8px;border-radius:12px;background:var(--md-s3,#2b2930);font-weight:700;font-size:12px;transition:background .2s,transform .15s}
+.hgc-chips button:hover{background:var(--md-sc,#4a4458)}
+.hg-callmsg{display:inline-flex!important;align-items:center;gap:8px;margin:4px 0;padding:10px 16px;border-radius:18px;font-weight:600;font-size:14px;background:linear-gradient(135deg,color-mix(in srgb,var(--md-p,#d0bcff) 16%,var(--md-s3,#2b2930)),var(--md-s3,#2b2930));border:1px solid color-mix(in srgb,var(--md-p,#d0bcff) 25%,transparent);animation:hgPostIn .3s both}
+.hg-callmsg.bad{background:linear-gradient(135deg,rgba(242,63,67,.2),var(--md-s3,#2b2930));border-color:rgba(242,63,67,.4);color:#ffb4b6}
+#btnCall{display:flex!important;align-items:center;gap:2px;padding:8px 10px!important;border-radius:12px!important;background:transparent!important;border:0!important;box-shadow:none!important;transition:background .2s,transform .15s}
+#btnCall:hover{background:var(--md-s3,#2b2930)!important}#btnCall:active{transform:scale(.92)}
+#btnCall svg:last-child:not(:first-child){width:12px;height:12px;opacity:.6}
+#chatHeaderAvatar{margin-left:12px}
+html:root body #bottomUserAvatar,html:root body #bottomProfileBar [data-prem],html:root body #settingsModal [data-prem],html:root body #hgSettingsPage [data-prem],html:root body #hgProfilePage [data-prem]{border-radius:50%!important;zoom:1}
+.hg-callmsg svg{flex:none;width:18px;height:18px;box-sizing:content-box;padding:7px;border-radius:50%;background:color-mix(in srgb,var(--md-p,#d0bcff) 20%,transparent);color:var(--md-p,#d0bcff)}
+.hg-callmsg.bad svg{background:rgba(242,63,67,.22);color:#ff8a8d}
+.hg-callmsg{padding:8px 18px 8px 8px!important;max-width:100%}
+@keyframes hgm{from{opacity:0;transform:scale(.94) translateY(-4px)}}
+
+/* лента, форма поста, поиск, карточки звонков */
+input[placeholder*="оиск"]{transition:box-shadow .25s,background-color .25s,transform .25s cubic-bezier(.2,.8,.2,1)!important}
+input[placeholder*="оиск"]:focus{box-shadow:0 0 0 2px color-mix(in srgb,var(--md-p,#d0bcff) 55%,transparent),0 6px 20px rgba(0,0,0,.25)!important;transform:scale(1.02)}
+#feedPostInput,#feedHashtagsInput,#feedTopicSelect,#hgPostAs{background:var(--md-s2,#211f26)!important;border:1px solid transparent!important;border-radius:14px!important;padding:10px 14px;transition:border-color .2s,box-shadow .2s}
+#feedPostInput{min-height:92px;line-height:1.45}
+#feedPostInput:focus,#feedHashtagsInput:focus,#feedTopicSelect:focus,#hgPostAs:focus{border-color:var(--md-p,#d0bcff)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--md-p,#d0bcff) 22%,transparent);outline:0}
+#feedPostsList>article{border-radius:24px!important;animation:hgPostIn .35s cubic-bezier(.2,.8,.2,1) both;transition:transform .2s,box-shadow .2s}
+#feedPostsList>article:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(0,0,0,.28)}
+@keyframes hgPostIn{from{opacity:0;transform:translateY(14px)}}
+.hg-ptext[data-long]{cursor:pointer;position:relative}
+.hg-ptext[data-long]:not(.open){max-height:9em;overflow:hidden}
+.hg-ptext[data-long]::after{content:'Показать полностью  ⌄';display:block;position:absolute;left:0;right:0;bottom:0;padding:34px 16px 4px;font-weight:700;font-size:13px;color:var(--md-p,#d0bcff);background:linear-gradient(transparent,var(--md-s1,#1d1b20) 75%)}
+.hg-ptext[data-long].open{max-height:none}
+.hg-ptext[data-long].open::after{content:'Свернуть  ⌃';position:static;padding:8px 0 0;background:none}
+.hg-call{border-radius:22px!important;padding:12px 14px!important;background:linear-gradient(135deg,color-mix(in srgb,var(--md-p,#d0bcff) 14%,var(--md-s3,#2b2931)),var(--md-s3,#2b2931))!important;box-shadow:0 4px 14px rgba(0,0,0,.2);transition:transform .2s,box-shadow .2s!important}
+.hg-call:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(0,0,0,.3)}
+.hg-call>i{border-radius:16px!important;width:46px!important;height:46px!important}
+.hg-call.ok>i{box-shadow:0 0 0 0 rgba(59,212,124,.45);animation:hgRing 2.4s ease-out infinite}
+</style>
+<script>(()=>{
+const K='hg_look',O=[['--av-r','Форма аватарок',0,50,50,v=>v+'%'],['--av-z','Размер аватарок',80,130,100,v=>v/100],['--chat-z','Масштаб чата',85,125,100,v=>v/100]];
+let s={};try{s=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
+const set=(o,v)=>{document.documentElement.classList.add('hg-avc');document.documentElement.style.setProperty(o[0],o[5](v))};
+O.forEach(o=>o[0] in s&&set(o,s[o[0]]));
+const body=document.getElementById('settingsBody');if(body){const p=document.createElement('div');p.id='hgCustom';p.dataset.keep='1';
+const h=document.createElement('div');h.textContent='Аватарки и чат';h.className='hgc-t';p.append(h);
+const ch=document.createElement('div');ch.className='hgc-chips';[['Круг',50],['Мягкий',28],['Квадрат',6]].forEach(([t,v])=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>{const i=p.querySelector('input');i.value=v;i.dispatchEvent(new Event('input'))};ch.append(b)});p.append(ch);
+O.forEach(o=>{const l=document.createElement('label'),i=document.createElement('input');i.type='range';i.min=o[2];i.max=o[3];i.value=s[o[0]]??o[4];
+i.oninput=()=>{s[o[0]]=+i.value;set(o,+i.value);try{localStorage.setItem(K,JSON.stringify(s))}catch(e){}};l.append(o[1],i);p.append(l)});
+const place=()=>{const body=[...document.querySelectorAll('#settingsBody,#hgSettingsPageBody')].find(x=>x.offsetParent)||document.getElementById('settingsBody');if(!body)return;let on=false;try{on=__hgx.tab==='appearance'}catch(e){}if(!on&&p.parentNode!==body)on=/Цвет темы/.test(body.textContent);else if(!on&&p.parentNode===body)on=/Цвет темы/.test(body.textContent.replace(p.textContent,''));if(on){if(p.parentNode!==body)body.append(p)}else if(p.parentNode)p.remove()};
+let q=0;new MutationObserver(()=>{q||(q=requestAnimationFrame(()=>{q=0;place()}))}).observe(document.body,{childList:true,subtree:true});place()}
+/* выбор «от имени канала» */
+const inp=document.getElementById('feedPostInput');if(!inp)return;
+const topic=document.getElementById('feedTopicSelect');const sel=document.createElement('select');sel.id='hgPostAs';sel.className=topic?topic.className:'';sel.hidden=true;(topic||inp).after(sel);
+const fill=()=>{try{const list=Object.values(__hgx.chats).filter(c=>c.type==='channel'&&hgCanPostAs(c,__hgx.uid)),sig=list.map(c=>c.id+c.title).join('|');if(sig===sel.dataset.sig)return;sel.dataset.sig=sig;const keep=sel.value;
+sel.replaceChildren(new Option('От своего имени',''),...list.map(c=>new Option('От канала: '+(c.title||'без названия'),c.id)));sel.value=list.some(c=>c.id===keep)?keep:'';sel.hidden=!list.length}catch(e){}};
+fill();setInterval(fill,2500);
+document.addEventListener('click',e=>{const t=e.target.closest?.('.hg-ptext[data-long]');if(t&&!e.target.closest('a,button'))t.classList.toggle('open')});
+
+/* профиль канала */
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+window.hgChannelProfile=id=>{const c=__hgx.chats[id];if(!c)return;const uid=__hgx.uid,mem=Array.isArray(c.members)?c.members:[],sub=mem.includes(uid)||c.ownerId===uid;
+document.getElementById('hgChModal')?.remove();const o=document.createElement('div');o.id='hgChModal';o.className='hgch';
+const img=c.avatarUrl&&/^(data:image\/|https?:\/\/)/i.test(c.avatarUrl);
+o.innerHTML=`<div class="hgch-box"><button class="hgch-x" aria-label="Закрыть">✕</button><div class="hgch-ban"></div>
+<div class="hgch-av">${img?`<img src="${esc(c.avatarUrl)}" alt="">`:`<span style="background:${esc(c.avatarColor||'#6750a4')}">${esc((c.initials||c.title||'К').slice(0,2))}</span>`}</div>
+<div class="hgch-t">${esc(c.title||'Канал')} <i>КАНАЛ</i></div><div class="hgch-s">${mem.length} подписчиков</div>
+${c.description?`<p class="hgch-d">${esc(c.description)}</p>`:''}
+<div class="hgch-b"><button class="hgch-main ${sub?'on':''}">${c.ownerId===uid?'Вы владелец':sub?'Вы подписаны ✓':'Подписаться'}</button><button class="hgch-sec">Открыть канал</button></div></div>`;
+const close=()=>o.remove();o.onclick=e=>{if(e.target===o)close()};o.querySelector('.hgch-x').onclick=close;
+o.querySelector('.hgch-main').onclick=async e=>{if(c.ownerId===uid)return;e.target.disabled=true;e.target.textContent='...';try{await(sub?window.leaveChat:window.joinChatById)(id)}catch(x){}setTimeout(()=>window.hgChannelProfile(id),900)};
+o.querySelector('.hgch-sec').onclick=()=>{close();window.selectChat&&window.selectChat(id)};document.body.append(o)};
+const wrapProfile=()=>{const f=window.openUserProfile;if(typeof f!=='function'||f.__ch)return;const w=function(id){return String(id).startsWith('ch:')?window.hgChannelProfile(String(id).slice(3)):f.apply(this,arguments)};w.__ch=1;window.openUserProfile=w};setInterval(wrapProfile,600);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.getElementById('hgChModal')?.remove()});
+
+const CM=/^[↗↙↖↘✕✖↩]?\s*(Исходящий|Входящий|Пропущенный|Отклонённый|Отклоненный|Заблокированный)[^\n]{0,40}(звонок|вызов)/i;
+setInterval(()=>{const c=document.getElementById('messagesContainer');if(!c)return;const sc=[c,c.parentElement].find(x=>x&&x.scrollHeight>x.clientHeight+5)||c,nb=sc.scrollHeight-sc.scrollTop-sc.clientHeight<120;let ch=0;[...c.children].slice(-40).forEach(r=>r.querySelectorAll('span,div,p').forEach(e=>{if(e.closest('.hg-callmsg,.hg-call'))return;if([...e.children].some(x=>!/^(svg|i|path)$/i.test(x.tagName)))return;const t=e.textContent.trim();if(t.length>=90||!CM.test(t))return;
+let h=e;while(h.parentElement&&h.parentElement!==c&&h.parentElement.textContent.trim()===t&&!/^msg_/.test(h.parentElement.id||'')&&!h.parentElement.classList.contains('dc-msg-row'))h=h.parentElement;
+h.classList.add('hg-callmsg');ch=1;if(/без ответа|пропущ|отклон/i.test(t))h.classList.add('bad')}));if(ch&&nb)sc.scrollTop=sc.scrollHeight},1200);
+/* свои выпадающие списки вместо системных и листа на весь экран */
+let M=null;const closeM=()=>{if(M){M.m.remove();M=null}};
+window.hgSelectMenu=el=>{if(M&&M.el===el&&Date.now()-M.t<400)return;closeM();
+const r=el.getBoundingClientRect(),m=document.createElement('div');m.className='hgm';m.setAttribute('role','listbox');
+[...el.options].forEach(o=>{const b=document.createElement('button');b.type='button';b.textContent=o.textContent;b.disabled=o.disabled;if(o.selected)b.setAttribute('aria-selected','true');
+b.onclick=()=>{el.value=o.value;['input','change'].forEach(t=>el.dispatchEvent(new Event(t,{bubbles:true})));closeM()};m.append(b)});
+document.body.append(m);const w=Math.max(r.width,200),h=Math.min(m.scrollHeight,innerHeight*.5);let top=r.bottom+6,up=false;if(top+h>innerHeight-8){top=Math.max(8,r.top-h-6);up=true}
+m.style.cssText=`left:${Math.min(Math.max(8,r.left),innerWidth-w-8)}px;top:${top}px;min-width:${w}px;max-height:${h}px;transform-origin:${up?'bottom':'top'} left`;
+M={m,el,t:Date.now()};m.querySelector('[aria-selected]')?.scrollIntoView({block:'nearest'})};
+document.addEventListener('pointerdown',e=>{if(M&&!M.m.contains(e.target))closeM()},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeM()});addEventListener('resize',closeM);addEventListener('scroll',e=>{if(M&&!M.m.contains(e.target))closeM()},true);
+document.addEventListener('mousedown',e=>{const el=e.target.closest?.('select:not([multiple])');if(el&&!el.disabled){e.preventDefault();window.hgSelectMenu(el)}},true);
+})();
+function hgCanPostAs(c,u){return c.ownerId===u||(Array.isArray(c.admins)?c.admins.includes(u):!!c.admins?.[u])}
+</script>
 </body>
 </html>

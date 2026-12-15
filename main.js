@@ -729,6 +729,12 @@ function spawnTelegramDesktopToast(data) {
     transform-origin: left;
     animation: m3Progress 6.5s linear forwards;
   }
+  .card { border-radius: 18px; }
+  .top-bar { background: transparent; border-bottom: 0; }
+  .context-tag { display: none; }
+  .avatar { border-radius: 14px; }
+  .reply-input, .send-btn { border-radius: 12px; }
+  .timer-bar { margin: 0 18px; border-radius: 3px; }
 </style>
 </head>
 <body>

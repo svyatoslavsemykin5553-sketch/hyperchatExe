@@ -396,6 +396,62 @@ div:has(>.hg-actions){flex-wrap:wrap;gap:8px}
 :where(.fixed.inset-0>div){max-width:100vw;box-sizing:border-box}
 #chatContextMenu,#hgFrNote{max-width:100vw;box-sizing:border-box}
 </style>
+<style id="hg-feed-comments-fix">
+/* Hypermes: feed actions + Material You comments sheet */
+#feedPostsList .hgx-act{display:flex!important;align-items:center!important;gap:8px!important;width:100%;min-width:0;margin:12px 0 2px!important;padding-top:9px;border-top:1px solid var(--md-outline-variant,rgba(127,127,127,.2))!important}
+#feedPostsList .hgx-act .hgx-btn{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;min-width:42px!important;min-height:40px!important;padding:7px 11px!important;border:0!important;border-radius:999px!important;background:transparent!important;color:inherit!important;font-size:13px!important;font-weight:600!important;line-height:1!important;opacity:.9!important;cursor:pointer!important}
+#feedPostsList .hgx-act .hgx-btn:hover{background:var(--md-surface-container-high,rgba(127,127,127,.14))!important;opacity:1!important}
+#feedPostsList .hgx-act .hgx-btn svg,#feedPostsList .hgx-views svg{display:block!important;width:20px!important;height:20px!important;min-width:20px!important;min-height:20px!important;flex:0 0 20px!important;visibility:visible!important;opacity:1!important}
+#feedPostsList .hgx-act .hgx-btn .hg-like-heart{width:20px!important;height:20px!important;flex-basis:20px!important}
+#feedPostsList .hgx-act .hgx-btn.is-liked{color:var(--md-error,#f04468)!important;opacity:1!important}
+#feedPostsList .hgx-views{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;margin-left:auto!important;padding:7px 8px!important;font-size:13px!important;line-height:1!important;opacity:.72!important;white-space:nowrap!important}
+#hgPostCommentsModal{position:relative;z-index:2147483000;color:var(--md-on-surface,#f4f4f5)}
+#hgPostCommentsModal .hgx-thread-backdrop{position:fixed!important;inset:0!important;z-index:2147483000!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:24px!important;background:rgba(8,10,16,.58)!important;backdrop-filter:blur(8px)!important;-webkit-backdrop-filter:blur(8px)!important;animation:hgThreadFade .18s ease-out both}
+#hgPostCommentsModal .hgx-thread-panel{display:flex!important;flex-direction:column!important;width:min(680px,100%)!important;height:min(820px,88dvh)!important;max-height:calc(100dvh - 48px)!important;min-height:360px!important;overflow:hidden!important;border:1px solid var(--md-outline-variant,rgba(145,145,145,.2))!important;border-radius:28px!important;background:var(--md-surface-container, var(--md-s1,#1d1b20))!important;color:var(--md-on-surface,#f4f4f5)!important;box-shadow:0 24px 80px rgba(0,0,0,.42)!important;animation:hgThreadRise .22s cubic-bezier(.2,.8,.2,1) both}
+#hgPostCommentsModal .hgx-thread-header{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:16px!important;flex:0 0 auto!important;padding:18px 22px 14px!important;border-bottom:1px solid var(--md-outline-variant,rgba(127,127,127,.18))!important;background:var(--md-surface-container, #1d1b20)!important}
+#hgPostCommentsModal .hgx-thread-header>div{display:flex!important;flex-direction:column!important;gap:3px!important;min-width:0!important}
+#hgPostCommentsModal .hgx-thread-header strong{font-size:18px!important;font-weight:700!important;letter-spacing:-.2px!important}
+#hgPostCommentsModal .hgx-thread-header span{font-size:12px!important;color:var(--md-on-surface-variant, #aaa)!important}
+#hgPostCommentsModal .hgx-thread-close{display:flex!important;align-items:center!important;justify-content:center!important;width:40px!important;height:40px!important;flex:0 0 40px!important;border:0!important;border-radius:50%!important;background:var(--md-surface-container-high,rgba(127,127,127,.14))!important;color:inherit!important;cursor:pointer!important;transition:background .16s,transform .16s!important}
+#hgPostCommentsModal .hgx-thread-close:hover{background:var(--md-surface-container-highest,rgba(127,127,127,.24))!important;transform:rotate(90deg)}
+#hgPostCommentsModal .hgx-thread-close svg{width:20px!important;height:20px!important}
+#hgPostCommentsModal .hgx-thread-post{flex:0 1 auto!important;min-height:0!important;max-height:clamp(90px,22dvh,190px)!important;overflow:auto!important;padding:13px 22px 15px!important;border-bottom:1px solid var(--md-outline-variant,rgba(127,127,127,.16))!important;background:var(--md-surface-container-low,rgba(127,127,127,.035))!important;overscroll-behavior:contain!important}
+#hgPostCommentsModal .hgx-thread-post-author{display:flex!important;align-items:center!important;gap:9px!important;min-width:0!important;font-size:12px!important;color:var(--md-on-surface-variant,#aaa)!important}
+#hgPostCommentsModal .hgx-thread-post-author strong{font-size:13px!important;color:var(--md-on-surface,#f4f4f5)!important}
+#hgPostCommentsModal .hgx-thread-post-author span{margin-left:auto!important;white-space:nowrap!important;opacity:.7!important}
+#hgPostCommentsModal .hgx-thread-post-text{margin:8px 0 0!important;font-size:14px!important;line-height:1.5!important;overflow-wrap:anywhere!important;white-space:pre-wrap!important}
+#hgPostCommentsModal .hgx-thread-list{display:flex!important;flex:1 1 0!important;flex-direction:column!important;gap:14px!important;min-height:0!important;overflow-y:auto!important;overscroll-behavior:contain!important;padding:18px 22px!important;scrollbar-gutter:stable}
+#hgPostCommentsModal .hgx-thread-row{display:flex!important;align-items:flex-start!important;gap:10px!important;width:100%!important;min-width:0!important}
+#hgPostCommentsModal .hgx-thread-bubble{flex:1 1 auto!important;min-width:0!important;padding:11px 14px!important;border:1px solid var(--md-outline-variant,rgba(127,127,127,.12))!important;border-radius:5px 18px 18px 18px!important;background:var(--md-surface-container-high,rgba(127,127,127,.09))!important}
+#hgPostCommentsModal .hgx-thread-meta{display:flex!important;align-items:center!important;gap:9px!important;min-width:0!important;margin-bottom:5px!important;font-size:11px!important;color:var(--md-on-surface-variant,#aaa)!important}
+#hgPostCommentsModal .hgx-thread-name{font-size:13px!important;font-weight:700!important;color:var(--md-primary,#b7c4ff)!important;cursor:pointer!important;opacity:1!important}
+#hgPostCommentsModal .hgx-thread-delete{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:30px!important;height:30px!important;margin-left:auto!important;border:0!important;border-radius:50%!important;background:transparent!important;color:inherit!important;opacity:.65!important;cursor:pointer!important}
+#hgPostCommentsModal .hgx-thread-delete:hover{background:var(--md-surface-container-highest,rgba(127,127,127,.2))!important;opacity:1!important}
+#hgPostCommentsModal .hgx-thread-text{font-size:14px!important;line-height:1.5!important;overflow-wrap:anywhere!important;white-space:pre-wrap!important}
+#hgPostCommentsModal .hgx-thread-empty{margin:auto!important;padding:30px 24px!important;text-align:center!important;font-size:14px!important;color:var(--md-on-surface-variant,#aaa)!important}
+#hgPostCommentsModal .hgx-thread-compose{display:flex!important;align-items:center!important;gap:10px!important;flex:0 0 auto!important;padding:14px 18px!important;padding-bottom:max(14px,env(safe-area-inset-bottom))!important;border-top:1px solid var(--md-outline-variant,rgba(127,127,127,.18))!important;background:var(--md-surface-container, #1d1b20)!important}
+#hgPostCommentsModal .hgx-thread-compose input{display:block!important;flex:1 1 auto!important;min-width:0!important;height:48px!important;padding:0 18px!important;border:1px solid var(--md-outline,rgba(127,127,127,.35))!important;border-radius:999px!important;outline:none!important;background:var(--md-surface-container-high,rgba(127,127,127,.12))!important;color:var(--md-on-surface,#f4f4f5)!important;font:inherit!important;font-size:14px!important;transition:border-color .15s,box-shadow .15s!important}
+#hgPostCommentsModal .hgx-thread-compose input:focus{border-color:var(--md-primary,#b7c4ff)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--md-primary,#b7c4ff) 18%,transparent)!important}
+#hgPostCommentsModal .hgx-thread-compose input::placeholder{color:var(--md-on-surface-variant,#aaa)!important}
+#hgPostCommentsModal .hgx-thread-compose button{display:flex!important;align-items:center!important;justify-content:center!important;width:48px!important;height:48px!important;flex:0 0 48px!important;padding:0!important;border:0!important;border-radius:50%!important;background:var(--md-primary,#b7c4ff)!important;color:var(--md-on-primary,#202b55)!important;cursor:pointer!important;box-shadow:0 2px 6px rgba(0,0,0,.18)!important;transition:transform .15s,filter .15s!important}
+#hgPostCommentsModal .hgx-thread-compose button:hover{filter:brightness(1.08);transform:scale(1.04)}
+#hgPostCommentsModal .hgx-thread-compose button svg{display:block!important;width:21px!important;height:21px!important}
+body.hg-comments-open{overflow:hidden!important}
+@keyframes hgThreadFade{from{opacity:0}to{opacity:1}}
+@keyframes hgThreadRise{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+.hg-post-link-highlight{outline:2px solid var(--md-primary,#b7c4ff)!important;outline-offset:4px!important;box-shadow:0 0 0 7px color-mix(in srgb,var(--md-primary,#b7c4ff) 16%,transparent)!important;transition:outline-color .3s,box-shadow .3s!important}
+@media(max-width:640px){
+ #feedPostsList .hgx-act{gap:3px!important}
+ #feedPostsList .hgx-act .hgx-btn{min-width:38px!important;min-height:38px!important;padding:7px 8px!important;gap:5px!important}
+ #hgPostCommentsModal .hgx-thread-backdrop{align-items:flex-end!important;padding:0!important;background:rgba(8,10,16,.48)!important}
+ #hgPostCommentsModal .hgx-thread-panel{width:100%!important;height:94dvh!important;max-height:94dvh!important;min-height:65dvh!important;border-radius:28px 28px 0 0!important;border-left:0!important;border-right:0!important;border-bottom:0!important}
+ #hgPostCommentsModal .hgx-thread-header{padding:18px 18px 13px!important}
+ #hgPostCommentsModal .hgx-thread-post{max-height:17dvh!important;padding:11px 18px 13px!important}
+ #hgPostCommentsModal .hgx-thread-list{padding:15px 16px!important;gap:12px!important}
+ #hgPostCommentsModal .hgx-thread-compose{padding:11px 13px!important;padding-bottom:max(11px,env(safe-area-inset-bottom))!important}
+}
+@media(prefers-reduced-motion:reduce){#hgPostCommentsModal *{animation:none!important;transition:none!important}}
+</style>
 </head>
 
 <body class="bg-[#121110] text-slate-100 select-none">
@@ -485,11 +541,11 @@ div:has(>.hg-actions){flex-wrap:wrap;gap:8px}
         Подключение к серверу...
       </div>
       <div class="pt-2 border-t border-slate-200/70 dark:border-[#2e2b28] flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] text-slate-400 dark:text-[#8d887c]">
-        <a href="https://telegra.ph/Politika-Konficialnosti-Hypermes-12-10" target="_blank" rel="noopener noreferrer" class="hg-accent-text hover:underline font-medium">
+        <a href="#" onclick="event.preventDefault();openLegalInfo('privacy')" class="hg-accent-text hover:underline font-medium">
           Политика конфиденциальности
         </a>
         <span>•</span>
-        <a href="https://telegra.ph/Informaciya-o-vladelce-messendzhera-Hypermes-12-10" target="_blank" rel="noopener noreferrer" class="hg-accent-text hover:underline font-medium">
+        <a href="#" onclick="event.preventDefault();openLegalInfo('authors')" class="hg-accent-text hover:underline font-medium">
           О владельце мессенджера
         </a>
       </div>
@@ -1048,11 +1104,11 @@ div:has(>.hg-actions){flex-wrap:wrap;gap:8px}
           <span>Админ-панель</span>
         </button>
         <div class="my-2 border-t border-white/10"></div>
-        <a href="https://telegra.ph/Politika-Konficialnosti-Hypermes-12-10" target="_blank" rel="noopener noreferrer" class="w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-white/5 text-sm text-[#dbdee1] transition">
+        <a href="#" onclick="event.preventDefault();openLegalInfo('privacy')" class="w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-white/5 text-sm text-[#dbdee1] transition">
           <svg class="w-4 h-4 text-[#949ba4]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v11a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2zM14 3v5h5M9 13h6M9 17h6"/></svg>
           <span>Политика конфиденциальности</span>
         </a>
-        <a href="https://telegra.ph/Informaciya-o-vladelce-messendzhera-Hypermes-12-10" target="_blank" rel="noopener noreferrer" class="w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-white/5 text-sm text-[#dbdee1] transition">
+        <a href="#" onclick="event.preventDefault();openLegalInfo('authors')" class="w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-white/5 text-sm text-[#dbdee1] transition">
           <svg class="w-4 h-4 text-[#949ba4]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21a9 9 0 100-18 9 9 0 000 18zM12 11v5.2M12 7.7v.01"/></svg>
           <span>О владельце мессенджера</span>
         </a>
@@ -1767,6 +1823,7 @@ document.addEventListener('DOMContentLoaded',()=>['settingsTabs','settingsBody',
     let feedFilter = 'all';
     let feedPendingImage = '';
     const openCommentsPosts = new Set();
+    let activePostCommentsId = null;
 
     let currentUserId = null;
     let activeChatId = 'global_chat';
@@ -5761,39 +5818,110 @@ document.addEventListener('DOMContentLoaded',()=>['settingsTabs','settingsBody',
     };
 
     window.togglePostComments = function(postId) {
-      if (openCommentsPosts.has(postId)) openCommentsPosts.delete(postId);
-      else openCommentsPosts.add(postId);
-      renderFeedView();
+      window.openPostCommentsModal(postId);
+    };
+
+    window.closePostComments = function() {
+      activePostCommentsId = null;
+      window.__hgPendingCommentImage = '';
+      document.getElementById('hgPostCommentsModal')?.remove();
+      document.body.classList.remove('hg-comments-open');
+      document.removeEventListener('keydown', hgCommentsEscapeHandler);
+    };
+    function hgCommentsEscapeHandler(event) { if (event.key === 'Escape') window.closePostComments(); }
+
+    window.openPostCommentsModal = function(postId) {
+      const post = postsList.find(p => String(p.id) === String(postId));
+      if (!post) return;
+      activePostCommentsId = postId;
+      const comments = Array.isArray(post.comments) ? post.comments : [];
+      const author = usersMap[post.authorId] || { id: post.authorId, displayName: 'Пользователь', initials: '?', avatarColor: 'bg-slate-600', badges: {} };
+      const rows = comments.length ? comments.map(c => {
+        const ca = usersMap[c.authorId] || { id: c.authorId, displayName: 'Пользователь', initials: '?', avatarColor: 'bg-slate-600', badges: {} };
+        const canDel = c.authorId === currentUserId || post.authorId === currentUserId || isAdmin();
+        const likes = Array.isArray(c.likes) ? c.likes : [];
+        const liked = !!currentUserId && likes.includes(currentUserId);
+        const own = c.authorId === currentUserId;
+        return `<article class="hgx-thread-row ${own ? 'is-own' : ''}" data-comment-id="${escapeHtml(c.id)}">
+          ${avatarBoxHtml(ca, 'w-10 h-10 rounded-full text-[10px] cursor-pointer flex-shrink-0', `onclick="openUserProfile('${escapeHtml(ca.id)}')"`)}
+          <div class="hgx-thread-content">
+            <div class="hgx-thread-bubble">
+              <div class="hgx-thread-meta"><span class="hgx-thread-name" onclick="openUserProfile('${escapeHtml(ca.id)}')">${escapeHtml(ca.displayName || ca.username || 'Пользователь')}</span><span class="hgx-thread-time">${formatPostRelativeTime(c.timestamp)}</span>${canDel ? `<button type="button" class="hgx-thread-delete" title="Удалить комментарий" aria-label="Удалить комментарий" onclick="deletePostComment('${escapeHtml(postId)}','${escapeHtml(c.id)}')">${hgIco('trash','w-4 h-4')}</button>` : ''}</div>
+              ${c.text ? `<div class="hgx-thread-text">${formatMessageBodyHtml(c.text)}</div>` : ''}
+              ${c.imageUrl ? `<img class="hgx-thread-image" src="${escapeHtml(c.imageUrl)}" alt="Фото в комментарии" loading="lazy" onclick="window.openMediaLightbox&&openMediaLightbox('${escapeHtml(c.imageUrl)}','','image','comment.jpg')">` : ''}
+            </div>
+            <div class="hgx-thread-actions"><span>${formatPostRelativeTime(c.timestamp)}</span><button type="button" class="hgx-thread-like ${liked ? 'is-liked' : ''}" onclick="togglePostCommentLike('${escapeHtml(postId)}','${escapeHtml(c.id)}')" aria-label="Нравится комментарий">${hgIco('heart','w-4 h-4')}<span>${likes.length || ''}</span></button></div>
+          </div>
+        </article>`;
+      }).join('') : `<div class="hgx-thread-empty"><div class="hgx-thread-empty-icon">${hgIco('message-circle','w-7 h-7')}</div><strong>Пока нет комментариев</strong><span>Напишите первое сообщение в обсуждении.</span></div>`;
+      let modal = document.getElementById('hgPostCommentsModal');
+      if (!modal) { modal = document.createElement('div'); modal.id = 'hgPostCommentsModal'; document.body.appendChild(modal); }
+      document.body.classList.add('hg-comments-open');
+      document.removeEventListener('keydown', hgCommentsEscapeHandler);
+      document.addEventListener('keydown', hgCommentsEscapeHandler);
+      const commentCountLabel = comments.length === 1 ? '1 комментарий' : (comments.length > 1 && comments.length < 5 ? `${comments.length} комментария` : `${comments.length} комментариев`);
+      const pendingImage = window.__hgPendingCommentImage || '';
+      modal.innerHTML = `<div class="hgx-thread-backdrop" onclick="if(event.target===this)closePostComments()"><section class="hgx-thread-panel" role="dialog" aria-modal="true" aria-label="Комментарии к публикации"><header class="hgx-thread-header"><div><strong>Обсуждение</strong><span>${commentCountLabel}</span></div><button type="button" class="hgx-thread-close" onclick="closePostComments()" aria-label="Закрыть">${hgIco('close')}</button></header><div class="hgx-thread-post"><div class="hgx-thread-post-author">${avatarBoxHtml(author,'w-8 h-8 rounded-full text-[10px]')}<strong>${escapeHtml(author.displayName || author.username || 'Пользователь')}</strong><span>${formatPostRelativeTime(post.timestamp || post.createdAt)}</span></div>${post.text ? `<div class="hgx-thread-post-text">${formatMessageBodyHtml(post.text)}</div>` : ''}${post.imageUrl ? `<img src="${escapeHtml(post.imageUrl)}" alt="" loading="lazy" class="hgx-thread-post-image">` : ''}</div><div class="hgx-thread-list" role="log" aria-live="polite">${rows}</div><form class="hgx-thread-compose" onsubmit="event.preventDefault();submitPostComment('${escapeHtml(postId)}')"><input id="hgCommentImageInput" type="file" accept="image/*" hidden onchange="handlePostCommentImage(event,'${escapeHtml(postId)}')"><button class="hgx-thread-attach" type="button" title="Прикрепить фото" aria-label="Прикрепить фото" onclick="document.getElementById('hgCommentImageInput').click()">${hgIco('image','w-5 h-5')}</button><div class="hgx-thread-compose-main">${pendingImage ? `<div class="hgx-thread-preview"><img src="${escapeHtml(pendingImage)}" alt="Предпросмотр"><button type="button" onclick="clearPostCommentImage()" aria-label="Убрать фото">${hgIco('close','w-4 h-4')}</button></div>` : ''}<input id="commentInput_${escapeHtml(postId)}" type="text" maxlength="250" autocomplete="off" placeholder="Написать сообщение…" aria-label="Написать комментарий"></div><button type="submit" title="Отправить сообщение" aria-label="Отправить комментарий">${hgIco('send','w-5 h-5')}</button></form></section></div>`;
+      const inp = document.getElementById('commentInput_' + postId);
+      if (inp) setTimeout(() => inp.focus({ preventScroll: true }), 80);
+      const list = modal.querySelector('.hgx-thread-list');
+      if (list) list.scrollTop = list.scrollHeight;
+    };
+
+    window.handlePostCommentImage = async function(event, postId) {
+      const file = event.target?.files?.[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) { showToast('Можно прикрепить только изображение', 'error'); return; }
+      if (file.size > 12 * 1024 * 1024) { showToast('Фото должно быть меньше 12 МБ', 'error'); event.target.value=''; return; }
+      try {
+        const data = await compressChatImage(file);
+        if (data.length > 950000) { showToast('Не удалось сжать фото до допустимого размера', 'error'); return; }
+        window.__hgPendingCommentImage = data;
+        window.openPostCommentsModal(postId);
+      } catch (e) { showToast('Не удалось обработать изображение', 'error'); }
+      finally { if (event.target) event.target.value = ''; }
+    };
+    window.clearPostCommentImage = function() { window.__hgPendingCommentImage = ''; if (activePostCommentsId) window.openPostCommentsModal(activePostCommentsId); };
+
+    window.togglePostCommentLike = async function(postId, commentId) {
+      const post = postsList.find(p => String(p.id) === String(postId));
+      if (!post || !currentUserId) { showToast('Войдите, чтобы поставить отметку', 'error'); return; }
+      const comments = (Array.isArray(post.comments) ? post.comments : []).map(c => {
+        if (String(c.id) !== String(commentId)) return c;
+        const likes = Array.isArray(c.likes) ? [...c.likes] : [];
+        const i = likes.indexOf(currentUserId);
+        if (i >= 0) likes.splice(i, 1); else likes.push(currentUserId);
+        return { ...c, likes };
+      });
+      await dbUpdate('hg_posts', postId, { comments });
+      if (activePostCommentsId === postId) window.openPostCommentsModal(postId);
     };
 
     window.submitPostComment = async function(postId) {
-      const post = postsList.find(p => p.id === postId);
+      const post = postsList.find(p => String(p.id) === String(postId));
       if (!post || !currentUserId) return;
-      if (getCurrentUser()?.banned) {
-        showToast('Ваш аккаунт заблокирован', 'error');
-        return;
-      }
+      if (getCurrentUser()?.banned) { showToast('Ваш аккаунт заблокирован', 'error'); return; }
       const inp = document.getElementById('commentInput_' + postId);
       const text = (inp?.value || '').trim();
-      if (!text) return;
+      const imageUrl = window.__hgPendingCommentImage || '';
+      if (!text && !imageUrl) return;
       const comments = Array.isArray(post.comments) ? [...post.comments] : [];
-      comments.push({
-        id: 'cmt_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
-        authorId: currentUserId,
-        text: applyEmoticons(text),
-        timestamp: Date.now()
-      });
-      if (inp) inp.value = '';
+      comments.push({ id: 'cmt_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7), authorId: currentUserId, text: applyEmoticons(text), imageUrl, likes: [], timestamp: Date.now() });
+      window.__hgPendingCommentImage = '';
       openCommentsPosts.add(postId);
       await dbUpdate('hg_posts', postId, { comments });
-      showToast('Комментарий добавлен', 'success');
+      if (activePostCommentsId === postId) window.openPostCommentsModal(postId);
+      showToast('Сообщение добавлено', 'success');
     };
 
     window.deletePostComment = async function(postId, commentId) {
-      const post = postsList.find(p => p.id === postId);
+      const post = postsList.find(p => String(p.id) === String(postId));
       if (!post) return;
-      const comments = (post.comments || []).filter(c => c.id !== commentId);
+      const comment = (post.comments || []).find(c => String(c.id) === String(commentId));
+      if (!comment || (comment.authorId !== currentUserId && post.authorId !== currentUserId && !isAdmin())) return;
+      const comments = (post.comments || []).filter(c => String(c.id) !== String(commentId));
       await dbUpdate('hg_posts', postId, { comments });
+      if (activePostCommentsId === postId) window.openPostCommentsModal(postId);
       showToast('Комментарий удалён');
     };
 
@@ -6105,6 +6233,30 @@ function hgSyncAdminVisibility() {
       });
     }
 
+function hgHandlePostDeepLink() {
+      if (window.__hgPostLinkHandled) return;
+      let requestedId = '';
+      try { requestedId = new URLSearchParams(window.location.search).get('post') || ''; } catch (_) {}
+      if (!requestedId) return;
+      const found = postsList.some(p => String(p.id) === String(requestedId));
+      if (!found) return; // the post may arrive on a later sync; retry on the next render
+      window.__hgPostLinkHandled = true;
+      if (feedFilter !== 'all') feedFilter = 'all';
+      if (window.__hgFeedSearchQuery) window.__hgFeedSearchQuery = '';
+      try { if (window.HGFeed && window.HGFeed.isActive()) window.HGFeed.reset(); } catch (_) {}
+      const target = document.querySelector(`#feedPostsList article[data-post-id="${CSS.escape(String(requestedId))}"]`);
+      if (!target) {
+        window.__hgPostLinkHandled = false;
+        setTimeout(() => { try { renderFeedView(); } catch (_) {} }, 80);
+        return;
+      }
+      setTimeout(() => {
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        target.classList.add('hg-post-link-highlight');
+        setTimeout(() => target.classList.remove('hg-post-link-highlight'), 2600);
+      }, 100);
+    }
+
 function renderFeedView() {
       const cur = getCurrentUser();
       if (!cur) return;
@@ -6207,6 +6359,7 @@ function renderFeedView() {
       }).join('');
       setHtmlIfChanged(listEl, nextFeedHtml);
       hgObservePostViews();
+      hgHandlePostDeepLink();
     }
 
     window.selectChat = function(chatId) {
@@ -8177,10 +8330,10 @@ window.__hgSeekVoice = function(e, msgId) {
             <div class="p-4 rounded-2xl bg-slate-100/70 dark:bg-[#262421] border border-slate-200 dark:border-[#36322e] space-y-2.5">
               <div class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-[#8d887c]">Правовая информация и авторы</div>
               <div class="flex flex-col gap-2 pt-1 text-xs font-semibold">
-                <a href="https://telegra.ph/Politika-Konficialnosti-Hypermes-12-10" target="_blank" rel="noopener noreferrer" class="hg-accent-text hover:underline">
+                <a href="#" onclick="event.preventDefault();openLegalInfo('privacy')" class="hg-accent-text hover:underline">
                   Политика конфиденциальности HYPERMES 
                 </a>
-                <a href="https://telegra.ph/Informaciya-o-vladelce-messendzhera-Hypermes-12-10" target="_blank" rel="noopener noreferrer" class="hg-accent-text hover:underline">
+                <a href="#" onclick="event.preventDefault();openLegalInfo('authors')" class="hg-accent-text hover:underline">
                   Информация о владельце мессенджера HYPERMES 
                 </a>
               </div>
@@ -14460,5 +14613,181 @@ function hgCanPostAs(c,u){return c.ownerId===u||(Array.isArray(c.admins)?c.admin
 .hg-post-poll-option{position:relative;display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;overflow:hidden;margin:6px 0;padding:10px 12px;border:1px solid rgba(150,150,150,.24);border-radius:12px;text-align:left;font-size:12px;font-weight:600}
 .hg-post-poll-option>span,.hg-post-poll-option>i{position:relative;z-index:1}.hg-post-poll-option>i{position:absolute;inset:0 auto 0 0;background:color-mix(in srgb,var(--hg-accent,#e2461f) 18%,transparent);pointer-events:none}.hg-post-poll-option.is-selected{border-color:var(--hg-accent,#e2461f)}
 .hg-post-poll-count{font-variant-numeric:tabular-nums;color:var(--md-on-surface-variant,#999)}.hg-post-poll-total{font-size:11px;color:var(--md-on-surface-variant,#999);margin-top:8px}
-</style></body>
+</style>
+<style id="hgNextPolish2026">
+/* Feed: remove the card lift/hover animation completely. */
+#feedPostsList>article,#feedPostsList .hgx-post{transition:none!important;transform:none!important}
+#feedPostsList>article:hover,#feedPostsList .hgx-post:hover{transform:none!important;box-shadow:none!important;filter:none!important}
+/* Remove the quick-reaction strip from the message popup; keep the useful action menu. */
+#msgContextMenu .hg-ctx-reacts,#msgContextMenu>.hg-ctx-sep:first-of-type{display:none!important}
+#msgContextMenu{min-width:224px}
+/* Keep profile picture perfectly round even if its source markup has a square image. */
+#rightInfoContent .relative.inline-block>div,
+#rightInfoContent .relative.inline-block>div img,
+#rightInfoContent .relative.inline-block img{border-radius:50%!important;aspect-ratio:1/1!important;object-fit:cover!important;overflow:hidden!important}
+/* Admin panel entry points are intentionally removed from the interface for every role. */
+#btnHeaderAdmin,#drawerBtnAdmin,button[onclick*="openAdminModal"],a[onclick*="openAdminModal"]{display:none!important;visibility:hidden!important;pointer-events:none!important}
+/* Grouped settings navigation. */
+#settingsTabs{display:flex!important;flex-direction:column!important;gap:12px!important;overflow-y:auto!important;overflow-x:hidden!important}
+#settingsTabs .hg-settings-group{display:flex;flex-direction:column;gap:4px;padding:0 0 10px;border-bottom:1px solid var(--md-olv,rgba(127,127,127,.2))}
+#settingsTabs .hg-settings-group:last-child{border-bottom:0;padding-bottom:0}
+#settingsTabs .hg-settings-group-title{padding:5px 12px 3px;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--md-ol,#999);opacity:.9}
+#settingsTabs .hg-settings-group>button{width:100%!important;justify-content:flex-start!important;white-space:normal!important}
+@media(max-width:639px){#settingsTabs{max-height:34dvh!important;display:grid!important;grid-template-columns:1fr 1fr!important;align-content:start!important;gap:8px!important}#settingsTabs .hg-settings-group{display:contents}#settingsTabs .hg-settings-group-title{grid-column:1/-1;padding:8px 4px 0}#settingsTabs .hg-settings-group>button{min-width:0!important}}
+
+/* Material You: individual comments */
+#hgPostCommentsModal .hgx-thread-list{gap:16px!important;padding:20px 22px!important}
+#hgPostCommentsModal .hgx-thread-row{align-items:flex-start!important;gap:12px!important}
+#hgPostCommentsModal .hgx-thread-row>img,#hgPostCommentsModal .hgx-thread-row .hg-avatar,#hgPostCommentsModal .hgx-thread-row [class*="avatar"]{width:38px!important;height:38px!important;min-width:38px!important;border-radius:50%!important;object-fit:cover!important;overflow:hidden!important}
+#hgPostCommentsModal .hgx-thread-bubble{padding:12px 15px!important;border:1px solid color-mix(in srgb,var(--md-outline-variant,#777) 48%,transparent)!important;border-radius:20px 20px 20px 7px!important;background:var(--md-surface-container-high,#29262f)!important;box-shadow:0 1px 2px rgba(0,0,0,.10)!important}
+#hgPostCommentsModal .hgx-thread-meta{gap:8px!important;margin-bottom:7px!important;font-size:11px!important}
+#hgPostCommentsModal .hgx-thread-name{font-size:13px!important;font-weight:650!important;color:var(--md-primary,#d0bcff)!important}
+#hgPostCommentsModal .hgx-thread-text{font-size:14px!important;line-height:1.55!important;color:var(--md-on-surface,#e6e0e9)!important;letter-spacing:.005em!important}
+#hgPostCommentsModal .hgx-thread-delete{width:28px!important;height:28px!important;opacity:.5!important}
+#hgPostCommentsModal .hgx-thread-delete:hover{opacity:1!important}
+@media(max-width:640px){#hgPostCommentsModal .hgx-thread-list{padding:16px 13px!important;gap:13px!important}#hgPostCommentsModal .hgx-thread-bubble{padding:11px 13px!important}#hgPostCommentsModal .hgx-thread-row{gap:9px!important}}
+</style>
+
+
+<script id="hgNextPolish2026JS">
+(()=>{
+  const $=(s,r=document)=>r.querySelector(s);
+  const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+  const hideAdminEntries=()=>{
+    ['#btnHeaderAdmin','#drawerBtnAdmin'].forEach(sel=>{$$(sel).forEach(el=>{el.hidden=true;el.style.display='none';el.setAttribute('aria-hidden','true')})});
+    $$('button,a').forEach(el=>{if((el.textContent||'').replace(/\s+/g,' ').trim()==='Админ-панель'){el.hidden=true;el.style.display='none';el.setAttribute('aria-hidden','true')}});
+  };
+  const groupSettings=()=>{
+    const nav=$('#settingsTabs'); if(!nav)return;
+    const buttons=$$('button',nav).filter(b=>/setSettingsTab\(/.test(b.getAttribute('onclick')||''));
+    if(!buttons.length||nav.dataset.hgGrouped==='1')return;
+    const groups=[
+      ['АККАУНТ',['profile']],
+      ['ИНТЕРФЕЙС',['appearance','chats']],
+      ['УВЕДОМЛЕНИЯ И БЕЗОПАСНОСТЬ',['notifications','privacy']],
+      ['ХРАНИЛИЩЕ',['data']]
+    ];
+    const byId=new Map(buttons.map(b=>{const m=(b.getAttribute('onclick')||'').match(/setSettingsTab\('([^']+)'\)/);return [m&&m[1],b]}));
+    nav.dataset.hgGrouped='1';
+    nav.replaceChildren();
+    groups.forEach(([title,ids])=>{
+      const members=ids.map(id=>byId.get(id)).filter(Boolean); if(!members.length)return;
+      const section=document.createElement('section');section.className='hg-settings-group';
+      const heading=document.createElement('div');heading.className='hg-settings-group-title';heading.textContent=title;section.appendChild(heading);
+      members.forEach(b=>section.appendChild(b));nav.appendChild(section);
+    });
+    buttons.filter(b=>!b.parentElement||!b.parentElement.classList.contains('hg-settings-group')).forEach(b=>nav.appendChild(b));
+  };
+  const observeSettings=()=>{
+    const nav=$('#settingsTabs');if(!nav||nav.__hgGroupObserver)return;
+    const mo=new MutationObserver(()=>{if(!nav.querySelector('.hg-settings-group')){nav.dataset.hgGrouped='';groupSettings()}});
+    mo.observe(nav,{childList:true});nav.__hgGroupObserver=mo;
+  };
+  const ensureFeedForPostLink=()=>{
+    let id='';try{id=new URLSearchParams(location.search).get('post')||''}catch(e){}
+    if(!id)return;
+    if(typeof window.openFeedView==='function')window.openFeedView();
+  };
+  const patchCloseProfile=()=>{
+    if(typeof window.closeInfoPanel!=='function'||window.closeInfoPanel.__hgReturnPatched)return;
+    const original=window.closeInfoPanel;
+    const wrapped=function(){
+      const wasProfile=!!(location.pathname.match(/^\/@[^/]+\/?$/));
+      const result=original.apply(this,arguments);
+      if(wasProfile){
+        try{history.replaceState({},'', '/')}catch(e){}
+        try{if(typeof window.openFeedView==='function')window.openFeedView()}catch(e){}
+      }
+      return result;
+    };
+    wrapped.__hgReturnPatched=true;window.closeInfoPanel=wrapped;
+  };
+  const init=()=>{
+    hideAdminEntries();groupSettings();observeSettings();patchCloseProfile();
+    ensureFeedForPostLink();
+    const settingsModal=$('#settingsModal');
+    if(settingsModal&&!settingsModal.__hgObserve){
+      const mo=new MutationObserver(()=>{groupSettings();hideAdminEntries()});
+      mo.observe(settingsModal,{subtree:true,childList:true});settingsModal.__hgObserve=mo;
+    }
+    const bodyMo=new MutationObserver(()=>{hideAdminEntries();patchCloseProfile()});
+    bodyMo.observe(document.body,{subtree:true,childList:true});
+    setTimeout(()=>{groupSettings();hideAdminEntries();patchCloseProfile();ensureFeedForPostLink()},250);
+    setTimeout(()=>{groupSettings();hideAdminEntries();patchCloseProfile();ensureFeedForPostLink()},1000);
+  };
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+  // Re-open the feed when a deep-linked post becomes available after initial sync.
+  window.addEventListener('popstate',()=>setTimeout(ensureFeedForPostLink,0));
+})();
+</script>
+
+
+<style id="hg-comment-chat-style">
+#hgPostCommentsModal .hgx-thread-panel{width:min(760px,100%)!important;height:min(900px,92dvh)!important;border-radius:26px!important}
+#hgPostCommentsModal .hgx-thread-post{max-height:min(28dvh,260px)!important}
+#hgPostCommentsModal .hgx-thread-list{gap:17px!important;padding:20px 24px!important}
+#hgPostCommentsModal .hgx-thread-row{display:flex!important;align-items:flex-end!important;gap:10px!important}
+#hgPostCommentsModal .hgx-thread-row.is-own{flex-direction:row-reverse!important}
+#hgPostCommentsModal .hgx-thread-content{display:flex!important;flex-direction:column!important;align-items:flex-start!important;min-width:0!important;max-width:min(82%,560px)!important}
+#hgPostCommentsModal .hgx-thread-row.is-own .hgx-thread-content{align-items:flex-end!important}
+#hgPostCommentsModal .hgx-thread-bubble{width:fit-content!important;max-width:100%!important;padding:10px 14px!important;border:0!important;border-radius:18px 18px 18px 5px!important;background:var(--md-surface-container-high,#303039)!important;box-shadow:none!important}
+#hgPostCommentsModal .hgx-thread-row.is-own .hgx-thread-bubble{border-radius:18px 18px 5px 18px!important;background:color-mix(in srgb,var(--md-primary,#b7c4ff) 20%,var(--md-surface-container-high,#303039))!important}
+#hgPostCommentsModal .hgx-thread-meta{gap:8px!important;margin-bottom:4px!important}
+#hgPostCommentsModal .hgx-thread-name{font-size:12px!important;font-weight:700!important}
+#hgPostCommentsModal .hgx-thread-time{font-size:10px!important;opacity:.65!important}
+#hgPostCommentsModal .hgx-thread-text{font-size:14px!important;line-height:1.48!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important}
+#hgPostCommentsModal .hgx-thread-image{display:block!important;max-width:min(100%,360px)!important;max-height:340px!important;margin-top:8px!important;border-radius:14px!important;object-fit:contain!important;cursor:zoom-in!important}
+#hgPostCommentsModal .hgx-thread-actions{display:flex!important;align-items:center!important;gap:12px!important;padding:3px 7px 0!important;font-size:10px!important;color:var(--md-on-surface-variant,#aaa)!important}
+#hgPostCommentsModal .hgx-thread-like{display:inline-flex!important;align-items:center!important;gap:4px!important;padding:3px 6px!important;border:0!important;border-radius:999px!important;background:transparent!important;color:inherit!important;font-size:11px!important;cursor:pointer!important}
+#hgPostCommentsModal .hgx-thread-like svg{width:15px!important;height:15px!important}
+#hgPostCommentsModal .hgx-thread-like.is-liked{color:#f16b83!important}
+#hgPostCommentsModal .hgx-thread-like.is-liked svg{fill:currentColor!important}
+#hgPostCommentsModal .hgx-thread-delete{width:28px!important;height:28px!important;margin-left:auto!important;opacity:.55!important}
+#hgPostCommentsModal .hgx-thread-compose{gap:9px!important;align-items:flex-end!important}
+#hgPostCommentsModal .hgx-thread-compose-main{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;min-width:0!important;gap:6px!important}
+#hgPostCommentsModal .hgx-thread-compose-main>input{width:100%!important}
+#hgPostCommentsModal .hgx-thread-attach{display:flex!important;align-items:center!important;justify-content:center!important;width:44px!important;height:44px!important;flex:0 0 44px!important;border:0!important;border-radius:50%!important;background:var(--md-surface-container-high,#303039)!important;color:var(--md-on-surface,#eee)!important;cursor:pointer!important}
+#hgPostCommentsModal .hgx-thread-preview{position:relative;width:max-content;max-width:100%;padding:4px;border-radius:14px;background:var(--md-surface-container-high,#303039)}
+#hgPostCommentsModal .hgx-thread-preview img{display:block;max-width:110px;max-height:90px;object-fit:cover;border-radius:10px}
+#hgPostCommentsModal .hgx-thread-preview button{position:absolute;top:-7px;right:-7px;width:23px;height:23px;border:0;border-radius:50%;background:#34343b;color:white;display:grid;place-items:center}
+#hgPostCommentsModal .hgx-thread-empty{display:flex!important;flex-direction:column!important;align-items:center!important;gap:8px!important}
+#hgPostCommentsModal .hgx-thread-empty-icon{display:grid;place-items:center;width:54px;height:54px;border-radius:18px;background:var(--md-surface-container-high,#303039);color:var(--md-primary,#b7c4ff)}
+#hgPostCommentsModal .hgx-thread-empty strong{font-size:14px;color:var(--md-on-surface,#eee)}
+#hgPostCommentsModal .hgx-thread-empty span{font-size:12px}
+@media(max-width:640px){#hgPostCommentsModal .hgx-thread-panel{height:96dvh!important;max-height:96dvh!important;border-radius:24px 24px 0 0!important}#hgPostCommentsModal .hgx-thread-content{max-width:86%!important}#hgPostCommentsModal .hgx-thread-list{padding:16px 13px!important}}
+/* Polished three-dot post menu */
+.hgx-menu{min-width:238px!important;padding:7px!important;border-radius:20px!important;background:var(--md-surface-container,#24232b)!important;color:var(--md-on-surface,#f4f4f5)!important;border:1px solid var(--md-outline-variant,rgba(160,160,160,.2))!important;box-shadow:0 18px 55px rgba(0,0,0,.38)!important;backdrop-filter:blur(18px)!important;animation:hgThreadRise .14s ease-out both}
+.hgx-mi{min-height:44px!important;padding:10px 13px!important;border-radius:14px!important;font-size:13px!important;font-weight:600!important;gap:12px!important}
+.hgx-mi svg{width:18px!important;height:18px!important;opacity:.82}
+.hgx-mi:hover{background:var(--md-surface-container-high,#35343e)!important}
+.hgx-mi.hgx-dan{color:#ff7b83!important}
+</style>
+
+<script id="hg-inapp-legal-modal">
+(function(){
+  const sources={privacy:{title:'Политика конфиденциальности HYPERMES',url:'https://telegra.ph/Politika-Konficialnosti-Hypermes-12-10'},authors:{title:'Информация об авторах HYPERMES',url:'https://telegra.ph/Informaciya-o-vladelce-messendzhera-Hypermes-12-10'}};
+  window.openLegalInfo=function(kind){
+    const item=sources[kind];if(!item)return;
+    document.getElementById('hgLegalInfoModal')?.remove();
+    const root=document.createElement('div');root.id='hgLegalInfoModal';
+    root.innerHTML=`<div class="hg-legal-backdrop" onclick="if(event.target===this)closeLegalInfo()"><section class="hg-legal-panel" role="dialog" aria-modal="true" aria-label="${item.title}"><header><div><strong>${item.title}</strong><span>Информация HYPERMES</span></div><button type="button" onclick="closeLegalInfo()" aria-label="Закрыть">×</button></header><iframe src="${item.url}" title="${item.title}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="hg-legal-fallback">Если документ не отображается, <a href="${item.url}" target="_blank" rel="noopener noreferrer">откройте его в новой вкладке</a>.</div></section></div>`;
+    document.body.appendChild(root);document.body.classList.add('hg-legal-open');
+    root.querySelector('iframe').addEventListener('error',()=>root.classList.add('hg-legal-error'));
+  };
+  window.closeLegalInfo=function(){document.getElementById('hgLegalInfoModal')?.remove();document.body.classList.remove('hg-legal-open')};
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')window.closeLegalInfo?.()});
+})();
+</script>
+<style id="hg-inapp-legal-css">
+#hgLegalInfoModal{position:fixed;inset:0;z-index:2147483600}
+#hgLegalInfoModal .hg-legal-backdrop{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.62);backdrop-filter:blur(8px)}
+#hgLegalInfoModal .hg-legal-panel{display:flex;flex-direction:column;width:min(820px,100%);height:min(820px,90dvh);overflow:hidden;border:1px solid var(--md-outline-variant,rgba(150,150,150,.25));border-radius:26px;background:var(--md-surface-container,#24232b);color:var(--md-on-surface,#f4f4f5);box-shadow:0 24px 80px rgba(0,0,0,.45)}
+#hgLegalInfoModal header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 20px;border-bottom:1px solid var(--md-outline-variant,rgba(150,150,150,.2))}
+#hgLegalInfoModal header>div{display:flex;flex-direction:column;gap:3px}#hgLegalInfoModal header strong{font-size:16px}#hgLegalInfoModal header span{font-size:11px;opacity:.65}
+#hgLegalInfoModal header button{width:38px;height:38px;border:0;border-radius:50%;background:var(--md-surface-container-high,#393842);color:inherit;font-size:25px;cursor:pointer}
+#hgLegalInfoModal iframe{flex:1;width:100%;min-height:0;border:0;background:#fff}
+#hgLegalInfoModal .hg-legal-fallback{padding:9px 16px;font-size:11px;opacity:.7}#hgLegalInfoModal a{color:var(--md-primary,#b7c4ff);text-decoration:underline}
+@media(max-width:640px){#hgLegalInfoModal .hg-legal-backdrop{padding:0;align-items:flex-end}#hgLegalInfoModal .hg-legal-panel{width:100%;height:94dvh;border-radius:24px 24px 0 0}}
+</style>
+</body>
 </html>

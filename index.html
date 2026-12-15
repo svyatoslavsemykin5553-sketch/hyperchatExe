@@ -666,9 +666,9 @@ div:has(>.hg-actions){flex-wrap:wrap;gap:8px}
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16l-6.2 7.3v5.4l-3.6 2v-7.4z"/></svg>
               <span id="feedFilterActiveDot" class="hidden w-2 h-2 rounded-full hg-accent-bg absolute -top-0.5 -right-0.5"></span>
             </button>
-            <div class="flex items-center gap-1">
-              <button onclick="setFeedFilter('all')" id="feedTabAll" class="px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold hg-accent-bg text-white transition">Все</button>
-              <button onclick="setFeedFilter('mine')" id="feedTabMine" class="px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-500 dark:text-[#8d887c] hover:bg-slate-100 dark:hover:bg-[#2a2724] transition">Мои</button>
+            <div class="flex items-center gap-1 flex-shrink-0">
+              <button onclick="setFeedFilter('all')" id="feedTabAll" class="px-3.5 py-2 rounded-full text-xs font-semibold hg-accent-bg text-white transition">Для вас</button>
+              <button onclick="setFeedFilter('mine')" id="feedTabMine" class="px-3.5 py-2 rounded-full text-xs font-semibold text-slate-500 dark:text-[#8d887c] hover:bg-slate-100 dark:hover:bg-[#2a2724] transition">Мои</button>
             </div>
           </div>
         </header>
@@ -706,6 +706,7 @@ div:has(>.hg-actions){flex-wrap:wrap;gap:8px}
                         <svg class="w-4 h-4 hg-accent-text" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2zM8.5 9.5a1.2 1.2 0 100 .01M3 17l5-5 4 4 3-3 6 6"/></svg>
                         <span>Фото</span>
                       </button>
+                      <button type="button" onclick="createFeedPoll()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-[#2b2d31] hover:bg-slate-200 dark:hover:bg-[#383a40] text-xs font-semibold transition">Опрос</button>
                       <span id="feedCharCounter" class="text-[11px] text-slate-400">0 / 500</span>
                     </div>
                     <button type="button" onclick="publishFeedPost()" class="px-5 py-2 rounded-xl hg-accent-bg text-white text-xs font-bold transition active:translate-y-px">
@@ -5129,6 +5130,8 @@ document.addEventListener('DOMContentLoaded',()=>['settingsTabs','settingsBody',
 
     function renderIfLoggedIn() {
       if (!currentUserId || !usersMap[currentUserId]) return;
+        hgResolvePublicProfileRoute();
+        hgSyncAdminVisibility();
       renderUserHeader();
       renderChatList();
       if (isFeedOpen) renderFeedView();
@@ -5704,7 +5707,7 @@ document.addEventListener('DOMContentLoaded',()=>['settingsTabs','settingsBody',
       }
       const inp = document.getElementById('feedPostInput');
       const text = (inp?.value || '').trim();
-      if (!text && !feedPendingImage) {
+      if (!text && !feedPendingImage && !window.__hgPendingFeedPoll) {
         showToast('Напишите текст или добавьте фото', 'error');
         return;
       }
@@ -5728,6 +5731,7 @@ document.addEventListener('DOMContentLoaded',()=>['settingsTabs','settingsBody',
         imageUrl: feedPendingImage || '',
         likes: [],
         comments: [],
+        ...(window.__hgPendingFeedPoll ? { poll: window.__hgPendingFeedPoll } : {}),
         timestamp: Date.now()
       };
       if (inp) inp.value = '';
@@ -5735,6 +5739,8 @@ document.addEventListener('DOMContentLoaded',()=>['settingsTabs','settingsBody',
       if (tagsInp) tagsInp.value = '';
       updateFeedCharCount();
       clearFeedPostImage();
+      window.__hgPendingFeedPoll = null;
+      document.getElementById('hgFeedPollPending')?.remove();
       await dbSet('hg_posts', id, postObj);
       playSound('send');
       showToast('Пост опубликован!', 'success');
@@ -5799,6 +5805,28 @@ document.addEventListener('DOMContentLoaded',()=>['settingsTabs','settingsBody',
       showToast('Пост удалён');
     };
 
+    window.createFeedPoll = function() {
+      const question = (window.prompt('Вопрос для опроса:') || '').trim();
+      if (!question) return;
+      const raw = window.prompt('Варианты ответа через точку с запятой (от 2 до 6):', 'Да;Нет');
+      if (raw === null) return;
+      const options = [...new Set(raw.split(';').map(x => x.trim()).filter(Boolean))].slice(0, 6);
+      if (options.length < 2) { showToast('Добавьте минимум два варианта', 'error'); return; }
+      const input = document.getElementById('feedPostInput');
+      input?.focus();
+      window.__hgPendingFeedPoll = { question: question.slice(0, 180), options: options.map(x => x.slice(0, 90)), votes: {} };
+      const state = document.getElementById('hgFeedPollPending');
+      if (state) state.textContent = 'Опрос готов: ' + question;
+      else if (input) { const n=document.createElement('div'); n.id='hgFeedPollPending'; n.className='text-xs hg-accent-text font-semibold'; n.textContent='Опрос готов: '+question; input.after(n); }
+      showToast('Опрос будет добавлен к публикации', 'success');
+    };
+    window.voteFeedPoll = async function(postId, optionIndex) {
+      const post = postsList.find(p => p.id === postId);
+      if (!post || !currentUserId || !post.poll || !Array.isArray(post.poll.options) || optionIndex < 0 || optionIndex >= post.poll.options.length) return;
+      const poll = { ...post.poll, votes: { ...(post.poll.votes || {}), [currentUserId]: optionIndex } };
+      await dbUpdate('hg_posts', postId, { poll });
+    };
+
     window.onFeedSearchInput = function(val) {
       window.__hgFeedSearchQuery = val || '';
       renderFeedView();
@@ -5835,9 +5863,253 @@ document.addEventListener('DOMContentLoaded',()=>['settingsTabs','settingsBody',
       return new Date(ts).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }) + ' • ' + formatTime(ts);
     }
 
-    function renderFeedView() {
+        /* ===== HG FEED V2: новая карточка поста, просмотры, «Поделиться», жалобы ===== */
+    const HG_SITE_BASE = 'https://hypermes.space';
+    const hgSvg = {
+      like: '<path d="M12 20.4s-8-4.7-8-10.6A4.6 4.6 0 0112 7.5a4.6 4.6 0 018 2.3c0 5.9-8 10.6-8 10.6z"/>',
+      comment: '<path d="M5 5h14a2 2 0 012 2v8a2 2 0 01-2 2h-7l-4 3.5V17H5a2 2 0 01-2-2V7a2 2 0 012-2z"/>',
+      share: '<path d="M12 3v12M7.5 7.5L12 3l4.5 4.5M5 13v5a2 2 0 002 2h10a2 2 0 002-2v-5"/>',
+      eye: '<path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/>',
+      more: '<circle cx="5" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="19" cy="12" r="1.3" fill="currentColor"/>',
+      flag: '<path d="M5 21V4M5 4h11l-1.6 3.5L16 11H5"/>',
+      trash: '<path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.8 12.5a1 1 0 00.9.9h7.6a1 1 0 00.9-.9L17.5 7M10 11v6M14 11v6"/>',
+      pin: '<path d="M9 4h6l-1 6 3 3H7l3-3-1-6zM12 13v7"/>',
+      user: '<circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.5-5.4 7-5.4s6.2 1.8 7 5.4"/>',
+      send: '<path d="M4 12l16-8-6 16-2.5-6.5L4 12z"/>',
+      close: '<path d="M6 6l12 12M18 6L6 18"/>'
+    };
+    function hgIco(name, cls) {
+      return `<svg class="${cls || 'w-[18px] h-[18px]'}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">${hgSvg[name] || ''}</svg>`;
+    }
+    function hgCompactNum(n) {
+      n = Number(n) || 0;
+      if (n >= 1e6) return (n / 1e6).toFixed(n >= 1e7 ? 0 : 1).replace('.0', '') + 'M';
+      if (n >= 1e3) return (n / 1e3).toFixed(n >= 1e4 ? 0 : 1).replace('.0', '') + 'K';
+      return String(n);
+    }
+
+    function hgPostCardHtml(post, author) {
+      const likes = Array.isArray(post.likes) ? post.likes : [];
+      const isLiked = likes.includes(currentUserId);
+      const comments = Array.isArray(post.comments) ? post.comments : [];
+      const commentsExpanded = openCommentsPosts.has(post.id);
+      const views = Array.isArray(post.views) ? post.views.length : 0;
+      const longText = String(post.text || '').length > 260 || String(post.text || '').split('\n').length > 6;
+      const topics = (post.topic || (Array.isArray(post.hashtags) && post.hashtags.length)) ? `
+        <div class="hgx-tags">
+          ${post.topic ? `<span data-v="${escapeHtml(post.topic)}" onclick="${window.HGFeed ? 'window.HGFeed.pickTopic(this.dataset.v)' : 'window.setFeedSearchFilter && window.setFeedSearchFilter(this.dataset.v)'}" class="hgx-topic">${escapeHtml(post.topic)}</span>` : ''}
+          ${(Array.isArray(post.hashtags) ? post.hashtags : []).map(tag => `<span data-v="${escapeHtml(tag)}" onclick="${window.HGFeed ? 'window.HGFeed.pickTag(this.dataset.v)' : 'window.setFeedSearchFilter && window.setFeedSearchFilter(\'#\'+this.dataset.v)'}" class="hgx-tag">#${escapeHtml(tag)}</span>`).join('')}
+        </div>` : '';
+
+      const commentsHtml = !commentsExpanded ? '' : `
+        <div class="hgx-cm">
+          ${comments.length ? comments.map(c => {
+            const cAuthor = usersMap[c.authorId] || { id: c.authorId, displayName: 'Пользователь', initials: '?', avatarColor: 'bg-slate-600', badges: {} };
+            const canDelCmt = c.authorId === currentUserId || post.authorId === currentUserId || isAdmin();
+            return `
+              <div class="hgx-cm-row">
+                ${avatarBoxHtml(cAuthor, 'w-8 h-8 rounded-full text-[10px] cursor-pointer flex-shrink-0', `onclick="openUserProfile('${cAuthor.id}')"`)}
+                <div class="hgx-main">
+                  <div class="hgx-head">
+                    <span class="hgx-name" style="font-size:13.5px" onclick="openUserProfile('${cAuthor.id}')"><span class="truncate">${escapeHtml(cAuthor.displayName)}</span>${renderBadges(cAuthor.badges, true)}</span>
+                    <span class="hgx-time">${formatPostRelativeTime(c.timestamp)}</span>
+                    ${canDelCmt ? `<button type="button" class="hgx-more" style="width:26px;height:26px" title="Удалить комментарий" onclick="deletePostComment('${post.id}','${c.id}')">${hgIco('trash', 'w-4 h-4')}</button>` : ''}
+                  </div>
+                  <div class="hgx-ctext">${formatMessageBodyHtml(c.text)}</div>
+                </div>
+              </div>`;
+          }).join('') : `<div class="hgx-muted" style="font-size:12.5px;padding:4px 0">Комментариев пока нет. Напишите первый!</div>`}
+          <div class="hgx-cm-in">
+            <input id="commentInput_${post.id}" type="text" maxlength="250" onkeydown="if(event.key==='Enter'){event.preventDefault();submitPostComment('${post.id}');}" placeholder="Написать комментарий..." />
+            <button type="button" title="Отправить" onclick="submitPostComment('${post.id}')">${hgIco('send', 'w-[18px] h-[18px]')}</button>
+          </div>
+        </div>`;
+
+      return `
+        <article class="hgx-post msg-animate" data-post-id="${post.id}">
+          <div class="hgx-row">
+            <div onclick="openUserProfile('${author.id}')" style="cursor:pointer;flex-shrink:0">${avatarBoxHtml(author, 'w-11 h-11 rounded-full text-xs')}</div>
+            <div class="hgx-main">
+              <div class="hgx-head">
+                <span class="hgx-name" title="${escapeHtml(author.username || '')}" onclick="openUserProfile('${author.id}')"><span class="truncate">${hgNameHtml(author)}</span>${renderBadges(author.badges, true)}${author.customTitle ? `<span class="hgx-chip">${escapeHtml(author.customTitle)}</span>` : ''}</span>
+                <span class="hgx-time">${formatPostRelativeTime(post.timestamp)}</span>
+                ${post.pinned ? `<span class="hgx-chip">Закреплено</span>` : ''}
+                <button type="button" class="hgx-more" title="Ещё" onclick="hgPostMenu('${post.id}', this, event)">${hgIco('more', 'w-5 h-5')}</button>
+              </div>
+              ${topics}
+              ${post.text ? `<div class="hg-ptext hgx-text" ${longText ? 'data-long' : ''}>${formatMessageBodyHtml(post.text)}</div>` : ''}
+              ${post.imageUrl ? `<img class="hgx-img" src="${escapeHtml(post.imageUrl)}" alt="" loading="lazy" decoding="async" onclick="openFeedPostMedia('${post.id}')" />` : ''}
+              ${post.poll && Array.isArray(post.poll.options) ? `<div class="hg-post-poll"><div class="hg-post-poll-q">${escapeHtml(post.poll.question || 'Опрос')}</div>${post.poll.options.map((opt, oi) => { const votes = post.poll.votes || {}; const total = Object.keys(votes).length; const count = Object.values(votes).filter(v => Number(v) === oi).length; const selected = String(votes[currentUserId]) === String(oi); return `<button type="button" class="hg-post-poll-option ${selected ? 'is-selected' : ''}" onclick="voteFeedPoll('${post.id}',${oi})"><span>${escapeHtml(opt)}</span><span class="hg-post-poll-count">${total ? Math.round(count / total * 100) : 0}% · ${count}</span><i style="width:${total ? count / total * 100 : 0}%"></i></button>`; }).join('')}<div class="hg-post-poll-total">${Object.keys(post.poll.votes || {}).length} голосов</div></div>` : ''}
+              <div class="hgx-act">
+                <button type="button" data-like-post="${post.id}" onclick="togglePostLike('${post.id}', this)" class="hgx-btn hg-like-btn relative ${isLiked ? 'is-liked text-rose-500' : ''}" title="Нравится">
+                  <svg class="hg-like-heart w-[18px] h-[18px]" fill="${isLiked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">${hgSvg.like}</svg>
+                  <span class="hg-like-count tabular-nums">${likes.length}</span>
+                </button>
+                <button type="button" onclick="togglePostComments('${post.id}')" class="hgx-btn ${commentsExpanded ? 'hg-accent-text' : ''}" title="Комментарии">
+                  ${hgIco('comment')}<span class="tabular-nums">${comments.length}</span>
+                </button>
+                <button type="button" onclick="shareFeedPost('${post.id}')" class="hgx-btn" title="Поделиться">${hgIco('share')}</button>
+                <span class="hgx-views" title="Просмотры">${hgIco('eye', 'w-[17px] h-[17px]')}<span class="tabular-nums">${hgCompactNum(views)}</span></span>
+              </div>
+              ${commentsHtml}
+            </div>
+          </div>
+        </article>`;
+    }
+
+    /* ---- просмотры: пост засчитывается, когда его видно ≥50% хотя бы 1.2 сек ---- */
+    const hgSeenPosts = new Set();
+    let hgViewIO = null;
+    let hgViewChain = Promise.resolve();
+    function hgCountView(id) {
+      if (hgSeenPosts.has(id) || document.hidden || !currentUserId) return;
+      const p = postsList.find(x => x.id === id);
+      if (!p) return;
+      hgSeenPosts.add(id);
+      if ((Array.isArray(p.views) ? p.views : []).includes(currentUserId)) return;
+      hgViewChain = hgViewChain.then(() => {
+        const cur = postsList.find(x => x.id === id);
+        if (!cur) return;
+        const v = Array.isArray(cur.views) ? cur.views : [];
+        if (v.includes(currentUserId)) return;
+        return dbUpdate('hg_posts', id, { views: [...v, currentUserId] });
+      }).catch(() => hgSeenPosts.delete(id));
+    }
+    function hgObservePostViews() {
+      if (!('IntersectionObserver' in window)) return;
+      if (!hgViewIO) {
+        hgViewIO = new IntersectionObserver(entries => {
+          entries.forEach(en => {
+            const el = en.target;
+            if (en.isIntersecting && en.intersectionRatio >= 0.5) {
+              if (!el.__hgT) el.__hgT = setTimeout(() => { el.__hgT = 0; hgCountView(el.dataset.postId); }, 1200);
+            } else if (el.__hgT) { clearTimeout(el.__hgT); el.__hgT = 0; }
+          });
+        }, { threshold: [0, 0.5] });
+      }
+      document.querySelectorAll('#feedPostsList article[data-post-id]').forEach(el => {
+        if (el.__hgObs) return;
+        el.__hgObs = 1;
+        hgViewIO.observe(el);
+      });
+    }
+
+    /* ---- «Поделиться» ---- */
+    window.shareFeedPost = async function(postId) {
+      const post = postsList.find(p => p.id === postId);
+      if (!post) return;
+      const ch = post.channelId && chatsMap[post.channelId];
+      const name = (ch && hgCanPostAs(ch, post.authorId) ? ch.title : usersMap[post.authorId]?.displayName) || 'Hyperchat';
+      const snippet = String(post.text || '').replace(/\s+/g, ' ').trim().slice(0, 140);
+      const url = `${HG_SITE_BASE}/?post=${encodeURIComponent(postId)}`;
+      const text = `${name} в Hyperchat${snippet ? ': «' + snippet + (String(post.text).length > 140 ? '…' : '') + '»' : ''}`;
+      try {
+        if (navigator.share) { await navigator.share({ title: 'Hyperchat', text, url }); return; }
+      } catch (e) { if (e && e.name === 'AbortError') return; }
+      try { await navigator.clipboard.writeText(`${text}\n${url}`); showToast('Ссылка на пост скопирована', 'success'); }
+      catch (e) { showToast(url); }
+    };
+
+    /* ---- меню поста ---- */
+    function hgCloseMenus() { document.querySelectorAll('.hgx-menu').forEach(m => m.remove()); }
+    document.addEventListener('click', e => { if (!e.target.closest('.hgx-menu') && !e.target.closest('.hgx-more')) hgCloseMenus(); }, true);
+    window.addEventListener('scroll', hgCloseMenus, true);
+
+    window.hgPostMenu = function(postId, btn, ev) {
+      if (ev) ev.stopPropagation();
+      const had = document.querySelector('.hgx-menu[data-for="' + postId + '"]');
+      hgCloseMenus();
+      if (had) return;
+      const post = postsList.find(p => p.id === postId);
+      if (!post) return;
+      const ch = post.channelId && chatsMap[post.channelId];
+      const asChannel = !!(ch && hgCanPostAs(ch, post.authorId));
+      const mine = post.authorId === currentUserId;
+      const items = [];
+      items.push(['share', 'Поделиться', `shareFeedPost('${postId}')`, '']);
+      if ((mine || isAdmin()) && typeof window.togglePinFeedPost === 'function') items.push(['pin', post.pinned ? 'Открепить' : 'Закрепить', `togglePinFeedPost('${postId}')`, '']);
+      if (!mine) {
+        items.push(['flag', 'Пожаловаться на пост', `hgOpenReport('post','${postId}','${postId}')`, 'hgx-dan']);
+        if (asChannel) items.push(['flag', 'Пожаловаться на канал', `hgOpenReport('${ch.type === 'group' ? 'group' : 'channel'}','${ch.id}','${postId}')`, 'hgx-dan']);
+        else items.push(['user', 'Пожаловаться на автора', `hgOpenReport('user','${post.authorId}','${postId}')`, 'hgx-dan']);
+      }
+      if (mine || isAdmin()) items.push(['trash', 'Удалить пост', `deleteFeedPost('${postId}')`, 'hgx-dan']);
+      const m = document.createElement('div');
+      m.className = 'hgx-menu';
+      m.dataset.for = postId;
+      m.innerHTML = items.map(([ic, label, fn, cls]) => `<button type="button" class="hgx-mi ${cls}" onclick="hgCloseMenus();${fn}">${hgIco(ic, 'w-[18px] h-[18px]')}<span>${label}</span></button>`).join('');
+      document.body.appendChild(m);
+      const r = btn.getBoundingClientRect();
+      const mw = m.offsetWidth, mh = m.offsetHeight;
+      let left = Math.min(Math.max(8, r.right - mw), window.innerWidth - mw - 8);
+      let top = r.bottom + 4;
+      if (top + mh > window.innerHeight - 8) top = Math.max(8, r.top - mh - 4);
+      m.style.left = left + 'px';
+      m.style.top = top + 'px';
+    };
+
+    /* ---- жалобы ---- */
+    const HG_REPORT_REASONS = [
+      ['spam', 'Спам или реклама'],
+      ['abuse', 'Оскорбления, травля'],
+      ['violence', 'Насилие или угрозы'],
+      ['adult', 'Контент 18+'],
+      ['scam', 'Мошенничество'],
+      ['illegal', 'Незаконный контент'],
+      ['other', 'Другое']
+    ];
+    window.hgOpenReport = function(kind, target, postId) {
+      hgCloseMenus();
+      document.getElementById('hgxReport')?.remove();
+      const titles = { post: 'Пожаловаться на пост', user: 'Пожаловаться на пользователя', channel: 'Пожаловаться на канал', group: 'Пожаловаться на группу' };
+      const ov = document.createElement('div');
+      ov.id = 'hgxReport';
+      ov.className = 'hgx-ov';
+      ov.innerHTML = `
+        <div class="hgx-sheet" role="dialog" aria-modal="true">
+          <div class="hgx-sheet-h"><b>${titles[kind] || 'Пожаловаться'}</b><button type="button" class="hgx-more" onclick="document.getElementById('hgxReport').remove()">${hgIco('close', 'w-5 h-5')}</button></div>
+          <div class="hgx-muted" style="font-size:12.5px;margin:2px 0 8px">Выберите причину. Жалоба уйдёт модераторам, автор её не увидит.</div>
+          <div class="hgx-reasons">
+            ${HG_REPORT_REASONS.map(([k, l], i) => `<label class="hgx-reason"><input type="radio" name="hgxReason" value="${k}" ${i === 0 ? 'checked' : ''}><span>${l}</span></label>`).join('')}
+          </div>
+          <textarea id="hgxReportNote" maxlength="400" rows="2" placeholder="Комментарий (необязательно)"></textarea>
+          <div class="hgx-sheet-f">
+            <button type="button" class="hgx-sec" onclick="document.getElementById('hgxReport').remove()">Отмена</button>
+            <button type="button" class="hgx-pri" id="hgxReportSend">Отправить</button>
+          </div>
+        </div>`;
+      ov.addEventListener('mousedown', e => { if (e.target === ov) ov.remove(); });
+      document.body.appendChild(ov);
+      document.getElementById('hgxReportSend').onclick = async function() {
+        const reason = (ov.querySelector('input[name="hgxReason"]:checked') || {}).value || 'other';
+        const note = (document.getElementById('hgxReportNote').value || '').trim();
+        this.disabled = true;
+        try {
+          if (typeof useCloud === 'undefined' || useCloud) await (typeof apiWrite === 'function' ? apiWrite : apiRequest)({ action: 'report_submit', kind, target, postId: postId || '', reason, note });
+          ov.remove();
+          showToast('Жалоба отправлена. Спасибо!', 'success');
+        } catch (e) {
+          this.disabled = false;
+          showToast(String((e && e.message) || 'Не удалось отправить жалобу'), 'error');
+        }
+      };
+    };
+    window.hgCloseMenus = hgCloseMenus;
+    /* ===== /HG FEED V2 ===== */
+
+function hgSyncAdminVisibility() {
+      const allowed = isAdmin();
+      document.querySelectorAll('button,a').forEach(el => {
+        const label = (el.textContent || '').replace(/\s+/g, ' ').trim();
+        if (label === 'Админ-панель' || el.id === 'btnHeaderAdmin') { el.hidden = !allowed; el.style.display = allowed ? '' : 'none'; }
+      });
+    }
+
+function renderFeedView() {
       const cur = getCurrentUser();
       if (!cur) return;
+      hgResolvePublicProfileRoute();
+      hgSyncAdminVisibility();
 
       applyAvatarEl(document.getElementById('feedComposerAvatar'), cur, 'w-10 h-10 rounded-full flex items-center justify-center font-bold text-white text-sm flex-shrink-0');
       const compName = document.getElementById('feedComposerName');
@@ -5845,7 +6117,7 @@ document.addEventListener('DOMContentLoaded',()=>['settingsTabs','settingsBody',
         compName.innerHTML = `<span class="truncate">${escapeHtml(cur.displayName)}</span>${renderBadges(cur.badges, true)}<span class="text-xs font-normal text-slate-400">${escapeHtml(cur.username)}</span>`;
       }
 
-      [['feedTabAll', 'all'], ['feedTabVerified', 'verified'], ['feedTabMine', 'mine']].forEach(([id, key]) => {
+      [['feedTabAll', 'all'], ['feedTabMine', 'mine']].forEach(([id, key]) => {
         const el = document.getElementById(id);
         if (!el) return;
         el.className = feedFilter === key
@@ -5931,109 +6203,10 @@ document.addEventListener('DOMContentLoaded',()=>['settingsTabs','settingsBody',
         const commentsExpanded = openCommentsPosts.has(post.id);
         const canDelete = post.authorId === currentUserId || isAdmin();
 
-        return `
-          <article class="rounded-2xl bg-white dark:bg-[#1e1f22] border border-slate-200 dark:border-[#2e2b28] overflow-hidden msg-animate">
-            <!-- Шапка поста -->
-            <div class="px-4 pt-3.5 pb-2.5 flex items-center justify-between gap-2">
-              <div onclick="openUserProfile('${author.id}')" class="flex items-center gap-2.5 min-w-0 cursor-pointer group">
-                ${avatarBoxHtml(author, 'w-10 h-10 rounded-full text-xs')}
-                <div class="min-w-0">
-                  <div class="flex items-center gap-1 flex-wrap">
-                    <span class="text-sm font-bold truncate group-hover:underline">${hgNameHtml(author)}</span>
-                    ${renderBadges(author.badges, true)}
-                    ${author.customTitle ? `<span class="text-[10px] px-1.5 py-0.2 rounded hg-accent-soft hg-accent-text font-semibold">${escapeHtml(author.customTitle)}</span>` : ''}
-                  </div>
-                  <div class="text-[11px] text-slate-500 dark:text-[#8d887c] truncate">
-                    ${escapeHtml(author.username)} • ${formatPostRelativeTime(post.timestamp)}
-                  </div>
-                </div>
-              </div>
-
-              ${canDelete ? `
-                <button onclick="deleteFeedPost('${post.id}')" title="Удалить пост" class="p-1.5 rounded-lg hover:bg-red-500/15 text-slate-400 hover:text-red-500 transition text-xs">
-                  <svg class="w-4 h-4 inline-block flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.8 12.5a1 1 0 00.9.9h7.6a1 1 0 00.9-.9L17.5 7M10 11v6M14 11v6"/></svg>
-                </button>
-              ` : ''}
-            </div>
-
-            <!-- Тема и хэштеги поста -->
-            ${(post.topic || (Array.isArray(post.hashtags) && post.hashtags.length)) ? `
-              <div class="px-4 pb-2 flex items-center gap-1.5 flex-wrap">
-                ${post.topic ? `<span data-v="${escapeHtml(post.topic)}" onclick="window.HGFeed && window.HGFeed.pickTopic(this.dataset.v)" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold hg-accent-soft hg-accent-text cursor-pointer hover:opacity-85 transition">${escapeHtml(post.topic)}</span>` : ''}
-                ${(Array.isArray(post.hashtags) ? post.hashtags : []).map(tag => `<span data-v="${escapeHtml(tag)}" onclick="window.HGFeed && window.HGFeed.pickTag(this.dataset.v)" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 dark:bg-[#2b2d31] text-sky-400 cursor-pointer hover:opacity-85 transition">#${escapeHtml(tag)}</span>`).join('')}
-              </div>
-            ` : ''}
-
-            <!-- Текст поста -->
-            ${post.text ? `
-              <div class="hg-ptext px-4 pb-3 text-sm leading-relaxed whitespace-pre-wrap break-words" ${String(post.text||'').length > 260 || String(post.text||'').split('\n').length > 6 ? 'data-long' : ''}>${formatMessageBodyHtml(post.text)}</div>
-            ` : ''}
-
-            <!-- Картинка поста (Instagram style) -->
-            ${post.imageUrl ? `
-              <div class="bg-black/30 border-y border-slate-200/70 dark:border-[#2b2d31]">
-                <img src="${escapeHtml(post.imageUrl)}" alt="" loading="lazy" onclick="openFeedPostMedia('${post.id}')" class="w-full max-h-[460px] object-contain mx-auto cursor-pointer hover:opacity-95 transition" />
-              </div>
-            ` : ''}
-
-            <!-- Панель действий (Лайк, Комментарии, Поделиться) -->
-            <div class="px-4 py-2.5 flex items-center gap-5 border-t border-slate-200/70 dark:border-[#2b2d31] text-xs font-semibold">
-              <button type="button" data-like-post="${post.id}" onclick="togglePostLike('${post.id}', this)" class="hg-like-btn relative flex items-center gap-1.5 px-2.5 py-1 rounded-full transition ${isLiked ? 'is-liked text-rose-500 bg-rose-500/10' : 'text-slate-500 dark:text-[#949ba4] hover:text-rose-500 hover:bg-rose-500/10'}">
-                <svg class="hg-like-heart w-4 h-4" fill="${isLiked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.4s-8-4.7-8-10.6A4.6 4.6 0 0112 7.5a4.6 4.6 0 018 2.3c0 5.9-8 10.6-8 10.6z"/></svg>
-                <span class="hg-like-count tabular-nums">${likes.length}</span>
-              </button>
-
-              <button onclick="togglePostComments('${post.id}')" class="flex items-center gap-1.5 transition ${commentsExpanded ? 'hg-accent-text' : 'text-slate-500 dark:text-[#949ba4] hover:text-slate-900 dark:hover:text-white'}">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14a2 2 0 012 2v8a2 2 0 01-2 2h-7l-4 3.5V17H5a2 2 0 01-2-2V7a2 2 0 012-2z"/></svg>
-                <span>${comments.length}</span>
-              </button>
-
-              <button onclick="shareFeedPost('${post.id}')" class="flex items-center gap-1.5 text-slate-500 dark:text-[#949ba4] hover:text-slate-900 dark:hover:text-white transition">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a2.6 2.6 0 100-5.2A2.6 2.6 0 0018 8zM6 14.6a2.6 2.6 0 100-5.2 2.6 2.6 0 000 5.2zM18 21.2a2.6 2.6 0 100-5.2 2.6 2.6 0 000 5.2zM8.3 10.9l7.4-4.2M8.3 13.1l7.4 4.2"/></svg>
-                <span>Поделиться</span>
-              </button>
-            </div>
-
-            <!-- Комментарии -->
-            ${commentsExpanded ? `
-              <div class="px-4 py-3 bg-slate-50/70 dark:bg-[#18191c] border-t border-slate-200/70 dark:border-[#2b2d31] space-y-2.5">
-                ${comments.length ? `
-                  <div class="space-y-2 max-h-60 overflow-y-auto custom-scroll pr-1">
-                    ${comments.map(c => {
-                      const cAuthor = usersMap[c.authorId] || { id: c.authorId, displayName: 'Пользователь', initials: '?', avatarColor: 'bg-slate-600', badges: {} };
-                      const canDelCmt = c.authorId === currentUserId || post.authorId === currentUserId || isAdmin();
-                      return `
-                        <div class="flex items-start gap-2 text-xs">
-                          ${avatarBoxHtml(cAuthor, 'w-7 h-7 rounded-full text-[10px] cursor-pointer mt-0.5', `onclick="openUserProfile('${cAuthor.id}')"`)}
-                          <div class="flex-1 min-w-0 p-2 rounded-xl bg-white dark:bg-[#232428]">
-                            <div class="flex items-center justify-between gap-1">
-                              <div onclick="openUserProfile('${cAuthor.id}')" class="font-bold flex items-center gap-1 cursor-pointer hover:underline truncate">
-                                <span class="truncate">${escapeHtml(cAuthor.displayName)}</span>
-                                ${renderBadges(cAuthor.badges, true)}
-                              </div>
-                              <div class="flex items-center gap-1.5 flex-shrink-0 text-[10px] text-slate-400">
-                                <span>${formatPostRelativeTime(c.timestamp)}</span>
-                                ${canDelCmt ? `<button onclick="deletePostComment('${post.id}','${c.id}')" class="text-red-400 hover:text-red-500"></button>` : ''}
-                              </div>
-                            </div>
-                            <div class="mt-0.5 whitespace-pre-wrap break-words">${formatMessageBodyHtml(c.text)}</div>
-                          </div>
-                        </div>
-                      `;
-                    }).join('')}
-                  </div>
-                ` : `<div class="text-[11px] text-slate-400">Комментариев пока нет. Напишите первый!</div>`}
-
-                <div class="flex items-center gap-2 pt-1">
-                  <input id="commentInput_${post.id}" type="text" maxlength="250" onkeydown="if(event.key==='Enter'){event.preventDefault();submitPostComment('${post.id}');}" placeholder="Написать комментарий..." class="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-[#111214] text-xs focus:outline-none" />
-                  <button onclick="submitPostComment('${post.id}')" class="px-3.5 py-2 rounded-xl hg-accent-bg text-white text-xs font-bold transition"></button>
-                </div>
-              </div>
-            ` : ''}
-          </article>
-        `;
+        return hgPostCardHtml(post, author);
       }).join('');
       setHtmlIfChanged(listEl, nextFeedHtml);
+      hgObservePostViews();
     }
 
     window.selectChat = function(chatId) {
@@ -7247,11 +7420,34 @@ window.__hgSeekVoice = function(e, msgId) {
       }
     };
 
-    window.openUserProfile = function(userId) {
-      if (!usersMap[userId]) return;
+    window.openUserProfile = function(userId, fromRoute = false) {
+      const profileUser = usersMap[userId];
+      if (!profileUser) return;
       infoTarget = { type: 'user', id: userId };
       showInfoPanel();
+      const handle = String(profileUser.username || '').replace(/^@/, '').trim();
+      if (!fromRoute && handle && /^[\p{L}\p{N}_.-]+$/u.test(handle)) {
+        try { history.pushState({ hgProfile: userId }, '', '/@' + encodeURIComponent(handle)); } catch (e) {}
+      }
     };
+    let __hgProfileRouteHandled = false;
+    function hgResolvePublicProfileRoute() {
+      const m = location.pathname.match(/^\/@([^/]+)(?:\/(channel|group)(?:\/([^/]+))?)?\/?$/);
+      if (!m || __hgProfileRouteHandled) return;
+      let handle = ''; try { handle = decodeURIComponent(m[1]).replace(/^@/, '').toLowerCase(); } catch (e) { return; }
+      const user = Object.values(usersMap).find(u => String(u.username || '').replace(/^@/, '').toLowerCase() === handle);
+      if (!user) return;
+      if (m[2]) {
+        const type = m[2] === 'channel' ? 'channel' : 'group';
+        const publicChats = Object.values(chatsMap).filter(c => c && c.isPublic && c.ownerId === user.id && c.type === type && (!m[3] || String(c.id) === decodeURIComponent(m[3])));
+        if (publicChats.length === 1) { __hgProfileRouteHandled = true; infoTarget = { type: 'chat', id: publicChats[0].id }; showInfoPanel(); }
+      } else { __hgProfileRouteHandled = true; window.openUserProfile(user.id, true); }
+    }
+    window.addEventListener('popstate', () => {
+      __hgProfileRouteHandled = false;
+      if (!/^\/@/.test(location.pathname)) { if (infoTarget?.type === 'user') window.closeInfoPanel(); }
+      else hgResolvePublicProfileRoute();
+    });
 
     function showInfoPanel() {
       const p = document.getElementById('rightInfoPanel');
@@ -9298,6 +9494,22 @@ function moveDrawer(){
   const acc=document.getElementById('androidAccountSwitcher');if(acc)more.appendChild(acc);
   nav.querySelectorAll('a,button').forEach(b=>{if(!b.querySelector('svg,span'))b.prepend(window.HGIcon(10)+'')});
   more.appendChild(nav);tabs.appendChild(more);
+  try{const links=[...nav.querySelectorAll('a[href]')];
+  if(links.length&&!document.getElementById('hgAboutBtn')){
+    const ab=document.createElement('button');ab.type='button';ab.id='hgAboutBtn';
+    const ic=links[links.length-1].querySelector('svg');if(ic)ab.appendChild(ic.cloneNode(true));
+    const sp=document.createElement('span');sp.textContent='О приложении';ab.appendChild(sp);
+    links[0].before(ab);links.forEach(l=>{l.style.display='none'});
+    ab.addEventListener('click',()=>{
+      document.getElementById('hgxAbout')?.remove();
+      const ov=document.createElement('div');ov.id='hgxAbout';ov.className='hgx-ov';
+      ov.innerHTML='<div class="hgx-sheet"><div class="hgx-sheet-h"><b>О приложении</b></div><div style="margin-top:10px;display:flex;flex-direction:column;gap:2px"></div></div>';
+      const box=ov.querySelector('div>div:last-child');
+      links.forEach(l=>{const a=document.createElement('a');a.className='hgx-mi';a.href=l.href;a.target='_blank';a.rel='noopener noreferrer';a.textContent=(l.textContent||'').trim();box.appendChild(a)});
+      ov.addEventListener('mousedown',e=>{if(e.target===ov)ov.remove()});document.body.appendChild(ov);
+    });
+  }}catch(e){}
+
   more.addEventListener('click',e=>{if(e.target.closest('button,a'))window.closeSettingsModal?.()},true);
   const refresh=window.openDrawer;window.openDrawer=()=>window.openSettingsModal('profile');
   const open=window.openSettingsModal;
@@ -14193,5 +14405,60 @@ document.addEventListener('mousedown',e=>{const el=e.target.closest?.('select:no
 })();
 function hgCanPostAs(c,u){return c.ownerId===u||(Array.isArray(c.admins)?c.admins.includes(u):!!c.admins?.[u])}
 </script>
-</body>
+<style id="hgxFeedCss">
+#feedPostsList>article.hgx-post{padding:14px 16px 6px!important;overflow:visible!important}
+.hgx-row{display:flex;gap:12px;align-items:flex-start}
+.hgx-main{flex:1;min-width:0}
+.hgx-head{display:flex;align-items:center;gap:6px;min-height:26px;min-width:0}
+.hgx-name{display:inline-flex;align-items:center;gap:4px;min-width:0;font-weight:700;font-size:14.5px;cursor:pointer}
+.hgx-name:hover{text-decoration:underline}
+.hgx-time{font-size:12.5px;opacity:.55;white-space:nowrap}
+.hgx-muted{opacity:.55}
+.hgx-chip{font-size:10px;font-weight:700;padding:1px 6px;border-radius:6px;background:rgba(127,127,127,.18);white-space:nowrap}
+#feedPostsList .hgx-more{margin-left:auto;width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;opacity:.6;background:transparent!important;border:0;color:inherit;padding:0!important;flex-shrink:0;cursor:pointer}
+#feedPostsList .hgx-more:hover{opacity:1;background:rgba(127,127,127,.16)!important}
+.hgx-tags{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 4px}
+.hgx-topic{font-size:11px;font-weight:700;padding:1px 9px;border-radius:999px;background:rgba(127,127,127,.18);cursor:pointer}
+.hgx-tag{font-size:11.5px;font-weight:600;color:#38bdf8;cursor:pointer}
+.hgx-text{font-size:15px;line-height:1.45;margin-top:2px;white-space:pre-wrap;word-break:break-word}
+#feedPostsList img.hgx-img{display:block;margin-top:10px;max-width:100%;max-height:480px;border-radius:16px!important;border:1px solid rgba(127,127,127,.2);cursor:pointer}
+.hgx-act{display:flex;align-items:center;gap:2px;margin:6px 0 4px -10px}
+#feedPostsList .hgx-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;font-size:13px;font-weight:600;opacity:.72;background:transparent!important;border:0;color:inherit;cursor:pointer;transition:background .15s,opacity .15s,color .15s}
+#feedPostsList .hgx-btn:hover{opacity:1;background:rgba(127,127,127,.16)!important}
+#feedPostsList .hgx-btn.is-liked{opacity:1}
+.hgx-views{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:13px;opacity:.55;padding-right:4px}
+.hgx-cm{margin:6px 0 8px;padding-top:8px;border-top:1px solid rgba(127,127,127,.18);display:flex;flex-direction:column;gap:10px}
+.hgx-cm-row{display:flex;gap:10px;align-items:flex-start}
+.hgx-ctext{font-size:14px;line-height:1.4;white-space:pre-wrap;word-break:break-word}
+.hgx-cm-in{display:flex;gap:8px;align-items:center}
+.hgx-cm-in input{flex:1;min-width:0;padding:10px 14px;border-radius:999px;border:0;outline:0;background:rgba(127,127,127,.16);color:inherit;font-size:14px}
+#feedPostsList .hgx-cm-in button{width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;background:var(--hg-accent,#6366f1)!important;color:#fff;border:0;padding:0!important;flex-shrink:0;cursor:pointer}
+.hgx-menu{position:fixed;z-index:10000;min-width:220px;padding:6px;border-radius:16px;background:var(--md-s2,#2a2b30);color:inherit;box-shadow:0 12px 36px rgba(0,0,0,.45);border:1px solid rgba(127,127,127,.22)}
+.hgx-mi{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border:0;border-radius:11px;background:transparent;color:inherit;font-size:14px;font-weight:600;text-align:left;cursor:pointer}
+.hgx-mi:hover{background:rgba(127,127,127,.18)}
+.hgx-mi.hgx-dan{color:#f87171}
+.hgx-ov{position:fixed;inset:0;z-index:10001;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.hgx-sheet{width:100%;max-width:420px;max-height:90vh;overflow:auto;padding:16px;border-radius:24px;background:var(--md-s2,#232428);color:inherit;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.hgx-sheet-h{display:flex;align-items:center;justify-content:space-between;font-size:16px}
+.hgx-sheet-h .hgx-more{margin:0}
+.hgx-reasons{display:flex;flex-direction:column;gap:2px;margin-bottom:10px}
+.hgx-reason{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;cursor:pointer;font-size:14px}
+.hgx-reason:hover{background:rgba(127,127,127,.14)}
+.hgx-reason input{accent-color:var(--hg-accent,#6366f1);width:18px;height:18px}
+.hgx-sheet textarea{width:100%;padding:10px 14px;border-radius:14px;border:0;outline:0;resize:none;background:rgba(127,127,127,.16);color:inherit;font-size:14px}
+.hgx-sheet-f{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+.hgx-sheet-f button{padding:10px 18px;border-radius:999px;border:0;font-weight:700;font-size:14px;cursor:pointer}
+.hgx-sec{background:rgba(127,127,127,.18);color:inherit}
+.hgx-pri{background:#ef4444;color:#fff}
+.hgx-pri:disabled{opacity:.5}
+@media (max-width:767px){.hgx-ov{align-items:flex-end;padding:0}.hgx-sheet{max-width:none;border-radius:24px 24px 0 0;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}}
+</style>
+<style id="hgxFix2">#messagesContainer .dc-msg-row [onclick^="scrollToMsg"]{background:transparent!important;border-left:0!important;border-radius:0!important;padding:0 0 0 4px!important;box-shadow:none!important}#hgMore .hidden,#hgMore [hidden]{display:none!important}#hgMore>nav>.my-2{margin:4px 0!important}#hgMore button,#hgMore a{padding:8px 12px!important}
+/* HYPERMES feed polls */
+.hg-post-poll{margin:12px 0;padding:12px;border:1px solid var(--md-outline-variant,rgba(150,150,150,.22));border-radius:16px;background:color-mix(in srgb,var(--md-s2,#242329) 72%,transparent)}
+.hg-post-poll-q{font-size:14px;font-weight:700;margin-bottom:10px}
+.hg-post-poll-option{position:relative;display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;overflow:hidden;margin:6px 0;padding:10px 12px;border:1px solid rgba(150,150,150,.24);border-radius:12px;text-align:left;font-size:12px;font-weight:600}
+.hg-post-poll-option>span,.hg-post-poll-option>i{position:relative;z-index:1}.hg-post-poll-option>i{position:absolute;inset:0 auto 0 0;background:color-mix(in srgb,var(--hg-accent,#e2461f) 18%,transparent);pointer-events:none}.hg-post-poll-option.is-selected{border-color:var(--hg-accent,#e2461f)}
+.hg-post-poll-count{font-variant-numeric:tabular-nums;color:var(--md-on-surface-variant,#999)}.hg-post-poll-total{font-size:11px;color:var(--md-on-surface-variant,#999);margin-top:8px}
+</style></body>
 </html>

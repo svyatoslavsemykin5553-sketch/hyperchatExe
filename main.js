@@ -417,446 +417,124 @@ ipcMain.on('hg:always-on-top', (_event, flag) => {
 });
 
 const { screen } = require('electron');
-let activeToastWindows = [];
+// ── Уведомления в стиле Telegram: одно окно, максимум 3 сообщения ──
+let toastWin = null;
+let toastQueue = [];
+let toastReady = false;
 
-function repositionToastWindows() {
-  try {
-    const wa = screen.getPrimaryDisplay().workArea;
-    const marginX = 16;
-    const marginBottom = 14;
-    const gap = 10;
-    let curY = wa.y + wa.height - marginBottom;
-
-    for (let i = activeToastWindows.length - 1; i >= 0; i--) {
-      const win = activeToastWindows[i];
-      if (!win || win.isDestroyed()) {
-        activeToastWindows.splice(i, 1);
-        continue;
-      }
-      const [, h] = win.getSize();
-      curY -= h;
-      win.setPosition(Math.round(wa.x + wa.width - 376 - marginX), Math.round(curY), false);
-      curY -= gap;
+const TOAST_HTML = `<!DOCTYPE html><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,sans-serif}
+body{overflow:hidden;background:transparent;user-select:none}
+#list{display:flex;flex-direction:column;gap:6px;padding:4px}
+.card,#hide{background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:10px}
+.card{display:flex;gap:10px;padding:9px 10px;cursor:pointer}
+.av{width:38px;height:38px;border-radius:50%;background:var(--ac);color:#fff;flex:none;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}
+.main{flex:1;min-width:0}
+.name,.text{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.name{font-size:13px;font-weight:600}
+.text{font-size:13px;opacity:.75}
+.actions{display:flex;gap:14px;margin-top:4px}
+button{border:0;background:none;color:var(--link);font-size:12px;cursor:pointer}
+input{display:none;width:100%;margin-top:6px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--fg);outline:none;font-size:13px}
+#hide{display:block;width:calc(100% - 8px);margin:2px 4px 4px;padding:6px;background:var(--bg);color:var(--link)}
+</style><div id="list"></div><button id="hide">Скрыть</button><script>
+const { ipcRenderer } = require('electron');
+const list = document.getElementById('list');
+let timer = null, hover = false;
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
+const close = () => ipcRenderer.send('hg:toast-close');
+const fit = () => ipcRenderer.send('hg:toast-size', document.body.scrollHeight);
+function arm() {
+  clearTimeout(timer);
+  timer = setTimeout(() => { const i = document.activeElement; if (!hover && !(i && i.tagName === 'INPUT' && i.value)) close(); }, 7000);
+}
+function removeChat(chatId) {
+  [...list.children].forEach(c => { if (c.dataset.chat === chatId) c.remove(); });
+  if (!list.children.length) close(); else fit();
+}
+ipcRenderer.on('toast:add', (_e, m) => {
+  const s = document.documentElement.style, d = m.isDark;
+  s.setProperty('--bg', d ? '#212121' : '#ffffff');
+  s.setProperty('--fg', d ? '#eeeeee' : '#111111');
+  s.setProperty('--line', d ? '#383838' : '#d9d9d9');
+  s.setProperty('--link', d ? '#6ab3f3' : '#168acd');
+  s.setProperty('--ac', m.accent);
+  const card = el('div', 'card'), av = el('div', 'av', m.initials), main = el('div', 'main');
+  card.dataset.chat = m.chatId;
+  if (m.avatarUrl) { const img = el('img'); img.onerror = () => { av.textContent = m.initials; }; img.src = m.avatarUrl; av.textContent = ''; av.append(img); }
+  const actions = el('div', 'actions'), reply = el('button', '', 'Ответить'), read = el('button', '', 'Прочитано'), input = el('input');
+  input.placeholder = 'Сообщение и Enter';
+  actions.append(reply, read);
+  main.append(el('div', 'name', m.name), el('div', 'text', m.text), actions, input);
+  card.append(av, main);
+  card.onclick = () => { ipcRenderer.send('hg:toast-click', { chatId: m.chatId }); removeChat(m.chatId); };
+  input.onclick = e => e.stopPropagation();
+  reply.onclick = e => { e.stopPropagation(); input.style.display = 'block'; input.focus(); fit(); };
+  read.onclick = e => { e.stopPropagation(); ipcRenderer.send('hg:toast-read', { chatId: m.chatId }); removeChat(m.chatId); };
+  input.onkeydown = e => {
+    if (e.key === 'Escape') { input.style.display = 'none'; input.value = ''; fit(); arm(); }
+    if (e.key === 'Enter' && !e.isComposing && input.value.trim()) {
+      ipcRenderer.send('hg:toast-reply', { chatId: m.chatId, replyText: input.value.trim() });
+      input.value = ''; removeChat(m.chatId);
     }
-  } catch (e) {}
+  };
+  list.append(card);
+  while (list.children.length > 3) {
+    const old = [...list.children].find(c => !c.contains(document.activeElement));
+    old.remove();
+  }
+  fit(); arm();
+});
+document.body.onmouseenter = () => { hover = true; clearTimeout(timer); };
+document.body.onmouseleave = () => { hover = false; arm(); };
+document.getElementById('hide').onclick = close;
+</script>`;
+
+function placeToast(height) {
+  if (!toastWin || toastWin.isDestroyed()) return;
+  const wa = require('electron').screen.getPrimaryDisplay().workArea;
+  const h = Math.min(Math.max(Math.round(height), 60), wa.height);
+  toastWin.setBounds({ x: wa.x + wa.width - 340 - 12, y: wa.y + wa.height - h - 10, width: 340, height: h });
 }
 
-function escapeHtmlMain(str) {
-  return String(str || '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+function flushToasts() {
+  if (!toastReady || !toastWin || toastWin.isDestroyed()) return;
+  toastQueue.splice(0).forEach(m => toastWin.webContents.send('toast:add', m));
+  toastWin.showInactive();
 }
 
 function spawnTelegramDesktopToast(data) {
-  const senderName = escapeHtmlMain(String(data.senderName || data.title || 'HYPERMES').slice(0, 60));
-  const chatTitle = escapeHtmlMain(String(data.chatTitle || '').slice(0, 60));
-  const bodyText = escapeHtmlMain(String(data.body || 'Новое сообщение').slice(0, 260));
-  const chatId = String(data.chatId || '');
-  const isDark = data.isDark !== false;
-  const accent = /^#[0-9a-fA-F]{6}$/.test(data.accentHex || '') ? data.accentHex : '#6750a4';
-  const initials = escapeHtmlMain(String(data.initials || (data.senderName || 'H').slice(0, 2)).toUpperCase());
-  const avatarUrl = (data.avatarUrl && /^(data:image\/|https?:\/\/)/i.test(data.avatarUrl)) ? data.avatarUrl : '';
-
-  while (activeToastWindows.length >= 3) {
-    const oldest = activeToastWindows.shift();
-    if (oldest && !oldest.isDestroyed()) {
-      try { oldest.close(); } catch (e) {}
-    }
-  }
-
-  const toastWin = new BrowserWindow({
-    width: 384,
-    height: 162,
-    frame: false,
-    transparent: true,
-    resizable: false,
-    movable: false,
-    minimizable: false,
-    maximizable: false,
-    skipTaskbar: true,
-    alwaysOnTop: true,
-    focusable: true,
-    show: false,
-    hasShadow: false,
-    webPreferences: {
-      nodeIntegration: true,
-      contextIsolation: false
-    }
+  const name = String(data.senderName || data.title || 'HYPERMES').slice(0, 60);
+  toastQueue.push({
+    chatId: String(data.chatId || ''),
+    name,
+    text: String(data.body || 'Новое сообщение').slice(0, 200),
+    initials: String(data.initials || name.slice(0, 2)).toUpperCase(),
+    avatarUrl: /^(data:image\/|https?:\/\/)/i.test(data.avatarUrl || '') ? data.avatarUrl : '',
+    accent: /^#[0-9a-fA-F]{6}$/.test(data.accentHex || '') ? data.accentHex : '#3390ec',
+    isDark: data.isDark !== false
   });
+  toastQueue = toastQueue.slice(-3);
+  if (toastWin && !toastWin.isDestroyed()) return flushToasts();
 
+  toastReady = false;
+  toastWin = new BrowserWindow({
+    width: 340, height: 130, frame: false, transparent: true, resizable: false, movable: false,
+    minimizable: false, maximizable: false, skipTaskbar: true, alwaysOnTop: true, show: false, hasShadow: false,
+    webPreferences: { nodeIntegration: true, contextIsolation: false }
+  });
   toastWin.setAlwaysOnTop(true, 'screen-saver');
-
-  const bgCard = isDark ? '#1d1b20' : '#ffffff';
-  const bgTop = isDark ? '#26232b' : '#f3eff7';
-  const borderCol = isDark ? 'rgba(208, 188, 255, 0.16)' : 'rgba(103, 80, 164, 0.16)';
-  const textMain = isDark ? '#e6e0e9' : '#1d1b20';
-  const textBody = isDark ? '#cbc4cf' : '#49454f';
-  const inputBg = isDark ? '#2b2930' : '#ece6f0';
-  const inputBorder = isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.08)';
-  const closeBg = isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.06)';
-
-  const avatarHtml = avatarUrl
-    ? `<img src="${escapeHtmlMain(avatarUrl)}" alt="" />`
-    : `<span>${initials}</span>`;
-
-  const subLabel = chatTitle && chatTitle !== senderName ? chatTitle : 'Личный чат';
-
-  const toastHtml = `<!DOCTYPE html>
-<html>
-<head>
-<meta charset="UTF-8" />
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; font-family: 'Roboto Flex', 'Segoe UI', system-ui, -apple-system, sans-serif; }
-  html, body { width: 384px; height: 162px; background: transparent; overflow: hidden; }
-  @keyframes m3PopIn {
-    0% { opacity: 0; transform: translateY(18px) scale(0.96); }
-    100% { opacity: 1; transform: translateY(0) scale(1); }
-  }
-  @keyframes m3PopOut {
-    0% { opacity: 1; transform: translateY(0) scale(1); }
-    100% { opacity: 0; transform: translateY(14px) scale(0.96); }
-  }
-  @keyframes m3Progress {
-    0% { transform: scaleX(1); }
-    100% { transform: scaleX(0); }
-  }
-  .card {
-    position: relative;
-    width: 376px;
-    height: 154px;
-    margin: 4px;
-    border-radius: 26px;
-    background: ${bgCard};
-    border: 1px solid ${borderCol};
-    color: ${textMain};
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.38), 0 2px 8px rgba(0, 0, 0, 0.22);
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    overflow: hidden;
-    cursor: pointer;
-    animation: m3PopIn 0.24s cubic-bezier(0.2, 0, 0, 1) both;
-  }
-  .card.closing {
-    animation: m3PopOut 0.18s cubic-bezier(0.3, 0, 0.8, 0.15) forwards;
-  }
-  .top-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 7px 12px 7px 14px;
-    background: ${bgTop};
-    border-bottom: 1px solid ${borderCol};
-  }
-  .brand-left {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    min-width: 0;
-  }
-  .brand-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.02em;
-    color: ${textMain};
-  }
-  .brand-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: ${accent};
-    flex-shrink: 0;
-  }
-  .context-tag {
-    font-size: 11px;
-    font-weight: 600;
-    color: ${accent};
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    max-width: 180px;
-  }
-  .close-btn {
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    border: none;
-    background: ${closeBg};
-    color: ${textMain};
-    font-size: 12px;
-    line-height: 1;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    transition: transform 0.15s ease, opacity 0.15s ease;
-  }
-  .close-btn:hover { opacity: 0.85; transform: scale(1.06); }
-  .close-btn:active { transform: scale(0.92); }
-  .content-row {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 9px 14px 4px;
-    min-width: 0;
-  }
-  .avatar-box {
-    position: relative;
-    width: 46px;
-    height: 46px;
-    flex-shrink: 0;
-  }
-  .avatar {
-    width: 46px;
-    height: 46px;
-    border-radius: 50%;
-    background: ${accent};
-    color: #ffffff;
-    font-weight: 800;
-    font-size: 16px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-  }
-  .avatar img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-  .online-badge {
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    background: #23a559;
-    border: 2.5px solid ${bgCard};
-  }
-  .msg-meta {
-    flex: 1;
-    min-width: 0;
-  }
-  .sender-line {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 8px;
-  }
-  .sender {
-    font-size: 14px;
-    font-weight: 700;
-    color: ${textMain};
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .now-label {
-    font-size: 10.5px;
-    color: ${textBody};
-    opacity: 0.75;
-    flex-shrink: 0;
-  }
-  .msg-preview {
-    font-size: 13px;
-    line-height: 1.32;
-    color: ${textBody};
-    margin-top: 3px;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-  .reply-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 4px 12px 11px;
-  }
-  .reply-input {
-    flex: 1;
-    min-width: 0;
-    height: 36px;
-    border-radius: 999px;
-    border: 1px solid ${inputBorder};
-    background: ${inputBg};
-    color: ${textMain};
-    font-size: 12.5px;
-    padding: 0 14px;
-    outline: none;
-    user-select: text;
-    transition: border-color 0.15s ease;
-  }
-  .reply-input:focus {
-    border-color: ${accent};
-  }
-  .reply-input::placeholder {
-    color: ${textBody};
-    opacity: 0.65;
-  }
-  .send-btn {
-    height: 36px;
-    padding: 0 14px;
-    border-radius: 999px;
-    border: none;
-    background: ${accent};
-    color: #ffffff;
-    font-size: 12px;
-    font-weight: 700;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    flex-shrink: 0;
-    transition: transform 0.15s ease, filter 0.15s ease;
-  }
-  .send-btn:hover { filter: brightness(1.08); }
-  .send-btn:active { transform: scale(0.94); }
-  .timer-bar {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 2.5px;
-    background: ${accent};
-    transform-origin: left;
-    animation: m3Progress 6.5s linear forwards;
-  }
-  .card { border-radius: 18px; }
-  .top-bar { background: transparent; border-bottom: 0; }
-  .context-tag { display: none; }
-  .avatar { border-radius: 14px; }
-  .reply-input, .send-btn { border-radius: 12px; }
-  .timer-bar { margin: 0 18px; border-radius: 3px; }
-</style>
-</head>
-<body>
-  <div id="card" class="card">
-    <div class="top-bar">
-      <div class="brand-left">
-        <div class="brand-pill"><span class="brand-dot"></span><span>HYPERMES</span></div>
-        <span class="context-tag">• ${subLabel}</span>
-      </div>
-      <button id="closeBtn" class="close-btn" title="Закрыть">✕</button>
-    </div>
-    <div class="content-row">
-      <div class="avatar-box">
-        <div class="avatar">${avatarHtml}</div>
-        <span class="online-badge"></span>
-      </div>
-      <div class="msg-meta">
-        <div class="sender-line">
-          <div class="sender">${senderName}</div>
-          <span class="now-label">сейчас</span>
-        </div>
-        <div class="msg-preview">${bodyText}</div>
-      </div>
-    </div>
-    <div class="reply-row" id="replyBox">
-      <input id="replyInput" class="reply-input" type="text" placeholder="Быстрый ответ..." />
-      <button id="sendBtn" class="send-btn" type="button">
-        <span>Отправить</span>
-      </button>
-    </div>
-    <div id="timerBar" class="timer-bar"></div>
-  </div>
-  <script>
-    const { ipcRenderer } = require('electron');
-    const chatId = ${JSON.stringify(chatId)};
-    const card = document.getElementById('card');
-    const input = document.getElementById('replyInput');
-    const sendBtn = document.getElementById('sendBtn');
-    const closeBtn = document.getElementById('closeBtn');
-    const timerBar = document.getElementById('timerBar');
-    let hovered = false;
-    let closed = false;
-    let submitted = false;
-
-    function dismiss() {
-      if (closed) return;
-      closed = true;
-      card.classList.add('closing');
-      setTimeout(() => ipcRenderer.send('hg:toast-close'), 180);
-    }
-
-    let autoTimer = setTimeout(() => { if (!hovered && document.activeElement !== input) dismiss(); }, 6500);
-
-    card.addEventListener('mouseenter', () => {
-      hovered = true;
-      clearTimeout(autoTimer);
-      timerBar.style.animationPlayState = 'paused';
-    });
-    card.addEventListener('mouseleave', () => {
-      hovered = false;
-      if (document.activeElement !== input) {
-        autoTimer = setTimeout(dismiss, 3500);
-      }
-    });
-
-    closeBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      dismiss();
-    });
-
-    document.getElementById('replyBox').addEventListener('click', (e) => e.stopPropagation());
-
-    function submitReply() {
-      if (submitted) return;
-      const val = (input.value || '').trim();
-      if (!val) return;
-      submitted = true;
-      sendBtn.disabled = true;
-      ipcRenderer.send('hg:toast-reply', { chatId, replyText: val });
-      dismiss();
-    }
-
-    sendBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      submitReply();
-    });
-
-    input.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        submitReply();
-      } else if (e.key === 'Escape') {
-        dismiss();
-      }
-    });
-
-    card.addEventListener('click', () => {
-      ipcRenderer.send('hg:toast-click', { chatId });
-      dismiss();
-    });
-  </script>
-</body>
-</html>`;
-
-  toastWin.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(toastHtml));
-
-  toastWin.once('ready-to-show', () => {
-    if (toastWin.isDestroyed()) return;
-    activeToastWindows.push(toastWin);
-    repositionToastWindows();
-    toastWin.showInactive();
-  });
-
-  toastWin.on('closed', () => {
-    activeToastWindows = activeToastWindows.filter(w => w !== toastWin);
-    repositionToastWindows();
-  });
+  placeToast(130);
+  toastWin.webContents.once('did-finish-load', () => { toastReady = true; flushToasts(); });
+  toastWin.on('closed', () => { toastWin = null; toastReady = false; });
+  toastWin.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(TOAST_HTML));
 }
 
-ipcMain.on('hg:toast-close', (event) => {
-  const win = BrowserWindow.fromWebContents(event.sender);
-  if (win && !win.isDestroyed()) win.close();
+ipcMain.on('hg:toast-size', (_event, height) => placeToast(height));
+
+ipcMain.on('hg:toast-close', () => {
+  if (toastWin && !toastWin.isDestroyed()) toastWin.close();
 });
 
 ipcMain.on('hg:toast-click', (_event, data) => {
@@ -865,18 +543,15 @@ ipcMain.on('hg:toast-click', (_event, data) => {
     if (!mainWindow.isVisible()) mainWindow.show();
     mainWindow.focus();
   }
-  if (data && data.chatId) {
-    sendToRenderer('hg:open-chat', { chatId: data.chatId });
-  }
+  if (data && data.chatId) sendToRenderer('hg:open-chat', { chatId: data.chatId });
 });
 
 ipcMain.on('hg:toast-reply', (_event, data) => {
-  if (data && data.chatId && data.replyText) {
-    sendToRenderer('hg:notif-reply', {
-      chatId: data.chatId,
-      replyText: String(data.replyText)
-    });
-  }
+  if (data && data.chatId && data.replyText) sendToRenderer('hg:notif-reply', { chatId: data.chatId, replyText: String(data.replyText) });
+});
+
+ipcMain.on('hg:toast-read', (_event, data) => {
+  if (data && data.chatId) sendToRenderer('hg:notif-read', { chatId: data.chatId });
 });
 
 ipcMain.on('hg:notify', (_event, data) => {

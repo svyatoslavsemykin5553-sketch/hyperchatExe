@@ -2142,6 +2142,14 @@ document.addEventListener('DOMContentLoaded',()=>['settingsTabs','settingsBody',
       return readers.some(id => id && id !== msg.senderId);
     }
 
+    window.hgMarkChatRead = function (chatId) {
+      const me = usersMap[currentUserId];
+      if (!me) return;
+      const ts = messagesList.reduce((t, m) => m.chatId === chatId ? Math.max(t, Number(m.timestamp) || 0) : t, 0);
+      if (ts <= Number(me.readChats?.[chatId] || 0)) return;
+      dbUpdate('hg_users', currentUserId, { readChats: { ...(me.readChats || {}), [chatId]: ts } }).catch(e => console.warn('Read cursor update error:', e));
+    };
+
     function markActiveChatAsRead() {
       if (!currentUserId || !activeChatId || !chatsMap[activeChatId] || !usersMap[currentUserId]) return;
       if (document.hidden) return;
@@ -3847,7 +3855,8 @@ document.addEventListener('DOMContentLoaded',()=>['settingsTabs','settingsBody',
       if (useCloud) {
         const payload = { action: 'set', collection: colName, id: docId, data };
         try {
-          await apiRequest(payload);
+          if (isMsg) { hgCore(); await hgOutbox.send(payload); } // очередь: без сети сообщение не теряется
+            else await apiRequest(payload);
           if (isMsg) {
             const existing = messagesList.find(m => m.id === docId);
             if (existing) delete existing.pending;
@@ -3872,7 +3881,9 @@ document.addEventListener('DOMContentLoaded',()=>['settingsTabs','settingsBody',
     async function dbUpdate(colName, docId, patch) {
       applyLocalMutation('update', colName, docId, patch);
       if (useCloud) {
-        await apiRequest({ action: 'update', collection: colName, id: docId, patch });
+        renderIfLoggedIn();
+        try { await apiRequest({ action: 'update', collection: colName, id: docId, patch }); }
+        catch (e) { syncFromApi(true).then(renderIfLoggedIn).catch(() => {}); throw e; } // откат к данным сервера
       } else {
         saveFallback();
       }
@@ -3882,7 +3893,9 @@ document.addEventListener('DOMContentLoaded',()=>['settingsTabs','settingsBody',
     async function dbDelete(colName, docId) {
       applyLocalMutation('delete', colName, docId, null);
       if (useCloud) {
-        await apiRequest({ action: 'delete', collection: colName, id: docId });
+        renderIfLoggedIn();
+        try { await apiRequest({ action: 'delete', collection: colName, id: docId }); }
+        catch (e) { syncFromApi(true).then(renderIfLoggedIn).catch(() => {}); throw e; } // откат к данным сервера
       } else {
         saveFallback();
       }
@@ -6636,6 +6649,8 @@ function renderFeedView() {
     let lastRenderedChatId = null;
 
     function renderActiveChat() {
+      if (isFeedOpen) return; // лента открыта: чат не показываем поверх неё
+      document.getElementById('feedContainer')?.classList.add('hidden');
       if (currentUserId && activeChatId === getSavedChatId(currentUserId) && !chatsMap[activeChatId]) {
         ensureSavedMessagesChat();
       }
@@ -9272,9 +9287,7 @@ window.__hgSeekVoice = function(e, msgId) {
       activeChatId: { configurable: true, get: () => activeChatId },
       openChat: { configurable: true, value: (id) => {
         if (!id || !chatsMap[id]) return false;
-        activeChatId = id;
-        isFeedOpen = false;
-        renderIfLoggedIn();
+        window.selectChat(id);
         return true;
       }}
     });
@@ -12713,6 +12726,7 @@ body.hg-desktop-mini #bottomProfileBar>div{flex:none!important;padding:0!importa
     if (window.hgDesktop && typeof window.hgDesktop.onEvent === 'function') {
       window.hgDesktop.onEvent(async function (channel, payload) {
         if (!payload || !payload.chatId) return;
+        if (channel === 'hg:notif-read') { window.hgMarkChatRead?.(payload.chatId); return; }
         if (channel === 'hg:notif-reply' && payload.replyText && String(payload.replyText).trim()) {
           const replyStr = String(payload.replyText).trim();
           if (typeof window.selectChat === 'function') window.selectChat(payload.chatId);

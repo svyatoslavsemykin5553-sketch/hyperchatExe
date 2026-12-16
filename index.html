@@ -3751,6 +3751,8 @@ document.addEventListener('DOMContentLoaded',()=>['settingsTabs','settingsBody',
             const previewTxt = getMessagePreviewText(latest) || 'Новое сообщение';
             if (window.triggerDesktopQuickReplyToast) {
               window.triggerDesktopQuickReplyToast({
+                avatarUrl: usersMap[latest.senderId]?.avatarUrl || '',
+                initials: usersMap[latest.senderId]?.initials || '',
                 chatId: latest.chatId,
                 senderId: latest.senderId,
                 senderName: sName,
@@ -9542,6 +9544,7 @@ function track(){
 }
 function avatarHtml(r){return r.img?`<img src="${r.img}" style="width:100%;height:100%;object-fit:cover">`:`<span style="background:${r.bg};width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:#fff">${r.ini}</span>`}
 function switchTo(id){
+  if(typeof window.switchAccountInstant==='function'){window.switchAccountInstant(id);return;}
   const s=J(S,{})||{};if(s.userId===id)return;
   const v=JSON.stringify({userId:id,loginAt:Date.now(),lastSeen:Date.now()});
   LS.setItem(S,v);try{sessionStorage.setItem(S,v)}catch(e){}
@@ -10595,14 +10598,15 @@ setInterval(drawer, 1500);
     try { return JSON.parse(localStorage.getItem('dc_accounts') || '[]') || []; } catch (e) { return []; }
   }
   function getCurId() {
-    try { return (JSON.parse(localStorage.getItem('hypergram_session_v1') || 'null') || {}).userId || ''; } catch (e) { return ''; }
+    try { return (JSON.parse(localStorage.getItem('hyperchat_session_v1') || 'null') || {}).userId || ''; } catch (e) { return ''; }
   }
   function switchAcc(targetId) {
     if (!targetId || targetId === getCurId()) return;
+    if(typeof window.switchAccountInstant==='function'){window.switchAccountInstant(targetId);return;}
     const v = JSON.stringify({ userId: targetId, loginAt: Date.now(), lastSeen: Date.now() });
-    localStorage.setItem('hypergram_session_v1', v);
-    try { sessionStorage.setItem('hypergram_session_v1', v); } catch (e) {}
-    localStorage.setItem('hypergram_last_login_v1', targetId);
+    localStorage.setItem('hyperchat_session_v1', v);
+    try { sessionStorage.setItem('hyperchat_session_v1', v); } catch (e) {}
+    localStorage.setItem('hyperchat_last_login_v1', targetId);
     location.reload();
   }
   function renderDrawerAccounts() {
@@ -12758,8 +12762,13 @@ body.hg-desktop-mini #bottomProfileBar>div{flex:none!important;padding:0!importa
     const chatObj = apiObj?.chatsMap?.[chatId];
     const senderObj = apiObj?.usersMap?.[payload.senderId];
     const chatTitle = chatObj?.title || (chatObj?.type === 'dm' ? senderName : 'Чат');
-    const initials = (senderObj?.initials || senderName.slice(0, 2) || 'HG').toUpperCase();
-    const avUrl = senderObj?.avatarUrl || '';
+    const initials = (payload.initials || senderObj?.initials || senderName.slice(0, 2) || 'HG').toUpperCase();
+    let avUrl = payload.avatarUrl || senderObj?.avatarUrl || '';
+    if (avUrl && !/^(data:|https?:)/i.test(avUrl)) avUrl = '';
+    const bc = document.body.classList;
+    const [toastBg, toastFg] = bc.contains('dc-light') ? ['#ffffff', '#17181c']
+      : bc.contains('dc-onyx') ? ['#0b0b0e', '#f2f3f5']
+      : bc.contains('dc-ash') ? ['#323339', '#f2f3f5'] : ['#1e1f22', '#eeeeee'];
 
     // Trigger ONLY the native Windows OS notification (Telegram-style custom toast in main.js)
     const accentHex = getComputedStyle(document.documentElement).getPropertyValue('--hg-accent').trim() || '#4f46e5';
@@ -12776,7 +12785,9 @@ body.hg-desktop-mini #bottomProfileBar>div{flex:none!important;padding:0!importa
           avatarUrl: avUrl,
           initials: initials,
           accentHex: accentHex,
-          isDark: isDarkTheme
+          isDark: isDarkTheme,
+          bg: toastBg,
+          fg: toastFg
         });
       } else if ('Notification' in window) {
         const fireNative = () => {
@@ -15667,6 +15678,15 @@ if(empty())c.classList.add('hg-mini');
 c.addEventListener('focusin',()=>c.classList.remove('hg-mini'));
 document.addEventListener('pointerdown',e=>{if(!c.contains(e.target)&&!e.target.closest('[id$="Modal"]')&&empty())c.classList.add('hg-mini')})};
 document.readyState==='loading'?addEventListener('DOMContentLoaded',go):go()})();
+</script>
+<script>
+/* страховка от тёмного экрана: если ни чат, ни вход не появились, один раз перезагружаем */
+setTimeout(function(){
+  var app=document.getElementById('app'),auth=document.getElementById('authScreen');
+  var hidden=function(e){return !e||getComputedStyle(e).display==='none'};
+  var last=+sessionStorage.getItem('hg_dog')||0;
+  if(app&&auth&&hidden(app)&&hidden(auth)&&navigator.onLine&&Date.now()-last>60000){sessionStorage.setItem('hg_dog',Date.now());location.reload();}
+},10000);
 </script>
 </body>
 </html>

@@ -6935,7 +6935,7 @@ function renderFeedView() {
                   <span onclick="openUserProfile('${sender.id}')" class="text-[15px] font-semibold cursor-pointer hover:underline ${isOut ? 'text-white' : 'text-slate-900 dark:text-white'}">${(chat.type !== 'channel' && sender && sender.badges) ? hgNameHtml({ displayName: headerName, badges: sender.badges, premiumStyle: sender.premiumStyle }) : escapeHtml(headerName)}</span>
                   ${renderBadges(headerBadges, true)}
                   ${(chat.type !== 'channel' && sender.customTitle) ? `<span class="text-[10px] px-1.5 py-0.2 rounded hg-accent-soft hg-accent-text font-bold uppercase tracking-wide">${escapeHtml(sender.customTitle)}</span>` : ''}
-                  ${headerTime ? `<span class="text-[11px] text-slate-400 dark:text-[#938f99] font-medium ml-0.5">${headerTime}</span>` : ''}
+                  ${headerTime ? `<span class="text-[11px] text-slate-400 dark:text-[#938f99] font-medium ml-0.5">${shortTime}</span>` : ''}
                   ${viewsHtml}
                   ${receiptHtml}
                 </div>
@@ -15614,6 +15614,45 @@ const run=()=>{if(!q)q=requestAnimationFrame(fit)};
 new MutationObserver(run).observe(b,{attributes:true,attributeFilter:['class']});
 const r=new ResizeObserver(run);r.observe(t);r.observe(b);addEventListener('resize',run);t.addEventListener('transitionend',run);run()};
 document.readyState==='complete'?go():addEventListener('load',go)})();
+</script>
+<style id="hgLinkStyle">a.hg-link{color:#4aa8ff;text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere;cursor:pointer}</style>
+<script id="hgLinks">
+/* Ссылки в тексте становятся кликабельными */
+(()=>{
+const re=/(?<![@\w.\/-])(?:https?:\/\/[^\s<>"']+|(?:www\.)?(?:[a-z0-9-]+\.)+(?:com|ru|net|org|de|io|me|gg|app|dev|tv|su|info|рф)(?![\w-])(?:[\/?#][^\s<>"']*)?)/gi;
+const skip='a,button,input,textarea,select,option,script,style,noscript,code,pre,svg,[contenteditable],.truncate,[class*="line-clamp"]';
+const link=n=>{const p=n.parentElement,s=n.nodeValue;if(!p||!s.includes('.')&&!s.includes('://')||p.closest(skip))return;
+re.lastIndex=0;let m,last=0;const f=document.createDocumentFragment();
+while((m=re.exec(s))){const u=m[0].replace(/[.,!?;:)\]»]+$/,'');const a=document.createElement('a');a.className='hg-link';a.textContent=u;a.href=/^https?:/i.test(u)?u:'https://'+u;a.target='_blank';a.rel='noopener noreferrer';a.addEventListener('click',e=>e.stopPropagation());
+f.append(s.slice(last,m.index),a);last=m.index+u.length}
+if(last){f.append(s.slice(last));n.replaceWith(f)}};
+const scan=n=>{if(n.nodeType===3)return link(n);if(n.nodeType!==1||n.matches(skip))return;const w=document.createTreeWalker(n,4),list=[];while(w.nextNode())list.push(w.currentNode);list.forEach(link)};
+const start=()=>{scan(document.body);new MutationObserver(l=>l.forEach(m=>{if(m.type==='characterData'){if(m.target.isConnected)link(m.target)}else m.addedNodes.forEach(x=>{if(x.isConnected)scan(x)})})).observe(document.body,{childList:true,subtree:true,characterData:true})};
+document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start();
+})();
+</script>
+<style id="hgTidy">
+/* Сообщения: плотные группы, читаемая ширина */
+#messagesContainer .dc-msg-row{border-radius:8px!important;border-color:transparent!important;box-shadow:none!important;min-height:0!important}
+#messagesContainer .dc-msg-row.items-start{margin-top:0!important;padding-top:1px!important;padding-bottom:1px!important}
+#messagesContainer .dc-msg-row.flex-col{margin-top:14px!important;padding-top:3px!important;padding-bottom:1px!important}
+#messagesContainer .dc-msg-row.items-start>.w-10{height:19px;overflow:hidden;white-space:nowrap}
+#messagesContainer .hg-msg-text{max-width:720px;margin-top:0!important;margin-bottom:0!important}
+/* Форма поста: свёрнута в одну строку */
+.hg-mini .hg-fold{display:none!important}
+.hg-mini textarea{height:40px!important;min-height:0!important;resize:none;overflow:hidden;padding-top:10px!important;padding-bottom:10px!important;line-height:20px}
+.hg-composer:not(.hg-mini) .hg-fold{animation:hgUnfold .25s ease-out}
+@keyframes hgUnfold{from{opacity:0;translate:0 -6px}}
+</style>
+<script id="hgMiniComposer">
+(()=>{const go=()=>{const av=document.getElementById('feedComposerAvatar');if(!av)return;let c=av;while(c&&!c.querySelector('textarea'))c=c.parentElement;if(!c)return;
+const t=c.querySelector('textarea');c.classList.add('hg-composer');
+for(let n=t;n!==c;n=n.parentElement)for(const s of n.parentElement.children)if(s!==n&&s!==av&&!s.contains(av))s.classList.add('hg-fold');
+const empty=()=>!t.value.trim()&&![...c.querySelectorAll('input[type=text],input:not([type])')].some(i=>i.value.trim())&&!c.querySelector('#feedImagePreviewWrap:not(.hidden)');
+if(empty())c.classList.add('hg-mini');
+c.addEventListener('focusin',()=>c.classList.remove('hg-mini'));
+document.addEventListener('pointerdown',e=>{if(!c.contains(e.target)&&!e.target.closest('[id$="Modal"]')&&empty())c.classList.add('hg-mini')})};
+document.readyState==='loading'?addEventListener('DOMContentLoaded',go):go()})();
 </script>
 </body>
 </html>

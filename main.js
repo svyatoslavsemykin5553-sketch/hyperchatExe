@@ -426,38 +426,58 @@ const TOAST_HTML = `<!DOCTYPE html><meta charset="utf-8"><style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,sans-serif}
 body{overflow:hidden;background:transparent;user-select:none}
 #list{display:flex;flex-direction:column;gap:6px;padding:4px}
-.card,#hide{background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:10px}
-.card{display:flex;gap:10px;padding:9px 10px;cursor:pointer}
-.av{width:38px;height:38px;border-radius:50%;background:var(--ac);color:#fff;flex:none;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;overflow:hidden}
+.card,#hide{background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:8px}
+.card{display:flex;gap:12px;padding:16px 14px;min-height:108px;cursor:pointer;animation:in .28s cubic-bezier(.2,.8,.2,1)}
+.av{width:48px;height:48px;border-radius:50%;background:var(--ac);color:#fff;flex:none;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;overflow:hidden}
 .av img{width:100%;height:100%;object-fit:cover}
 .main{flex:1;min-width:0}
-.name,.text{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.name{font-size:13px;font-weight:600}
-.text{font-size:13px;opacity:.75}
-.actions{display:flex;gap:14px;margin-top:4px}
-button{border:0;background:none;color:var(--link);font-size:12px;cursor:pointer}
-input{display:none;width:100%;margin-top:6px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--fg);outline:none;font-size:13px}
-#hide{display:block;width:calc(100% - 8px);margin:2px 4px 4px;padding:6px;background:var(--bg);color:var(--link)}
+.name,.text{overflow:hidden;text-overflow:ellipsis}
+.name{white-space:nowrap;font-size:14px;font-weight:600}
+.text{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:13px;line-height:1.4;margin-top:2px;opacity:.78;overflow-wrap:anywhere}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+button{height:34px;border:1px solid var(--line);border-radius:4px;background:var(--soft);color:var(--fg);font-size:12px;font-weight:600;cursor:pointer;transition:background .15s,transform .1s}
+button:hover{background:var(--line)}
+button:active{transform:scale(.97)}
+input{display:none;width:100%;margin-top:8px;padding:8px;border:1px solid var(--line);border-radius:4px;background:transparent;color:var(--fg);outline:none;font-size:13px}
+input:focus{border-color:var(--ac)}
+#hide{display:block;width:calc(100% - 8px);height:36px;margin:2px 4px 4px;background:var(--bg);animation:in .28s}
+#hide:hover{background:var(--bg);border-color:var(--ac)}
+.card.out,#hide.out{animation:out .22s ease-in forwards;pointer-events:none}
+@keyframes in{from{opacity:0;transform:translateX(110%)}}
+@keyframes out{to{opacity:0;transform:translateX(110%)}}
+@media (prefers-reduced-motion:reduce){.card,#hide,.card.out,#hide.out{animation-duration:1ms}}
 </style><div id="list"></div><button id="hide">Скрыть</button><script>
 const { ipcRenderer } = require('electron');
 const list = document.getElementById('list');
-let timer = null, hover = false;
+let timer = null, closing = null, hover = false;
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
-const close = () => ipcRenderer.send('hg:toast-close');
+const hideBtn = () => document.getElementById('hide');
+const live = () => [...list.children].filter(c => !c.classList.contains('out'));
+const drop = card => { card.classList.add('out'); setTimeout(() => { card.remove(); fit(); }, 220); };
+const close = () => {
+  clearTimeout(closing);
+  live().forEach(c => c.classList.add('out'));
+  hideBtn().classList.add('out');
+  closing = setTimeout(() => ipcRenderer.send('hg:toast-close'), 240);
+};
 const fit = () => ipcRenderer.send('hg:toast-size', document.body.scrollHeight);
 function arm() {
   clearTimeout(timer);
   timer = setTimeout(() => { const i = document.activeElement; if (!hover && !(i && i.tagName === 'INPUT' && i.value)) close(); }, 7000);
 }
 function removeChat(chatId) {
-  [...list.children].forEach(c => { if (c.dataset.chat === chatId) c.remove(); });
-  if (!list.children.length) close(); else fit();
+  live().forEach(c => { if (c.dataset.chat === chatId) drop(c); });
+  if (!live().length) close();
 }
 ipcRenderer.on('toast:add', (_e, m) => {
+  clearTimeout(closing);
+  hideBtn().classList.remove('out');
+  [...list.querySelectorAll('.out')].forEach(c => c.remove());
   const s = document.documentElement.style, d = m.isDark;
-  s.setProperty('--bg', d ? '#212121' : '#ffffff');
-  s.setProperty('--fg', d ? '#eeeeee' : '#111111');
-  s.setProperty('--line', d ? '#383838' : '#d9d9d9');
+  s.setProperty('--bg', m.bg || (d ? '#212121' : '#ffffff'));
+  s.setProperty('--fg', m.fg || (d ? '#eeeeee' : '#111111'));
+  s.setProperty('--line', 'color-mix(in srgb, var(--fg) 18%, var(--bg))');
+  s.setProperty('--soft', 'color-mix(in srgb, var(--fg) 7%, var(--bg))');
   s.setProperty('--link', d ? '#6ab3f3' : '#168acd');
   s.setProperty('--ac', m.accent);
   const card = el('div', 'card'), av = el('div', 'av', m.initials), main = el('div', 'main');
@@ -480,10 +500,7 @@ ipcRenderer.on('toast:add', (_e, m) => {
     }
   };
   list.append(card);
-  while (list.children.length > 3) {
-    const old = [...list.children].find(c => !c.contains(document.activeElement));
-    old.remove();
-  }
+  while (live().length > 3) live().find(c => !c.contains(document.activeElement)).remove();
   fit(); arm();
 });
 document.body.onmouseenter = () => { hover = true; clearTimeout(timer); };
@@ -495,7 +512,7 @@ function placeToast(height) {
   if (!toastWin || toastWin.isDestroyed()) return;
   const wa = require('electron').screen.getPrimaryDisplay().workArea;
   const h = Math.min(Math.max(Math.round(height), 60), wa.height);
-  toastWin.setBounds({ x: wa.x + wa.width - 340 - 12, y: wa.y + wa.height - h - 10, width: 340, height: h });
+  toastWin.setBounds({ x: wa.x + wa.width - 360 - 12, y: wa.y + wa.height - h - 10, width: 360, height: h });
 }
 
 function flushToasts() {
@@ -513,19 +530,21 @@ function spawnTelegramDesktopToast(data) {
     initials: String(data.initials || name.slice(0, 2)).toUpperCase(),
     avatarUrl: /^(data:image\/|https?:\/\/)/i.test(data.avatarUrl || '') ? data.avatarUrl : '',
     accent: /^#[0-9a-fA-F]{6}$/.test(data.accentHex || '') ? data.accentHex : '#3390ec',
-    isDark: data.isDark !== false
+    isDark: data.isDark !== false,
+    bg: /^#[0-9a-fA-F]{6}$/.test(data.bg || '') ? data.bg : '',
+    fg: /^#[0-9a-fA-F]{6}$/.test(data.fg || '') ? data.fg : ''
   });
   toastQueue = toastQueue.slice(-3);
   if (toastWin && !toastWin.isDestroyed()) return flushToasts();
 
   toastReady = false;
   toastWin = new BrowserWindow({
-    width: 340, height: 130, frame: false, transparent: true, resizable: false, movable: false,
+    width: 360, height: 180, frame: false, transparent: true, resizable: false, movable: false,
     minimizable: false, maximizable: false, skipTaskbar: true, alwaysOnTop: true, show: false, hasShadow: false,
     webPreferences: { nodeIntegration: true, contextIsolation: false }
   });
   toastWin.setAlwaysOnTop(true, 'screen-saver');
-  placeToast(130);
+  placeToast(180);
   toastWin.webContents.once('did-finish-load', () => { toastReady = true; flushToasts(); });
   toastWin.on('closed', () => { toastWin = null; toastReady = false; });
   toastWin.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(TOAST_HTML));

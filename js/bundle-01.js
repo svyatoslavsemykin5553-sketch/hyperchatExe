@@ -49,6 +49,9 @@ try {
 
           PN.addListener('pushNotificationReceived', function (notif) {
             var data = notif && notif.data ? notif.data : {};
+            var pushedAt = Number(data.timestamp || data.createdAt || data.sentAt || 0);
+            if (pushedAt && pushedAt < 1000000000000) pushedAt *= 1000;
+            if (pushedAt && Date.now() - pushedAt > 120000) return;
             var incomingChatId = data.chatId || data.chat_id || '';
             if (incomingChatId && window.activeChatId === incomingChatId && !document.hidden) {
               return;

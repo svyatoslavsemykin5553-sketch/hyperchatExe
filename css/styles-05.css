@@ -1096,3 +1096,36 @@ body.hg-desktop-mini #leftSidebar>button[onclick="openCreateChatModal()"]{margin
 .hg-post-poll button{transition:border-color .2s,transform .12s}
 .hg-post-poll button:active{transform:scale(.98)}
 @media (prefers-reduced-motion:reduce){#pollModal,#pollModal>div,.hgm,.hg-post-poll,.hg-composer .hg-fold{animation:none!important;transition:none!important}}
+
+
+/* HYPERMES FIX: use the same poll presentation as the web version */
+
+
+/* HYPERMES feed polls */
+.hg-post-poll{margin:12px 0;padding:12px;border:1px solid var(--md-outline-variant,rgba(150,150,150,.22));border-radius:16px;background:color-mix(in srgb,var(--md-s2,#242329) 72%,transparent)}
+
+.hg-post-poll-q{font-size:14px;font-weight:700;margin-bottom:10px}
+
+.hg-post-poll-option{position:relative;display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;overflow:hidden;margin:6px 0;padding:10px 12px;border:1px solid rgba(150,150,150,.24);border-radius:12px;text-align:left;font-size:12px;font-weight:600}
+
+.hg-post-poll-option>span,.hg-post-poll-option>i{position:relative;z-index:1}
+.hg-post-poll-option>i{position:absolute;inset:0 auto 0 0;background:color-mix(in srgb,var(--hg-accent,#7965e8) 18%,transparent);pointer-events:none}
+.hg-post-poll-option.is-selected{border-color:var(--hg-accent,#7965e8)}
+
+.hg-post-poll-count{font-variant-numeric:tabular-nums;color:var(--md-on-surface-variant,#999)}
+.hg-post-poll-total{font-size:11px;color:var(--md-on-surface-variant,#999);margin-top:8px}
+
+.hg-post-poll{margin-top:10px;padding:14px;border-radius:14px;border:1px solid rgba(128,128,128,.3)}
+
+.hg-post-poll-q{font-weight:700;margin-bottom:10px}
+
+.hg-post-poll button{display:flex;justify-content:space-between;gap:10px;width:100%;margin-top:6px;padding:10px 12px;border-radius:10px;border:1px solid rgba(128,128,128,.3);text-align:left}
+
+.hg-post-poll button:hover{border-color:var(--md-p,#cbbdff)}
+
+.hg-post-poll{animation:hgPop .25s ease-out}
+
+.hg-post-poll button{transition:border-color .2s,transform .12s}
+
+.hg-post-poll button:active{transform:scale(.98)}
+#pollModal,#pollModal>div,.hgm,.hg-post-poll,.hg-composer .hg-fold{animation:none!important;transition:none!important}

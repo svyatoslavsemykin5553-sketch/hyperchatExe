@@ -1387,7 +1387,9 @@
     window.unpinCurrentChatMessage = async function() {
       const chat = chatsMap[activeChatId];
       if (!chat || !isChatAdmin(chat)) return;
-      const msgs = messagesList.filter(m => m.chatId === chat.id);
+      const allChatMsgs = messagesList.filter(m => m.chatId === chat.id);
+      const chatLimit = Math.max(40, Number(window.__hgChatN) || 40);
+      const msgs = allChatMsgs.slice(-chatLimit);
       const validPins = getChatPinnedIds(chat).filter(pid => msgs.some(m => m.id === pid));
       const curId = validPins[activePinSlotIdx % Math.max(1, validPins.length)] || validPins[0];
       if (curId) await window.unpinSpecificMessage(curId);
@@ -4462,6 +4464,7 @@ window.deleteFeedPost = async function(postId) {
 
     try { Object.defineProperty(window, '__hgPostsRef', { get: () => postsList, set: () => {}, configurable: true }); } catch (e) {}
     window.renderIfLoggedIn = () => renderIfLoggedIn();
+    try { Object.defineProperty(window, "__hgMessagesRef", { get: () => messagesList, configurable: true }); } catch (_) { window.__hgMessagesRef = messagesList; }
 
     window.shareFeedPost = function(postId) {
       const post = postsList.find(p => p.id === postId);
@@ -4832,7 +4835,8 @@ function renderFeedView() {
         return;
       }
 
-      const nextFeedHtml = filtered.map(post => {
+      const feedLimit = Math.max(8, Number(window.__hgFeedN) || 8);
+      const nextFeedHtml = filtered.slice(0, feedLimit).map(post => {
         const ch = post.channelId && chatsMap[post.channelId];
         const author = ch && hgCanPostAs(ch, post.authorId) ? { id: 'ch:' + ch.id, displayName: ch.title || 'Канал', username: 'канал', initials: (ch.title || 'К').slice(0, 2), avatarUrl: ch.avatarUrl, avatarColor: ch.avatarColor, badges: {} } : usersMap[post.authorId] || {
           id: post.authorId,
@@ -4867,6 +4871,7 @@ function renderFeedView() {
       }
       saveCurrentComposerDraft();
       activeChatId = chatId;
+      window.__hgChatN = 40;
       saveLastChat();
       syncPushPresenceState();
       cancelReply();
@@ -4975,6 +4980,8 @@ function renderFeedView() {
 
       const switched = lastRenderedChatId !== chat.id;
       const prevTop = container.scrollTop;
+      const keepDistance = container.__hgKeepDistance;
+      container.__hgKeepDistance = null;
       const nearBottom = container.scrollHeight - container.scrollTop - container.clientHeight < 150;
       const lastM = msgs[msgs.length - 1];
       const mineNew = !!lastM && lastM.senderId === currentUserId && !animatedMsgIds.has(lastM.id);
@@ -5226,7 +5233,7 @@ function renderFeedView() {
       const didChangeMsgs = setHtmlIfChanged(container, nextMsgsHtml);
       msgs.forEach(m => animatedMsgIds.add(m.id));
       if (didChangeMsgs || switched) {
-        container.scrollTop = (switched || nearBottom || mineNew) ? container.scrollHeight : prevTop;
+        container.scrollTop = keepDistance != null ? Math.max(0, container.scrollHeight - keepDistance) : ((switched || nearBottom || mineNew) ? container.scrollHeight : prevTop);
       }
       markActiveChatAsRead();
       markChannelPostsViewed(chat, msgs);

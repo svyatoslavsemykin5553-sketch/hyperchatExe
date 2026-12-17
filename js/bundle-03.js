@@ -57,6 +57,7 @@ try {
   } catch (e) {}
 
   window.triggerDesktopQuickReplyToast = function (payload) {
+      if (payload && payload.timestamp && Date.now() - payload.timestamp > 120000) return;
     if (!payload || !payload.chatId) return;
     const chatId = String(payload.chatId);
     // Do not show popup if already viewing that exact chat while window is focused

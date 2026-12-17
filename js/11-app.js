@@ -2006,7 +2006,7 @@
           if (latest.chatId && (settings.hiddenChats || []).includes(latest.chatId)) {
             persistHiddenChats((settings.hiddenChats || []).filter(id => id !== latest.chatId));
           }
-          if (!latest.quiet && !(latest.deliverAt && latest.deliverAt > Date.now()) && latest.senderId !== currentUserId && !settings.blockedUsers.includes(latest.senderId) && !isChatMutedByUser(latest.chatId)) {
+          if (!latest.quiet && Date.now() - (latest.deliverAt || latest.timestamp || Date.now()) < 120000 && !(latest.deliverAt && latest.deliverAt > Date.now()) && latest.senderId !== currentUserId && !settings.blockedUsers.includes(latest.senderId) && !isChatMutedByUser(latest.chatId)) {
             playSound('receive');
             const sName = usersMap[latest.senderId]?.displayName || latest.senderId;
             const previewTxt = getMessagePreviewText(latest) || 'Новое сообщение';
@@ -5161,7 +5161,7 @@ function renderFeedView() {
             const totalVotes = allVoterIds.reduce((acc, k) => acc + (Array.isArray(votesMap[k]) ? votesMap[k].length : 0), 0);
             const myChoice = Array.isArray(votesMap[currentUserId]) ? votesMap[currentUserId] : [];
             return `
-              <div class="space-y-2 p-3 my-1 rounded-xl bg-slate-200/70 dark:bg-[#211f26] border border-slate-300/50 dark:border-white/5 max-w-sm">
+              <div class="hg-chat-poll space-y-2 p-3 my-1 rounded-xl bg-slate-200/70 dark:bg-[#211f26] border border-slate-300/50 dark:border-white/5 max-w-sm">
                 <div class="text-xs font-bold"> ${escapeHtml(msg.poll.question)}</div>
                 <div class="text-[10px] text-slate-500 dark:text-[#938f99]">${msg.poll.multiple ? 'Несколько вариантов' : 'Один вариант'} • Голосов: ${totalVotes}</div>
                 <div class="space-y-1.5 pt-0.5">

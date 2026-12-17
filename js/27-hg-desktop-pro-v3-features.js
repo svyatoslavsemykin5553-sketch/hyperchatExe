@@ -294,6 +294,7 @@
 
   window.triggerDesktopQuickReplyToast = function (info) {
     if (!info || !info.chatId) return;
+    if (info.timestamp && Date.now() - info.timestamp > 120000) return;
     const isWindowUnfocused = document.hidden || !document.hasFocus();
     const isOtherChat = info.chatId !== window.activeChatId;
     if (!isWindowUnfocused && !isOtherChat) return;

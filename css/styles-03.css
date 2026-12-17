@@ -1,0 +1,1536 @@
+/* === 17-block.css === */
+[onclick="openDrawer()"],#mainDrawer,#drawerOverlay{display:none!important}
+#hgMore,#hgMore>nav{display:contents}#hgMore button,#hgMore a{width:auto!important;flex:0 0 auto;white-space:nowrap;font-size:12px}
+#androidAccountSwitcher{flex:0 0 auto}@media(min-width:768px){#androidAccountSwitcher{display:none}}
+/* === 18-block.css === */
+.hg-ic{width:1.15em;height:1.15em;display:inline-block;vertical-align:-.2em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;pointer-events:none}
+#sidebarUserSubtitle{display:none!important}
+div:has(>#sidebarUserSubtitle){flex:1;text-align:center;padding-left:40px}
+#hgMore button,#hgMore a{display:flex!important;align-items:center;justify-content:flex-start;gap:10px;padding:10px 12px!important;font-weight:600;text-align:left}
+#hgMore button>span,#hgMore button>svg,#hgMore a>span,#hgMore a>svg{width:16px!important;height:16px;flex:none;display:inline-flex;align-items:center;justify-content:center;margin:0}
+@media(min-width:640px){#settingsTabs{overflow-x:hidden!important;overflow-y:auto}#settingsTabs>button,#hgMore button,#hgMore a{width:100%!important;white-space:normal;flex:0 0 auto}}
+/* === 19-hg-web-expressive-anim.css === */
+
+  @keyframes hgBackdropFade {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+  @keyframes hgModalSpring {
+    0%   { opacity: 0; transform: translateX(-18px) scale(0.93); }
+    70%  { opacity: 1; transform: translateY(-2px) scale(1.006); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes hgMenuPop {
+    0%   { opacity: 0; transform: scale(0.86) translateX(-8px); }
+    70%  { opacity: 1; transform: scale(1.02) translateY(-1px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  @keyframes hgDrawerSlideIn {
+    from { opacity: 0.4; transform: translateX(-100%); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes hgRightPanelSlideIn {
+    from { opacity: 0; transform: translateX(36px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes hgRippleSpread {
+    0%   { transform: translate(-50%, -50%) scale(0); opacity: 0.42; }
+    100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+  }
+  @keyframes hgTabSwitch {
+    from { opacity: 0; transform: translateX(-6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* 1. Every modal & dialog backdrop + spring card entrance */
+  body:not(.hg-no-anim) #settingsModal:not(.hidden),
+  body:not(.hg-no-anim) #adminModal:not(.hidden),
+  body:not(.hg-no-anim) #createChatModal:not(.hidden),
+  body:not(.hg-no-anim) #forwardModal:not(.hidden),
+  body:not(.hg-no-anim) #pollModal:not(.hidden),
+  body:not(.hg-no-anim) #confirmChatModal:not(.hidden),
+  body:not(.hg-no-anim) #mediaLightbox:not(.hidden),
+  body:not(.hg-no-anim) #callOverlay:not(.hidden),
+  body:not(.hg-no-anim) #pinLockScreen:not(.hidden),
+  body:not(.hg-no-anim) #drawerOverlay:not(.hidden),
+  body:not(.hg-no-anim) #pmModal,
+  body:not(.hg-no-anim) #nightSheet,
+  body:not(.hg-no-anim) .dcm {
+    animation: hgBackdropFade 0.2s cubic-bezier(0.2, 0, 0, 1) both !important;
+  }
+
+  body:not(.hg-no-anim) #settingsModal:not(.hidden) > div,
+  body:not(.hg-no-anim) #adminModal:not(.hidden) > div,
+  body:not(.hg-no-anim) #createChatModal:not(.hidden) > div,
+  body:not(.hg-no-anim) #forwardModal:not(.hidden) > div,
+  body:not(.hg-no-anim) #pollModal:not(.hidden) > div,
+  body:not(.hg-no-anim) #confirmChatModal:not(.hidden) > div,
+  body:not(.hg-no-anim) #mediaLightbox:not(.hidden) > div,
+  body:not(.hg-no-anim) #pinLockScreen:not(.hidden) > div,
+  body:not(.hg-no-anim) #pmModal > .pm-card,
+  body:not(.hg-no-anim) #nightSheet > .ns-card,
+  body:not(.hg-no-anim) .dcm > .dcc {
+    animation: hgModalSpring 0.34s cubic-bezier(0.34, 1.56, 0.64, 1) both !important;
+  }
+
+  /* 2. Side Drawer & Right Profile/Info Panel slide animations */
+  body:not(.hg-no-anim) #mainDrawer:not(.-translate-x-full) {
+    animation: hgDrawerSlideIn 0.28s cubic-bezier(0.2, 0, 0, 1) both !important;
+  }
+  body:not(.hg-no-anim) #rightInfoPanel:not(.hidden) {
+    animation: hgRightPanelSlideIn 0.26s cubic-bezier(0.2, 0, 0, 1) both !important;
+  }
+
+  /* 3. Every dropdown, popover & context menu opening */
+  
+  body:not(.hg-no-anim) #emojiPopover:not(.hidden) {
+    transform-origin: bottom right;
+  }
+
+  /* 4. Interactive click & hover micro-animations on ALL buttons, rows, tabs and cards */
+  body:not(.hg-no-anim) button,
+  body:not(.hg-no-anim) [role="button"],
+  body:not(.hg-no-anim) .hg-chat-row,
+  body:not(.hg-no-anim) .cm-item,
+  body:not(.hg-no-anim) .dcb,
+  body:not(.hg-no-anim) .m3chip,
+  body:not(.hg-no-anim) .m3sw {
+    position: relative;
+    overflow: hidden;
+    transition:
+      transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+      background-color 0.18s cubic-bezier(0.2, 0, 0, 1),
+      box-shadow 0.2s cubic-bezier(0.2, 0, 0, 1),
+      border-radius 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+      filter 0.18s ease !important;
+  }
+
+  body:not(.hg-no-anim) button:hover:not(:disabled),
+  body:not(.hg-no-anim) .dcb:hover,
+  body:not(.hg-no-anim) .m3chip:hover,
+  body:not(.hg-no-anim) .m3sw:hover {
+    transform: translateY(-1px);
+  }
+
+  body:not(.hg-no-anim) button:active:not(:disabled),
+  body:not(.hg-no-anim) [role="button"]:active,
+  body:not(.hg-no-anim) .hg-chat-row:active,
+  body:not(.hg-no-anim) .cm-item:active,
+  body:not(.hg-no-anim) .dcb:active,
+  body:not(.hg-no-anim) .m3chip:active,
+  body:not(.hg-no-anim) .m3sw:active {
+    transform: scale(0.93) !important;
+  }
+
+
+  /* Material 3 Ripple wave inside clicked elements */
+  .hg-ripple-wave {
+    position: absolute;
+    border-radius: 50%;
+    background: currentColor;
+    pointer-events: none;
+    animation: hgRippleSpread 0.55s cubic-bezier(0.2, 0, 0, 1) forwards;
+    z-index: 5;
+  }
+
+  /* Smooth content fade when switching tabs or chats */
+  body:not(.hg-no-anim) #settingsBody > *,
+  body:not(.hg-no-anim) #adminModalBody > *,
+  body:not(.hg-no-anim) #createChatBody > *,
+  body:not(.hg-no-anim) #rightInfoContent > * {
+    animation: hgTabSwitch 0.22s cubic-bezier(0.2, 0, 0, 1) both;
+  }
+
+/* === 20-hg-ctx-and-m3-dialog-css.css === */
+
+  /* Redesigned Google Material 3 Context Menu — always above all chats & panels */
+  #msgContextMenu, #chatContextMenu {
+    position: fixed !important;
+    z-index: 99999 !important;
+    pointer-events: auto !important;
+    background: var(--md-s2, #211f26) !important;
+    color: var(--md-os, #e6e0e9) !important;
+    border: 1px solid var(--md-olv, #49454f) !important;
+    border-radius: 28px !important;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55) !important;
+    padding: 8px !important;
+    min-width: 224px !important;
+    overflow: visible !important;
+  }
+  #msgContextMenu.hidden, #chatContextMenu.hidden {
+    display: none !important;
+  }
+  #chatCtxTitle {
+    color: var(--md-osv, #cac4d0) !important;
+    border-color: var(--md-olv, #49454f) !important;
+  }
+  .hg-ctx-reacts {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 16px;
+    background: var(--md-s3, #2b2930);
+  }
+  .hg-ctx-react-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50% !important;
+    border: 0 !important;
+    background: transparent !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 18px !important;
+    cursor: pointer !important;
+    transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.15s ease !important;
+  }
+  .hg-ctx-react-btn:hover {
+    background: var(--md-s4, #36343b) !important;
+    transform: scale(1.16) !important;
+  }
+  .hg-ctx-sep {
+    height: 1px;
+    margin: 6px 4px;
+    background: var(--md-olv, #49454f);
+    opacity: 0.65;
+  }
+  .hg-ctx-item {
+    width: 100%;
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    padding: 10px 12px !important;
+    border-radius: 12px !important;
+    border: 0 !important;
+    background: transparent !important;
+    color: var(--md-os, #e6e0e9) !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    text-align: left !important;
+    cursor: pointer !important;
+    transition: background-color 0.15s ease !important;
+  }
+  .hg-ctx-item:hover {
+    background: var(--md-s3, #2b2930) !important;
+  }
+  .hg-ctx-item.hg-ctx-danger {
+    color: var(--md-er, #f2b8b5) !important;
+  }
+  .hg-ctx-item.hg-ctx-danger:hover {
+    background: color-mix(in srgb, var(--md-ec, #8c1d18) 45%, transparent) !important;
+  }
+
+  /* Google Material 3 Modal Dialog (replaces browser prompt/confirm/alert) */
+  #hgM3Dialog {
+    z-index: 100000 !important;
+    pointer-events: auto !important;
+  }
+  .hg-m3-dialog-card {
+    background: var(--md-s2, #211f26) !important;
+    color: var(--md-os, #e6e0e9) !important;
+    border: 1px solid var(--md-olv, #49454f) !important;
+    border-radius: 28px !important;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6) !important;
+    animation: hgPopoverIn 0.18s cubic-bezier(0.2, 0, 0, 1) both;
+  }
+  #hgM3DialogDesc {
+    color: var(--md-osv, #cac4d0) !important;
+  }
+  #hgM3DialogTextarea, #hgM3DialogInput {
+    background: var(--md-s3, #2b2930) !important;
+    color: var(--md-os, #e6e0e9) !important;
+    border: 1px solid var(--md-olv, #49454f) !important;
+    border-radius: 16px !important;
+  }
+  .hg-m3-btn-text {
+    padding: 9px 18px !important;
+    border-radius: 999px !important;
+    background: transparent !important;
+    color: var(--md-p, #d0bcff) !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+  }
+  .hg-m3-btn-text:hover {
+    background: var(--md-s3, #2b2930) !important;
+  }
+  .hg-m3-btn-fill {
+    padding: 9px 20px !important;
+    border-radius: 999px !important;
+    background: var(--md-p, #d0bcff) !important;
+    color: var(--md-op, #381e72) !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+  }
+  .hg-m3-btn-danger {
+    padding: 9px 20px !important;
+    border-radius: 999px !important;
+    background: var(--md-ec, #8c1d18) !important;
+    color: var(--md-oec, #f9dedc) !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+  }
+
+/* === 21-hg-top-layer-call-and-banners.css === */
+
+  #callMiniMenu, #msgContextMenu, #chatContextMenu {
+    position: fixed !important;
+    z-index: 2147483647 !important;
+    pointer-events: auto !important;
+    background: var(--md-s2, #211f26) !important;
+    color: var(--md-os, #e6e0e9) !important;
+    border: 1px solid var(--md-olv, #49454f) !important;
+    border-radius: 28px !important;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65) !important;
+    padding: 8px !important;
+    transform-origin: top right !important;
+  }
+  #callMiniMenu {
+    width: 232px !important;
+  }
+  #callMiniMenu.hidden, #msgContextMenu.hidden, #chatContextMenu.hidden {
+    display: none !important;
+  }
+  #callMiniMenu .cm-ic {
+    width: 34px !important;
+    height: 34px !important;
+    border-radius: 12px !important;
+    background: var(--md-sc, #4a4458) !important;
+    color: var(--md-osc, #e8def8) !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-shrink: 0 !important;
+  }
+  /* Ensure profile & preview banners always render their image */
+  .dcbanner[style*="background-image:"],
+  div[style*="--hg-bn-img"] {
+    background-image: var(--hg-bn-img) !important;
+    background-size: cover !important;
+    background-position: center !important;
+  }
+  html, body, #app, #leftSidebar, #chatArea, #messagesContainer, #chatList, #dcRail, #feedScrollArea {
+    transform: translateZ(0);
+  }
+
+/* === 22-hg-android-layout-shield.css === */
+
+  /* Safe-area insets for Android status bar & navigation bar */
+  #leftSidebar > div:first-child,
+  #activeChatContainer > header,
+  #feedContainer > header,
+  #mainDrawer > div:first-child {
+    padding-top: max(10px, env(safe-area-inset-top)) !important;
+  }
+  #bottomProfileBar {
+    padding-bottom: max(10px, env(safe-area-inset-bottom)) !important;
+  }
+  #composerControls {
+    padding-bottom: max(10px, env(safe-area-inset-bottom)) !important;
+  }
+
+  /* Prevent Send button from overlapping Voice button or overflowing screen on mobile/Android */
+  #composerControls {
+    display: flex !important;
+    align-items: flex-end !important;
+    gap: 8px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  #composerNormalPill {
+    flex: 1 1 0% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    overflow: visible !important;
+  }
+  #composerInputPill,
+  div:has(>#messageInput) {
+    flex: 1 1 0% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    overflow: visible !important;
+    padding: 4px 6px !important;
+    gap: 2px !important;
+  }
+  #messageInput {
+    flex: 1 1 0% !important;
+    min-width: 0 !important;
+    width: 0 !important;
+    max-width: 100% !important;
+    padding: 8px 6px !important;
+  }
+  #btnAttachPlus, #btnEmoji, #btnVoiceRecord {
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 34px !important;
+    flex: none !important;
+    padding: 0 !important;
+  }
+  .hg-voice-send-wrap {
+    flex: none !important;
+    width: 46px !important;
+    height: 46px !important;
+    margin-left: 0 !important;
+  }
+  #btnMainSend,
+  #composerControls .hg-accent-bg {
+    width: 46px !important;
+    height: 46px !important;
+    min-width: 46px !important;
+    flex: none !important;
+  }
+
+  /* Prevent any horizontal overflow on mobile screens */
+  @media (max-width: 767px) {
+    html, body, #app, #leftSidebar, #chatArea, #activeChatContainer, #feedContainer, #messagesContainer, #feedScrollArea {
+      max-width: 100vw !important;
+      overflow-x: hidden !important;
+    }
+    #activeChatContainer > header,
+    #feedContainer > header {
+      padding-left: 6px !important;
+      padding-right: 6px !important;
+      gap: 4px !important;
+    }
+    #activeChatContainer > header button {
+      width: 38px !important;
+      height: 38px !important;
+      padding: 0 !important;
+    }
+    #chatHeaderTitle {
+      font-size: 15px !important;
+    }
+    #emojiPopover {
+      width: min(292px, calc(100vw - 24px)) !important;
+      right: -46px !important;
+    }
+    #attachPlusPopover {
+      width: min(260px, calc(100vw - 24px)) !important;
+      left: 0 !important;
+    }
+    #msgContextMenu, #chatContextMenu {
+      max-width: calc(100vw - 24px) !important;
+    }
+    #settingsModal > div, #createChatModal > div, #adminModal > div, #forwardModal > div, #pollModal > div, #confirmChatModal > div {
+      max-width: calc(100vw - 16px) !important;
+      width: calc(100vw - 16px) !important;
+    }
+    .hg-voice-card {
+      min-width: 185px !important;
+      max-width: min(270px, calc(100vw - 96px)) !important;
+    }
+    .dc-msg-row pre {
+      max-width: calc(100vw - 88px) !important;
+    }
+    #callOverlay > div:first-child {
+      padding-left: 10px !important;
+      padding-right: 10px !important;
+      gap: 6px !important;
+    }
+    #callDiagBadge {
+      max-width: 135px !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      white-space: nowrap !important;
+    }
+  }
+
+/* === 23-hg-desktop-styles.css === */
+
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(148, 155, 164, 0.25); border-radius: 999px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(148, 155, 164, 0.45); }
+
+  /* Fix sidebar overflow when resizing panel */
+  #leftSidebar {
+    overflow: hidden !important;
+    contain: layout paint;
+  }
+  #chatList {
+    overflow-x: hidden !important;
+  }
+  .hg-chat-row {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+  }
+  .hg-chat-row > div.min-w-0 {
+    min-width: 0 !important;
+    overflow: hidden !important;
+  }
+  #chatFilterTabs {
+    overflow-x: auto !important;
+    scrollbar-width: none !important;
+  }
+  #chatFilterTabs::-webkit-scrollbar {
+    display: none !important;
+  }
+
+  @media (min-width: 768px) {
+    #btnMobileBack { display: none !important; }
+    #leftSidebar {
+      position: relative;
+      transition: width 0.08s ease-out;
+    }
+    #leftSidebar.hg-resizing {
+      transition: none !important;
+      user-select: none !important;
+    }
+  }
+
+  /* Smooth draggable resizer handle on right edge of #leftSidebar */
+  #hgSidebarResizer {
+    position: absolute;
+    top: 0;
+    right: -2px;
+    width: 6px;
+    height: 100%;
+    cursor: col-resize;
+    z-index: 40;
+    display: none;
+  }
+  @media (min-width: 768px) {
+    #hgSidebarResizer { display: block; }
+  }
+  #hgSidebarResizer::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 2px;
+    width: 2px;
+    background: transparent;
+    transition: background-color 0.15s ease;
+  }
+  #hgSidebarResizer:hover::after,
+  #leftSidebar.hg-resizing #hgSidebarResizer::after {
+    background: var(--hg-accent, #4f46e5);
+  }
+
+  /* Compact mini-sidebar mode (when dragged < 185px) */
+  body.hg-desktop-mini #leftSidebar {
+    width: 78px !important;
+    min-width: 78px !important;
+  }
+  body.hg-desktop-mini #leftSidebar #sidebarUserSubtitle,
+  body.hg-desktop-mini #leftSidebar #chatFilterTabs,
+  body.hg-desktop-mini #leftSidebar #searchInput,
+  body.hg-desktop-mini #leftSidebar .font-display,
+  body.hg-desktop-mini #leftSidebar #btnHeaderFeed span,
+  body.hg-desktop-mini #leftSidebar #btnHeaderAdmin,
+  body.hg-desktop-mini #leftSidebar .hg-chat-row > div.min-w-0,
+  body.hg-desktop-mini #leftSidebar #bottomUserName,
+  body.hg-desktop-mini #leftSidebar #bottomUserHandle,
+  body.hg-desktop-mini #leftSidebar #bottomProfileBar > button {
+    display: none !important;
+  }
+  body.hg-desktop-mini #leftSidebar .px-3.pt-3.pb-2 {
+    flex-direction: column;
+    gap: 6px;
+    padding-left: 6px !important;
+    padding-right: 6px !important;
+  }
+  body.hg-desktop-mini #leftSidebar .hg-chat-row {
+    justify-content: center !important;
+    padding-left: 4px !important;
+    padding-right: 4px !important;
+  }
+  body.hg-desktop-mini #leftSidebar #bottomProfileBar {
+    justify-content: center !important;
+    padding: 8px 4px !important;
+  }
+
+  /* Theme-adaptive segmented media picker (#emojiPopover) */
+  #emojiPopover {
+    width: 348px !important;
+    max-width: calc(100vw - 24px) !important;
+    padding: 0 !important;
+    border-radius: 28px !important;
+    background: var(--md-s2, #211f26) !important;
+    color: var(--md-os, #e6e0e9) !important;
+    border: 1px solid var(--md-olv, #49454f) !important;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.48) !important;
+    overflow: hidden !important;
+  }
+  #emojiPopover .hg-ep-header {
+    background: var(--md-s1, #1d1b20) !important;
+    border-bottom: 1px solid var(--md-olv, #49454f) !important;
+  }
+  #emojiPopover .hg-ep-title {
+    color: var(--md-os, #e6e0e9) !important;
+  }
+  #emojiPopover .hg-ep-muted {
+    color: var(--md-osv, #cac4d0) !important;
+  }
+  #emojiPopover .hg-ep-grid-box {
+    background: var(--md-s3, #2b2930) !important;
+    border: 1px solid var(--md-olv, #49454f) !important;
+  }
+  #emojiPopover .hg-ep-search {
+    background: var(--md-s3, #2b2930) !important;
+    color: var(--md-os, #e6e0e9) !important;
+    border: 1px solid var(--md-olv, #49454f) !important;
+  }
+  #emojiPopover .hg-ep-tabs {
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 4px !important;
+    padding: 3px !important;
+    border-radius: 12px !important;
+    background: var(--md-s3, #2b2930) !important;
+  }
+  #emojiPopover .hg-ep-tab {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    width: 100% !important;
+    height: 34px !important;
+    min-height: 34px !important;
+    max-height: 34px !important;
+    padding: 0 8px !important;
+    border-radius: 8px !important;
+    background: transparent !important;
+    color: var(--md-osv, #cac4d0) !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+    transition: background-color 0.16s ease, color 0.16s ease !important;
+  }
+  #emojiPopover .hg-ep-tab:hover {
+    background: var(--md-s4, #36343b) !important;
+    color: var(--md-os, #e6e0e9) !important;
+    transform: none !important;
+  }
+  #emojiPopover .hg-ep-tab.active {
+    background: var(--md-p, var(--hg-accent, #d0bcff)) !important;
+    color: var(--md-op, #381e72) !important;
+  }
+  #emojiPopover .hg-ep-tab svg {
+    width: 15px !important;
+    height: 15px !important;
+    flex-shrink: 0 !important;
+  }
+  #epTabEmoji:active, #epTabStickers:active, #epTabGif:active {
+    transform: scale(0.96);
+  }
+  #epPaneEmoji, #epPaneStickers, #epPaneGif {
+    animation: hgFadeScaleIn 0.18s cubic-bezier(0.2, 0, 0, 1) both;
+  }
+  #emojiGrid button, #epPaneStickers button, #hgGifGrid > div {
+    transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.15s ease !important;
+  }
+  #emojiGrid button:hover, #epPaneStickers button:hover {
+    transform: scale(1.16);
+  }
+
+  /* Smooth animations across modals, panels, and toasts */
+  @keyframes hgFadeScaleIn {
+    0% { opacity: 0; transform: translateX(-6px) scale(0.97); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes hgToastSlideIn {
+    0% { opacity: 0; transform: translateX(24px) scale(0.96); }
+    100% { opacity: 1; transform: translateX(0) scale(1); }
+  }
+  body:not(.hg-no-anim) #settingsModal:not(.hidden) > div,
+  body:not(.hg-no-anim) #createChatModal:not(.hidden) > div,
+  body:not(.hg-no-anim) #adminModal:not(.hidden) > div,
+  body:not(.hg-no-anim) #hgChatGalleryModal:not(.hidden) > div,
+  body:not(.hg-no-anim) #hgQuickSwitcher.open > div,
+  body:not(.hg-no-anim) #forwardModal:not(.hidden) > div,
+  body:not(.hg-no-anim) #pollModal:not(.hidden) > div,
+  body:not(.hg-no-anim) #confirmChatModal:not(.hidden) > div {
+    animation: hgFadeScaleIn 0.2s cubic-bezier(0.2, 0, 0, 1) both !important;
+  }
+  body:not(.hg-no-anim) #hgWinQuickReplyToast:not(.hidden),
+  body:not(.hg-no-anim) #hgUpdateBanner.show {
+    animation: hgToastSlideIn 0.24s cubic-bezier(0.2, 0, 0, 1) both !important;
+  }
+  body:not(.hg-no-anim) #rightInfoPanel:not(.hidden) {
+    animation: hgToastSlideIn 0.2s cubic-bezier(0.2, 0, 0, 1) both !important;
+  }
+
+  /* Drag & Drop overlay */
+  #hgDropOverlay {
+    position: fixed;
+    inset: 12px;
+    z-index: 9999;
+    border-radius: 28px;
+    border: 2.5px dashed var(--hg-accent, #4f46e5);
+    background: rgba(18, 17, 16, 0.88);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 8px;
+    color: #fff;
+    pointer-events: none;
+  }
+  #hgDropOverlay.active {
+    display: flex;
+  }
+
+  /* Ctrl+K Quick Switcher Modal */
+  #hgQuickSwitcher {
+    position: fixed;
+    inset: 0;
+    z-index: 9997;
+    background: rgba(0, 0, 0, 0.62);
+    display: none;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 12vh;
+  }
+  #hgQuickSwitcher.open {
+    display: flex;
+  }
+
+  /* Desktop update toast bar */
+  #hgUpdateBanner {
+    position: fixed;
+    bottom: 16px;
+    right: 16px;
+    z-index: 9998;
+    background: #141318;
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 16px;
+    padding: 12px 16px;
+    color: #fff;
+    font-size: 12px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+    display: none;
+    align-items: center;
+    gap: 12px;
+    max-width: 340px;
+  }
+  #hgUpdateBanner.show {
+    display: flex;
+  }
+
+/* === 24-hg-design-v3.css === */
+
+/* ===== HYPERMES design v3 ===== */
+
+/* --- 1. Кнопки в шапке чата: без «таблетки» с тёмными кружками, в стиле остального интерфейса --- */
+#hgChatHeaderActions{display:flex!important;align-items:center;gap:2px!important;padding:0!important;margin-right:4px;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+#hgChatHeaderActions button{width:40px!important;height:40px!important;min-width:40px;padding:0!important;border:0!important;border-radius:999px!important;background:transparent!important;color:var(--md-osv)!important;box-shadow:none!important;display:inline-flex!important;align-items:center;justify-content:center;transition:background-color .2s,color .2s,transform .25s var(--md-spring)}
+#hgChatHeaderActions button:hover{background:var(--md-s3)!important;color:var(--md-os)!important}
+#hgChatHeaderActions button:active{background:var(--md-s4)!important}
+#hgChatHeaderActions button svg{width:20px!important;height:20px!important;color:inherit}
+#hgChatHeaderActions #btnCall{width:auto!important;min-width:0;height:40px!important;padding:0 10px 0 14px!important;gap:2px!important;background:var(--md-sc)!important;color:var(--md-osc)!important;margin-right:6px}
+#hgChatHeaderActions #btnCall:hover{background:var(--md-sc)!important;filter:brightness(1.12)}
+#hgChatHeaderActions #btnCall svg:first-child{width:18px!important;height:18px!important}
+#hgChatHeaderActions #btnCall svg+svg{width:14px!important;height:14px!important;opacity:.8}
+
+/* --- 2. Боковая панель: ничего не вылезает и не обрезается --- */
+#leftSidebar{overflow:hidden;min-width:0}
+#leftSidebar>*{min-width:0;max-width:100%}
+#hgSidebarResizer{background:transparent!important;padding:0!important;border:0!important;width:6px!important;right:-3px!important}
+#chatList{overflow-x:hidden!important}
+#chatList>*{max-width:100%;min-width:0}
+#chatFilterTabs{scrollbar-width:none}
+#chatFilterTabs::-webkit-scrollbar{display:none}
+#bottomProfileBar{gap:8px}
+#bottomProfileBar>button{flex:none}
+
+/* --- 3. Узкий режим панели (иконки вместо списка) --- */
+body.hg-desktop-mini #leftSidebar>div:first-child{flex-direction:column!important;align-items:center!important;gap:4px!important;padding:12px 0 8px!important}
+body.hg-desktop-mini #leftSidebar>div:first-child>div{display:none!important}
+body.hg-desktop-mini #leftSidebar>div:first-child>button:not(.hidden):not(#btnHeaderFeed){width:44px;height:44px;padding:0!important;display:inline-flex!important;align-items:center;justify-content:center;border-radius:999px!important}
+body.hg-desktop-mini #leftSidebar>div:nth-child(2){display:none!important}
+body.hg-desktop-mini #chatList{padding:6px 0!important;display:flex;flex-direction:column;align-items:center;gap:4px}
+body.hg-desktop-mini #chatList>.hg-chat-row{width:56px!important;height:56px;min-height:56px;margin:0!important;padding:0!important;justify-content:center!important;border-radius:20px!important;flex:none}
+body.hg-desktop-mini #chatList>.hg-chat-row>*:not(:first-child){display:none!important}
+body.hg-desktop-mini #bottomProfileBar{justify-content:center!important;padding:10px 0!important}
+body.hg-desktop-mini #bottomProfileBar>div{flex:none!important;padding:0!important}
+
+/* --- 4. Кнопка «Обновления» в рейле (над шестерёнкой) --- */
+#dcUpd.has-upd::after{content:'';position:absolute;top:8px;right:8px;width:9px;height:9px;border-radius:50%;background:var(--md-p);box-shadow:0 0 0 2px var(--md-s1)}
+#dcUpd.has-upd{color:var(--md-p)}
+#dcUpd.busy svg{animation:hgUpdSpin 1s linear infinite}
+@keyframes hgUpdSpin{to{transform:rotate(360deg)}}
+
+/* --- 5. Шторка (боковое меню) --- */
+#mainDrawer{width:300px!important;max-width:88vw!important;padding:8px 0 12px;background:var(--md-s1)!important;border:0!important;border-radius:0 28px 28px 0!important;box-shadow:var(--md-sh3)}
+#mainDrawer>div:first-child{background:transparent!important;border:0!important;padding:20px 24px 14px!important}
+#drawerAvatar{width:64px!important;height:64px!important;border-radius:50%!important;font-size:24px!important;margin-bottom:14px!important;box-shadow:var(--md-sh1)}
+#drawerName{font-size:20px!important;font-weight:600!important;line-height:1.2}
+#drawerUsername{font-size:13px!important;color:var(--md-osv)!important;margin-top:2px!important}
+#drawerTitle{display:inline-flex!important;align-items:center;margin-top:12px!important;padding:3px 10px;border-radius:8px;background:var(--md-sc);color:var(--md-osc)!important;font-size:11px!important;font-weight:600;letter-spacing:.01em}
+#drawerTitle:empty{display:none!important}
+#androidAccountSwitcher{border:0!important;padding:0 12px 4px!important}
+#androidAccountSwitcher:empty{display:none!important}
+#mainDrawer nav{display:flex;flex-direction:column;gap:2px;padding:8px 12px!important;overflow-y:auto}
+#mainDrawer nav>*{margin-top:0!important}
+#mainDrawer nav>button{width:100%;height:52px;padding:0 16px!important;gap:16px!important;border-radius:999px!important;background:transparent;font-size:15px!important;font-weight:500;color:var(--md-os)!important;text-align:left}
+#mainDrawer nav>button:hover{background:var(--md-s3)!important}
+#mainDrawer nav>button:active{background:var(--md-s4)!important}
+#mainDrawer nav>button>:first-child{flex:none;width:24px!important;height:24px;display:inline-flex!important;align-items:center;justify-content:center;color:var(--md-osv)!important}
+#mainDrawer nav>button svg{width:22px!important;height:22px!important;color:inherit}
+#mainDrawer nav>.my-2{height:0;margin:8px 16px!important;border:0!important;border-top:1px solid var(--md-olv)!important}
+#mainDrawer nav>button:last-child{color:var(--md-er)!important}
+#mainDrawer nav>button:last-child:hover{background:color-mix(in srgb,var(--md-er) 14%,transparent)!important}
+#mainDrawer nav>button:last-child>:first-child{color:var(--md-er)!important}
+/* --- 6. Окно обновлений в палитре темы --- */
+#hgUpdateModal>div{background:var(--md-s2)!important;border:0!important;border-radius:28px!important;box-shadow:var(--md-sh3)}
+#hgUpdateModal>div>div:first-child{background:transparent!important;border:0!important}
+#hgUpdateModal [class*="bg-[#242320]"]{background:var(--md-s3)!important;border:0!important;border-radius:20px!important}
+#hgUpdateModal [class*="bg-[#141312]"]{background:var(--md-s1)!important;border:0!important;border-radius:20px!important}
+#hgUpdateModal .h-2{background:var(--md-s4)!important}
+#hgUpdateModal button{border-radius:999px!important}
+#hgUpdateModal button[onclick*="openReleasesPage"]{background:var(--md-sc)!important;color:var(--md-osc)!important}
+#hgUpdateModal button[onclick*="closeHgUpdateModal"]{background:transparent!important}
+#hgUpdateModal button[onclick*="closeHgUpdateModal"]:hover{background:var(--md-s3)!important}
+
+/* === 25-hg-desktop-voice-anim-plus.css === */
+
+  /* Enhanced Telegram Desktop Voice Recording Bar & Organic Audio Aura */
+  .hg-tg-desk-rec {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    min-height: 50px !important;
+    padding: 6px 12px 6px 16px !important;
+    border-radius: 16px !important;
+    background: color-mix(in srgb, var(--md-s2, #252429) 92%, var(--hg-accent) 8%) !important;
+    border: 1px solid color-mix(in srgb, var(--hg-accent) 28%, rgba(255, 255, 255, 0.08)) !important;
+    position: relative;
+    overflow: hidden;
+    animation: hgPanelIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+  }
+  .hg-tg-desk-rec.hidden {
+    display: none !important;
+  }
+  .hg-tg-desk-rec::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--hg-accent) 12%, transparent) 0%, transparent 45%, color-mix(in srgb, var(--hg-accent) 8%, transparent) 100%);
+    pointer-events: none;
+    animation: hgRecShimmer 2.6s ease-in-out infinite;
+  }
+  @keyframes hgRecShimmer {
+    0%, 100% { opacity: 0.45; transform: translateX(-4%); }
+    50% { opacity: 0.95; transform: translateX(4%); }
+  }
+
+  .hg-rec-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+    z-index: 1;
+  }
+  .hg-tg-desk-rec .hg-rec-dot {
+    width: 10px !important;
+    height: 10px !important;
+    border-radius: 50% !important;
+    background: #ff4d4f !important;
+    flex-shrink: 0;
+  }
+  .hg-tg-desk-rec .hg-rec-timer {
+    font-variant-numeric: tabular-nums !important;
+    font-size: 13.5px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.02em;
+    min-width: 62px !important;
+    color: #f4f4f6 !important;
+  }
+
+  .hg-tg-desk-rec .hg-rec-wave {
+    flex: 1 !important;
+    max-width: 260px;
+    height: 28px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 2.5px !important;
+    padding: 0 4px !important;
+    z-index: 1;
+  }
+  .hg-tg-desk-rec .hg-rec-bar-item {
+    width: 3px !important;
+    height: 24px !important;
+    border-radius: 999px !important;
+    background: var(--hg-accent) !important;
+    opacity: 0.92;
+    transform-origin: center !important;
+    transition: transform 0.07s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.12s ease !important;
+  }
+
+  .hg-rec-hint {
+    flex: 1;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 500;
+    color: #938f99;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    z-index: 1;
+    transition: color 0.18s ease, transform 0.18s ease;
+  }
+  .hg-rec-hint.is-danger {
+    color: #ff6b6b !important;
+    font-weight: 700 !important;
+  }
+
+  .hg-tg-desk-rec .hg-rec-cancel {
+    z-index: 1;
+    padding: 6px 12px !important;
+    border-radius: 999px !important;
+    background: rgba(255, 77, 79, 0.15) !important;
+    color: #ff7875 !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+    transition: background-color 0.16s ease, transform 0.14s ease !important;
+  }
+  .hg-tg-desk-rec .hg-rec-cancel:hover {
+    background: rgba(255, 77, 79, 0.28) !important;
+    transform: scale(1.03);
+  }
+
+  /* Floating Lock & Quick-Send Pill above the mic/send button (like Telegram Desktop) */
+  @keyframes hgLockPillIn {
+    0% { opacity: 0; transform: translateX(-14px) scale(0.85); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .hg-voice-lock-pill {
+    position: absolute;
+    bottom: 64px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 40px;
+    padding: 6px 0;
+    border-radius: 999px;
+    background: var(--md-s2, #252429);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    z-index: 35;
+    animation: hgLockPillIn 0.24s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+  .hg-voice-lock-pill.hidden {
+    display: none !important;
+  }
+  .hg-lock-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--hg-accent) 22%, transparent);
+    color: var(--hg-accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .hg-lock-send-up {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08);
+    color: #e5e7eb;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.16s ease, transform 0.14s ease;
+  }
+  .hg-lock-send-up:hover {
+    background: var(--hg-accent);
+    color: #ffffff;
+    transform: translateY(-1px);
+  }
+
+  /* Organic Multi-Ring Audio Aura around Send/Mic button */
+  .hg-voice-send-wrap.is-recording #btnMainSend {
+    transform: scale(1.12);
+    background-color: var(--hg-accent) !important;
+    transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+  }
+  .hg-voice-aura-outer {
+    position: absolute;
+    inset: -11px;
+    border-radius: 50%;
+    background: var(--hg-accent);
+    opacity: 0.16;
+    pointer-events: none;
+    transform: scale(var(--voice-outer-scale, 1));
+    transition: transform 0.09s ease-out;
+    animation: tgBlobMorph 2.6s ease-in-out infinite reverse;
+  }
+  .hg-voice-aura {
+    position: absolute !important;
+    inset: -6px !important;
+    background: var(--hg-accent) !important;
+    opacity: 0.32 !important;
+    pointer-events: none !important;
+    transform: scale(var(--voice-scale, 1)) !important;
+    transition: transform 0.07s ease-out !important;
+    animation: tgBlobMorph 2.2s ease-in-out infinite !important;
+  }
+  .hg-voice-ripple {
+    position: absolute !important;
+    inset: -2px !important;
+    border-radius: 50% !important;
+    border: 2px solid var(--hg-accent) !important;
+    pointer-events: none !important;
+    animation: tgRippleRing 1.4s cubic-bezier(0.2, 0, 0, 1) infinite !important;
+  }
+
+/* === 26-hg-desktop-voice-clean-layout-v4.css === */
+
+  /* Clean, aligned, borderless organic audio aura (no square bounding boxes) */
+  #hgVoiceSendWrap {
+    width: 52px;
+    height: 52px;
+    flex-shrink: 0;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: visible !important;
+  }
+  #hgVoiceSendWrap #btnMainSend {
+    width: 48px !important;
+    height: 48px !important;
+    border-radius: 999px !important;
+    box-shadow: none !important;
+  }
+  #hgVoiceSendWrap .hg-voice-aura-outer,
+  #hgVoiceSendWrap .hg-voice-aura,
+  #hgVoiceSendWrap .hg-voice-ripple {
+    border-radius: 999px !important;
+    box-shadow: none !important;
+    background-image: none !important;
+  }
+  #hgVoiceSendWrap .hg-voice-aura-outer {
+    width: 64px;
+    height: 64px;
+    inset: auto !important;
+    background: var(--hg-accent, #7965e8) !important;
+    opacity: 0.14 !important;
+  }
+  #hgVoiceSendWrap .hg-voice-aura {
+    width: 56px;
+    height: 56px;
+    inset: auto !important;
+    background: var(--hg-accent, #7965e8) !important;
+    opacity: 0.28 !important;
+  }
+  #hgVoiceSendWrap .hg-voice-ripple {
+    width: 50px;
+    height: 50px;
+    inset: auto !important;
+    border: 1.5px solid var(--hg-accent, #7965e8) !important;
+  }
+
+  /* Neat horizontal recording bar */
+  #voiceRecordingBar.hg-tg-desk-rec {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 14px !important;
+    height: 48px !important;
+    min-height: 48px !important;
+    max-height: 48px !important;
+    padding: 0 14px 0 16px !important;
+    border-radius: 999px !important;
+    box-shadow: none !important;
+  }
+  #voiceRecordingBar.hidden {
+    display: none !important;
+  }
+  #voiceRecordingBar .hg-rec-left {
+    display: inline-flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 8px !important;
+    flex-shrink: 0 !important;
+  }
+  #voiceRecordingBar .hg-rec-wave {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 3px !important;
+    height: 24px !important;
+    flex: 1 1 auto !important;
+    max-width: 240px !important;
+  }
+  #voiceRecordingBar .hg-rec-bar-item {
+    display: inline-block !important;
+    width: 3px !important;
+    height: 22px !important;
+    min-height: 22px !important;
+    max-height: 22px !important;
+    border-radius: 999px !important;
+    flex-shrink: 0 !important;
+  }
+  #voiceRecordingBar .hg-rec-hint {
+    flex: 1 1 auto !important;
+    text-align: center !important;
+    font-size: 12px !important;
+    color: #938f99 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  #voiceRecordingBar .hg-rec-cancel {
+    display: inline-flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 5px !important;
+    flex-shrink: 0 !important;
+    white-space: nowrap !important;
+    box-shadow: none !important;
+  }
+  #voiceLockPill {
+    box-shadow: none !important;
+    bottom: 62px !important;
+  }
+
+/* === 27-hg-desktop-all-polish-v8.css === */
+
+  /* 1) Suppress Electron / native File-Edit-View-Window-Help menu bar */
+  @media print {
+    .menubar, [role="menubar"] { display: none !important; }
+  }
+
+  /* 2) Bottom-right Telegram-style desktop notification stack (above taskbar) */
+  #hgBottomRightToastStack {
+    position: fixed;
+    right: 16px;
+    bottom: 20px;
+    z-index: 2147483640;
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 10px;
+    width: 340px;
+    max-width: calc(100vw - 32px);
+    pointer-events: none;
+  }
+
+  @keyframes hgTgToastIn {
+    0% { opacity: 0; transform: translateX(-18px) scale(0.96); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes hgTgToastOut {
+    0% { opacity: 1; transform: translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateY(10px) scale(0.96); }
+  }
+
+  .hg-tg-desk-toast {
+    pointer-events: auto;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 16px;
+    background: var(--md-s2, #222126);
+    border: 1px solid color-mix(in srgb, var(--hg-accent, #7965e8) 32%, rgba(255, 255, 255, 0.1));
+    color: var(--md-os, #f4f4f6);
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    animation: hgTgToastIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+    transition: transform 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+  }
+  html:not(.dark) .hg-tg-desk-toast {
+    background: #ffffff;
+    color: #0f172a;
+    border-color: rgba(15, 23, 42, 0.12);
+  }
+  .hg-tg-desk-toast:hover {
+    transform: translateY(-2px);
+    border-color: var(--hg-accent, #7965e8);
+  }
+  .hg-tg-desk-toast.is-closing {
+    animation: hgTgToastOut 0.2s ease forwards;
+  }
+
+  .hg-tg-toast-av {
+    width: 40px;
+    height: 40px;
+    border-radius: 999px;
+    background: var(--hg-accent, #7965e8);
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+  .hg-tg-toast-av img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .hg-tg-toast-body {
+    flex: 1;
+    min-width: 0;
+  }
+  .hg-tg-toast-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .hg-tg-toast-sender {
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .hg-tg-toast-chat {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--hg-accent, #818cf8);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-top: 1px;
+  }
+  .hg-tg-toast-msg {
+    font-size: 12.5px;
+    line-height: 1.35;
+    margin-top: 4px;
+    color: inherit;
+    opacity: 0.9;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    word-break: break-word;
+  }
+  .hg-tg-toast-close {
+    width: 22px;
+    height: 22px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    opacity: 0.65;
+    flex-shrink: 0;
+    transition: opacity 0.14s ease, background-color 0.14s ease;
+  }
+  .hg-tg-toast-close:hover {
+    opacity: 1;
+    background: rgba(255, 255, 255, 0.1);
+  }
+  .hg-tg-toast-progress {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 2.5px;
+    width: 100%;
+    background: var(--hg-accent, #7965e8);
+    transform-origin: left;
+    animation: hgTgBarShrink 5.5s linear forwards;
+  }
+  @keyframes hgTgBarShrink {
+    0% { transform: scaleX(1); }
+    100% { transform: scaleX(0); }
+  }
+
+  /* 3) Distinct, smooth Archive slide-in & staggered chat row animations */
+  @keyframes hgArchiveSlideForward {
+    0% { opacity: 0; transform: translateX(22px); }
+    100% { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes hgArchiveSlideBack {
+    0% { opacity: 0; transform: translateX(-22px); }
+    100% { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes hgArchiveRowPop {
+    0% { opacity: 0; transform: translateX(-10px) scale(0.97); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes hgFilterBarDrop {
+    0% { opacity: 0; transform: translateY(-8px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes hgSoftPop {
+    0% { opacity: 0; transform: scale(0.96) translateX(-6px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  body:not(.hg-no-anim) #chatList.hg-anim-enter-archive {
+    animation: hgArchiveSlideForward 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  body:not(.hg-no-anim) #chatList.hg-anim-exit-archive {
+    animation: hgArchiveSlideBack 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  body:not(.hg-no-anim) #chatList.hg-anim-enter-archive > div {
+    animation: hgArchiveRowPop 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  body:not(.hg-no-anim) #chatList.hg-anim-enter-archive > div:nth-child(2) { animation-delay: 0.03s; }
+  body:not(.hg-no-anim) #chatList.hg-anim-enter-archive > div:nth-child(3) { animation-delay: 0.06s; }
+  body:not(.hg-no-anim) #chatList.hg-anim-enter-archive > div:nth-child(4) { animation-delay: 0.09s; }
+  body:not(.hg-no-anim) #chatList.hg-anim-enter-archive > div:nth-child(5) { animation-delay: 0.12s; }
+  body:not(.hg-no-anim) #chatList.hg-anim-enter-archive > div:nth-child(6) { animation-delay: 0.15s; }
+
+  body:not(.hg-no-anim) #settingsModal:not(.hidden) > div,
+  body:not(.hg-no-anim) #adminModal:not(.hidden) > div,
+  body:not(.hg-no-anim) #createChatModal:not(.hidden) > div,
+  body:not(.hg-no-anim) #hgGroupCallModal:not(.hidden) > div,
+  body:not(.hg-no-anim) #rightInfoPanel:not(.hidden) {
+    animation: hgSoftPop 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* 4) Theme-reactive Feed Topic & Hashtag Filter Bar */
+  .hg-feed-filter-pills {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 8px 16px;
+    background: var(--md-s1, #141318);
+    border-bottom: 1px solid var(--md-olv, rgba(255, 255, 255, 0.08));
+    animation: hgFilterBarDrop 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  html:not(.dark) .hg-feed-filter-pills {
+    background: var(--md-s1, #f8fafc);
+    border-bottom-color: rgba(15, 23, 42, 0.08);
+  }
+  .hg-feed-filter-pills.hidden {
+    display: none !important;
+  }
+
+  .hg-pill-chip {
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    border: 1px solid var(--md-olv, rgba(255, 255, 255, 0.12));
+    background: var(--md-s2, #252429);
+    color: var(--md-os, #e6e0e9);
+    transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease, transform 0.14s ease;
+  }
+  html:not(.dark) .hg-pill-chip {
+    background: #ffffff;
+    color: #1e293b;
+    border-color: rgba(15, 23, 42, 0.14);
+  }
+  .hg-pill-chip:hover {
+    border-color: var(--hg-accent);
+  }
+  .hg-pill-chip.active {
+    background: var(--hg-accent) !important;
+    color: var(--md-op, #ffffff) !important;
+    border-color: var(--hg-accent) !important;
+  }
+
+/* === 28-hg-avatar-tonal.css === */
+
+/* Аватарки: тональные цвета Material You (контейнер + контрастный текст), одинаково красиво в тёмной и светлой теме */
+:root{
+  --hg-avatar-r:50%;
+  --hg-av-0-c:#4f378b;--hg-av-0-o:#eaddff;
+  --hg-av-1-c:#004a77;--hg-av-1-o:#c2e7ff;
+  --hg-av-2-c:#00504b;--hg-av-2-o:#9ef2e6;
+  --hg-av-3-c:#0f5223;--hg-av-3-o:#b7f397;
+  --hg-av-4-c:#5b4300;--hg-av-4-o:#ffdf9b;
+  --hg-av-5-c:#6a3a00;--hg-av-5-o:#ffdcc2;
+  --hg-av-6-c:#7d2a45;--hg-av-6-o:#ffd9e2;
+  --hg-av-7-c:#6e2c6b;--hg-av-7-o:#ffd6f9;
+  --hg-av-8-c:#3b4a6b;--hg-av-8-o:#d9e2ff;
+}
+html:not(.dark){
+  --hg-av-0-c:#eaddff;--hg-av-0-o:#4f378b;
+  --hg-av-1-c:#c2e7ff;--hg-av-1-o:#004a77;
+  --hg-av-2-c:#9ef2e6;--hg-av-2-o:#00504b;
+  --hg-av-3-c:#b7f397;--hg-av-3-o:#0f5223;
+  --hg-av-4-c:#ffdf9b;--hg-av-4-o:#5b4300;
+  --hg-av-5-c:#ffdcc2;--hg-av-5-o:#6a3a00;
+  --hg-av-6-c:#ffd9e2;--hg-av-6-o:#7d2a45;
+  --hg-av-7-c:#ffd6f9;--hg-av-7-o:#6e2c6b;
+  --hg-av-8-c:#d9e2ff;--hg-av-8-o:#3b4a6b;
+}
+/* список чатов: крупные круглые аватарки */
+#chatList .hg-chat-row{gap:14px!important}
+#chatList .hg-chat-row>.rounded-full:first-child{border-radius:var(--hg-avatar-r)!important;font-weight:600!important;letter-spacing:0}
+#chatHeaderAvatar{border-radius:var(--hg-avatar-r)!important}
+
+/* === 29-hg-feed-tags-style.css === */
+
+/* Панель фильтров ленты: темы и теги со счётчиками */
+.hg-feed-filter-pills{flex-direction:column;align-items:stretch;gap:8px;overflow:visible}
+.hg-ff-row{display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:1px}
+.hg-ff-row::-webkit-scrollbar{display:none}
+.hg-ff-label{flex:none;min-width:42px;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.6}
+.hg-ff-n{margin-left:6px;opacity:.6;font-weight:600}
+.hg-pill-chip.active .hg-ff-n{opacity:.9}
+.hg-ff-hint{font-size:11px;opacity:.6;white-space:nowrap}
+.hg-ff-status{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;opacity:.85}
+.hg-ff-reset{padding:4px 12px;border-radius:999px;font-size:11px;font-weight:700;border:1px solid var(--hg-accent);color:var(--hg-accent);background:transparent;cursor:pointer}
+#feedContainer>header{height:auto!important;min-height:68px}
+
+/* === 30-hg-fix1212.css === */
+#sidebarUserSubtitle{display:none!important}
+/* === 31-hg-fix1212b.css === */
+
+/* меню настроек: подписи не сжимаются, иконки одного размера */
+#hgMore button>svg,#hgMore a>svg,#hgMore button>.hg-ic,#hgMore a>.hg-ic{width:18px!important;height:18px!important;flex:none!important;margin:0!important}
+#hgMore button>span.w-4,#hgMore a>span.w-4{width:18px!important;height:18px!important;flex:none!important;display:inline-flex!important;align-items:center;justify-content:center}
+#hgMore button>span:not(.w-4),#hgMore a>span:not(.w-4){width:auto!important;height:auto!important;flex:1 1 auto!important;min-width:0;display:block!important;text-align:left;line-height:1.25}
+#hgMore button,#hgMore a{gap:12px!important;min-height:40px;text-align:left}
+#hgMore button .hg-ic,#hgMore a .hg-ic{width:18px;height:18px}
+/* иконки в аватарках чатов крупнее */
+.overflow-hidden>.hg-ic,#chatHeaderAvatar>.hg-ic{width:1.7em;height:1.7em}
+
+/* === 32-hg-upgrade-css.css === */
+
+/* ---------- выравнивание пунктов Premium / Избранное и др. ---------- */
+#hgMore button,#hgMore a{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:10px!important;text-align:left!important}
+#hgMore button>:first-child,#hgMore a>:first-child{flex:0 0 16px!important;width:16px!important;height:16px!important;display:inline-flex!important;align-items:center;justify-content:center;margin:0!important}
+#hgMore button>:first-child svg,#hgMore a>:first-child svg{width:16px;height:16px}
+#hgMore button>:last-child:not(:first-child),#hgMore a>:last-child:not(:first-child){flex:1 1 auto!important;width:auto!important;min-width:0;height:auto!important;display:block!important;text-align:left!important;margin:0!important;white-space:nowrap}
+#drawerPremium{color:var(--md-p,#c4b5fd)}
+#drawerPremium>:first-child{color:var(--md-p,#c4b5fd)}
+
+/* ---------- строка ввода: в канале без прав её нет вообще ---------- */
+#composerControls.hidden,#composerJoinBar.hidden,#composerRestriction.hidden{display:none!important}
+#composerRestriction:not(.hidden){display:flex!important;align-items:center;justify-content:center;gap:8px;margin:2px 12px 8px;padding:10px 16px;border-radius:999px;font-size:12.5px;font-weight:600;letter-spacing:.01em;background:color-mix(in srgb,currentColor 8%,transparent)!important;border:1px solid color-mix(in srgb,currentColor 22%,transparent)!important}
+
+/* ---------- пароль: свёрнутый блок ---------- */
+.hg-pw{border-radius:16px;border:1px solid rgba(148,155,164,.22);overflow:hidden}
+.hg-pw>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:14px 16px;user-select:none}
+.hg-pw>summary::-webkit-details-marker{display:none}
+.hg-pw>summary .t{font-size:13px;font-weight:700}
+.hg-pw>summary .s{font-size:11.5px;opacity:.6;margin-top:1px}
+.hg-pw>summary .chev{margin-left:auto;opacity:.6;transition:transform .2s}
+.hg-pw[open]>summary .chev{transform:rotate(90deg)}
+.hg-pw>summary:hover{background:rgba(148,155,164,.08)}
+.hg-pw>form{padding:4px 16px 16px;border-top:1px solid rgba(148,155,164,.18)}
+
+/* ---------- вкладки-папки над списком чатов ---------- */
+#chatFilterTabs{gap:6px!important;padding:2px 12px 10px!important;align-items:center}
+#chatFilterTabs>.hg-ftab{flex:0 0 auto;height:30px;padding:0 14px!important;border-radius:999px!important;font-size:12px!important;font-weight:600!important;white-space:nowrap;border:1px solid transparent!important;background:rgba(148,155,164,.13)!important;color:inherit!important;opacity:.8;transition:background .15s,opacity .15s}
+#chatFilterTabs>.hg-ftab:hover{opacity:1;background:rgba(148,155,164,.24)!important}
+#chatFilterTabs>.hg-ftab.on{opacity:1;background:var(--md-p,#6750a4)!important;color:var(--md-op,#fff)!important}
+#chatFilterTabs>.hg-ftab.add{width:30px;padding:0!important;display:inline-flex;align-items:center;justify-content:center;background:transparent!important;border:1px dashed rgba(148,155,164,.55)!important}
+#chatFilterTabs>.hg-ftab.add:hover{border-style:solid!important;background:rgba(148,155,164,.15)!important}
+#chatFilterTabs>.hg-ftab svg{width:14px;height:14px}
+
+/* ---------- настройки папок ---------- */
+.hg-card{padding:16px;border-radius:16px;background:rgba(148,155,164,.09);border:1px solid rgba(148,155,164,.18)}
+.hg-card h4{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.6;margin:0 0 10px}
+.hg-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(148,155,164,.15)}
+.hg-row:last-child{border-bottom:0}
+.hg-row .grow{flex:1;min-width:0}
+.hg-row .nm{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hg-row .sb{font-size:11px;opacity:.6}
+.hg-btn{height:32px;padding:0 14px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid rgba(148,155,164,.35);background:transparent;color:inherit;cursor:pointer;white-space:nowrap}
+.hg-btn:hover{background:rgba(148,155,164,.16)}
+.hg-btn.pri{background:var(--md-p,#6750a4);color:var(--md-op,#fff);border-color:transparent}
+.hg-btn.dng{color:#f2b8b5;border-color:rgba(248,113,113,.4)}
+.hg-btn.sm{height:28px;padding:0 11px;font-size:11px}
+.hg-in{flex:1;min-width:0;height:38px;padding:0 14px;border-radius:999px;border:1px solid rgba(148,155,164,.3);background:rgba(0,0,0,.18);color:inherit;font-size:13px;outline:0}
+.hg-in:focus{border-color:var(--md-p,#6750a4)}
+.hg-x{width:28px;height:28px;border-radius:50%;border:0;background:transparent;color:#f2b8b5;font-size:18px;line-height:1;cursor:pointer}
+.hg-x:hover{background:rgba(248,113,113,.15)}
+.hg-empty{padding:18px 8px;text-align:center;font-size:12.5px;opacity:.6}
+.hg-dot{display:inline-flex;min-width:18px;height:18px;padding:0 5px;border-radius:8px;align-items:center;justify-content:center;font-size:10px;font-weight:800;background:#ef4444;color:#fff;margin-left:6px}
+
+/* ---------- участники группы / канала ---------- */
+.hg-mem{border-radius:16px;background:rgba(148,155,164,.09);border:1px solid rgba(148,155,164,.14);overflow:hidden;transition:background .15s}
+.hg-mem:hover{background:rgba(148,155,164,.14)}
+.hg-mem-top{display:flex;align-items:center;gap:12px;padding:10px 12px;cursor:pointer}
+.hg-mem-info{min-width:0;flex:1}
+.hg-mem-name{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13.5px;font-weight:700;line-height:1.25}
+.hg-mem-name .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.hg-mem-sub{font-size:11.5px;opacity:.6;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hg-role{font-size:9.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:999px}
+.hg-role.own{background:color-mix(in srgb,var(--md-p,#6750a4) 28%,transparent);color:var(--md-p,#c4b5fd)}
+.hg-role.adm{background:rgba(99,102,241,.2);color:#a5b4fc}
+.hg-mem-at{flex:none;width:32px;height:32px;border-radius:50%;border:0;background:rgba(148,155,164,.16);color:inherit;font-weight:800;font-size:14px;cursor:pointer}
+.hg-mem-at:hover{background:var(--md-p,#6750a4);color:var(--md-op,#fff)}
+.hg-mem-manage>summary{list-style:none;cursor:pointer;padding:8px 14px;font-size:11.5px;font-weight:700;opacity:.65;border-top:1px solid rgba(148,155,164,.14);display:flex;justify-content:space-between}
+.hg-mem-manage>summary::-webkit-details-marker{display:none}
+.hg-mem-manage>summary:hover{opacity:1}
+.hg-mem-manage>div{display:flex;flex-wrap:wrap;gap:6px;padding:4px 12px 12px}
+.hg-mem-manage select,.hg-mem-manage input{height:28px;border-radius:999px;border:1px solid rgba(148,155,164,.3);background:rgba(0,0,0,.18);color:inherit;font-size:11px;padding:0 10px}
+.hg-mem-manage input{width:110px}
+.hg-invite{display:flex;gap:8px}
+.hg-invite select{flex:1;min-width:0;height:38px;border-radius:999px;padding:0 12px;border:1px solid rgba(148,155,164,.3);background:rgba(0,0,0,.18);color:inherit;font-size:12.5px}
+
+/* === 33-hg-mobile.css === */
+
+#hgFrBadge{width:10px!important;height:10px!important;min-width:0!important;padding:0!important;font-size:0!important;border-radius:50%!important;background:#ef4444!important}
+#hgFrNote{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 10px);z-index:500;width:min(360px,calc(100vw - 20px));display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;background:var(--md-s3,#262421);color:var(--md-os,#fff);box-shadow:0 8px 30px rgba(0,0,0,.45);font-size:13px}
+#hgFrNote span{flex:1;min-width:0}#hgFrNote button{flex:none;font-weight:700;color:var(--md-p,#a78bfa);padding:6px}
+@media(max-width:767px){
+  html,body{height:100%;height:100dvh;overflow:hidden}
+  .h-screen{height:100dvh!important}.min-h-screen{min-height:100dvh!important}
+  .fixed.inset-0>div{max-height:100dvh}
+  #settingsModal{padding:0!important}
+  #settingsModal>div{width:100%!important;max-width:none!important;height:100dvh!important;max-height:100dvh!important;border-radius:0!important;border:0!important;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box}
+  #settingsModal>div>div:first-child{padding:10px 14px!important}
+  #settingsModal>div>div:first-child p{display:none}
+  #settingsTabs{display:grid!important;grid-template-columns:1fr 1fr;max-height:36dvh;overflow-x:hidden!important;overflow-y:auto!important;flex:none}
+  #settingsTabs button,#settingsTabs a{width:100%!important;min-width:0;white-space:normal!important;text-align:left;font-size:12px}
+  #androidAccountSwitcher{grid-column:1/-1;min-width:0}
+  #settingsBody{padding:14px!important;min-width:0}
+  #hgFriendsModal{padding:0!important}
+  #hgFriendsModal .box{width:100%!important;max-width:none!important;height:100dvh!important;max-height:100dvh!important;border-radius:0!important}
+  #bottomProfileBar{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))!important}
+  input,textarea,select{font-size:16px}
+}
+
+/* === 34-hg-call-log-css.css === */
+
+@keyframes hgFade{from{opacity:0}}@keyframes hgPop{from{opacity:0;transform:translateX(-16px) scale(.96)}}@keyframes hgSlide{from{opacity:0;transform:translateX(32px)}}@keyframes hgDrop{from{opacity:0;margin-top:-20px}}
+#hgFriendsModal.open,#hgCallsModal,[id$="Modal"]:not(.hidden),#callOverlay:not(.hidden),body>div[style*="z-index:430"],body>div[style*="z-index: 430"]{animation:hgFade .2s ease both}
+#hgFriendsModal.open>.box,#hgCallsModal>.box,#createChatModal:not(.hidden)>div,#adminModal:not(.hidden)>div,#pmModal>div,body>div[style*="z-index:430"]>div,body>div[style*="z-index: 430"]>div{animation:hgPop .25s cubic-bezier(.2,.8,.2,1) both}
+#rightInfoPanel:not(.hidden){animation:hgSlide .22s ease both}
+#chatContextMenu:not(.hidden),#msgContextMenu:not(.hidden),#emojiPopover:not(.hidden){animation:hgPop .16s ease both}
+#hgFrNote{animation:hgDrop .25s ease both}
+#hgCallsModal .row{animation:hgPop .22s ease both}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important}}
+#hgCallsModal{position:fixed;inset:0;z-index:415;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(0,0,0,.55)}
+#hgCallsModal>.box{width:min(440px,100%);height:min(640px,100%);display:flex;flex-direction:column;border-radius:28px;overflow:hidden;background:var(--md-s2,#1f1d24);color:var(--md-os,#eee)}
+#hgCallsModal .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:14px 16px;font-size:17px}
+#hgCallsModal .tabs{display:flex;flex:none;gap:6px;overflow-x:auto;padding:0 12px 10px;scrollbar-width:none}
+#hgCallsModal .tabs button{flex:none;white-space:nowrap;padding:7px 12px;border-radius:999px;background:var(--md-sc,#3a354a);font-size:12px}
+#hgCallsModal .tabs button.on{background:var(--md-p,#a78bfa);color:var(--md-op,#111)}
+#hgCallsModal .list{flex:1;overflow-y:auto;padding:0 12px 12px}
+#hgCallsModal .row{display:flex;align-items:center;gap:10px;padding:9px 4px}
+#hgCallsModal .nm{flex:1;min-width:0;font-weight:600;font-size:14px}#hgCallsModal .nm small{display:block;font-weight:400;opacity:.7;font-size:12px}
+#hgCallsModal .bad{color:#f2b8b5}#hgCallsModal .act{padding:8px 10px;color:var(--md-p,#a78bfa);font-weight:700;font-size:12px}
+#hgCallsBtn{position:relative}#hgCallsBtn i{position:absolute;top:0;right:0;width:9px;height:9px;border-radius:50%;background:#ef4444}
+@media(max-width:767px){#hgCallsModal{padding:0}#hgCallsModal>.box{height:100dvh;width:100%;border-radius:0}}
+
+/* === 35-hg-call-card-css.css === */
+
+.hg-call{display:flex;align-items:center;gap:12px;width:min(350px,100%);box-sizing:border-box;margin:4px 0;padding:10px 12px;border-radius:16px;background:var(--md-s3,#2b2931);border:1px solid var(--md-olv,#47434f);color:var(--md-os,#eee);font-style:normal;text-align:left;white-space:normal;cursor:pointer;transition:background-color .15s}
+.hg-call:hover{background:var(--md-s4,#35323c)}
+.hg-call>i{flex:none;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(148,155,164,.18);color:#a8adb7}
+.hg-call.ok>i{background:rgba(35,165,89,.18);color:#3bd47c}.hg-call.bad>i{background:rgba(242,63,67,.18);color:#ff6b6e}
+.hg-call>i svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hg-call>span{flex:1;min-width:0;line-height:1.35}
+.hg-call b{display:block;font-size:14px;font-weight:600}.hg-call.bad b{color:#ff6b6e}
+.hg-call small{display:block;font-size:12px;opacity:.65}
+.hg-call>em{flex:none;font-style:normal;font-size:12px;font-weight:700;color:var(--md-p,#c3b5fd)}

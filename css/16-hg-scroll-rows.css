@@ -1,0 +1,3 @@
+
+#chatFilterTabs,#settingsTabs,.overflow-x-auto,div:has(>#adminTabUsers),div:has(>[id^="ccTab"]){flex-wrap:nowrap;overflow-x:auto!important;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
+#chatFilterTabs>*,.overflow-x-auto>button,#settingsTabs>button,[id^="adminTab"],[id^="ccTab"]{flex:0 0 auto!important;white-space:nowrap}

@@ -1,0 +1,3 @@
+(function(){const g=()=>{try{return JSON.parse(localStorage.getItem('dc_prefs'))||{}}catch(e){return{}}},w=p=>localStorage.setItem('dc_prefs',JSON.stringify(p));
+window.m3Set=function(k,v){const R=document.documentElement;R.classList.add('hg-theming');setTimeout(()=>R.classList.remove('hg-theming'),120);const p=g();p[k]=v;w(p);if(k==='theme'&&window.setSetting)window.setSetting('theme',v==='light'?'light':'dark');if(window.openSettingsModal)window.openSettingsModal('appearance')};
+window.m3Font=function(v){const p=g();p.font=+v;w(p);document.documentElement.style.setProperty('--hg-msg-font',v+'px');const e=document.getElementById('m3fv');if(e)e.textContent=v}})();

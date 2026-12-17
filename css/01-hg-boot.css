@@ -1,0 +1,222 @@
+html, body { background: #141318; }
+    /* Anti-flicker stabilization */
+    html, body, #app, #leftSidebar, #chatArea, #messagesContainer, #chatList, #dcRail {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    /* Smooth animations enabled */
+    img {
+      image-rendering: auto;
+    }
+
+  
+
+  
+@keyframes hgMsgIn {
+  0% { opacity: 0; transform: translateX(-8px) scale(0.985); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes hgPanelIn {
+  0% { opacity: 0; transform: translateX(-6px) scale(0.97); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes hgVoicePulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.25); opacity: 0.55; }
+}
+@keyframes hgWaveBar {
+  0%, 100% { height: 22%; }
+  50% { height: 100%; }
+}
+body:not(.hg-no-anim) .msg-animate,
+body:not(.hg-no-anim) .dc-msg-row.msg-animate {
+  animation: hgMsgIn 0.24s cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+body:not(.hg-no-anim) #chatList > * {
+  transition: background-color 0.18s cubic-bezier(0.2, 0, 0, 1), transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+}
+body:not(.hg-no-anim) .hg-voice-play {
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease !important;
+}
+body:not(.hg-no-anim) .hg-voice-play:active {
+  transform: scale(0.9);
+}
+
+@keyframes tgBlobMorph {
+  0%, 100% { border-radius: 54% 46% 42% 58% / 60% 45% 55% 40%; }
+  33%      { border-radius: 44% 56% 58% 42% / 43% 60% 40% 57%; }
+  66%      { border-radius: 58% 42% 48% 52% / 52% 42% 58% 48%; }
+}
+@keyframes tgRippleRing {
+  0%   { transform: scale(0.95); opacity: 0.65; }
+  100% { transform: scale(1.75); opacity: 0; }
+}
+@keyframes tgPlayBarGlow {
+  0%, 100% { transform: scaleY(1); }
+  50%      { transform: scaleY(0.62); }
+}
+
+@keyframes tgRecBarBreath {
+  0%, 100% { transform: scaleY(0.35); opacity: 0.55; }
+  50%      { transform: scaleY(1); opacity: 1; }
+}
+@keyframes tgRecDotPing {
+  0%   { transform: scale(1); opacity: 0.85; }
+  70%  { transform: scale(2.1); opacity: 0; }
+  100% { transform: scale(2.1); opacity: 0; }
+}
+.hg-rec-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-height: 52px;
+  padding: 6px 12px 6px 16px;
+  border-radius: 28px;
+  background: var(--md-s3, #2b2930);
+  color: var(--md-os, #e6e0e9);
+  animation: hgPanelIn 0.24s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  position: relative;
+  overflow: hidden;
+}
+.hg-rec-dot {
+  position: relative;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ff453a;
+  flex: none;
+}
+.hg-rec-dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: #ff453a;
+  animation: tgRecDotPing 1.3s cubic-bezier(0.2, 0, 0, 1) infinite;
+}
+.hg-rec-timer {
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+  font-weight: 600;
+  min-width: 44px;
+  color: var(--md-os, #e6e0e9);
+}
+.hg-rec-wave {
+  flex: 1;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px;
+  overflow: hidden;
+  padding: 0 6px;
+}
+.hg-rec-bar-item {
+  width: 3px;
+  height: 24px;
+  min-height: 5px;
+  max-height: 24px;
+  border-radius: 999px;
+  background: var(--md-p, #d0bcff);
+  flex: none;
+  transform-origin: center;
+  transform: scaleY(0.25);
+  transition: transform 0.08s cubic-bezier(0.2, 0, 0, 1);
+}
+body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
+  animation: tgRecBarBreath 0.85s ease-in-out infinite;
+}
+body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
+  animation: hgWaveBar 0.72s ease-in-out infinite;
+}
+.hg-rec-cancel {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 0;
+  background: rgba(255, 69, 58, 0.14);
+  color: #ff6961;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  flex: none;
+  font-size: 12px;
+  font-weight: 600;
+}
+.hg-rec-cancel:hover {
+  background: rgba(255, 69, 58, 0.25);
+}
+
+.hg-voice-aura {
+  position: absolute;
+  inset: -4px;
+  background: var(--md-p, #d0bcff);
+  opacity: 0.28;
+  pointer-events: none;
+  transform: scale(var(--voice-scale, 1));
+  transition: transform 0.08s ease-out;
+  animation: tgBlobMorph 3.2s ease-in-out infinite;
+}
+.hg-voice-ripple {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid var(--md-p, #d0bcff);
+  pointer-events: none;
+  animation: tgRippleRing 1.5s cubic-bezier(0.2, 0, 0, 1) infinite;
+}
+
+/* Telegram-style voice playback waveform in chat */
+.hg-voice-card {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 11px !important;
+  padding: 8px 14px 8px 8px !important;
+  margin: 4px 0 !important;
+  border-radius: 28px !important;
+  background: var(--md-sc, #4a4458) !important;
+  color: var(--md-osc, #e8def8) !important;
+  min-width: 230px !important;
+  max-width: 310px !important;
+}
+.hg-voice-play {
+  width: 38px !important;
+  height: 38px !important;
+  border-radius: 50% !important;
+  border: 0 !important;
+  background: var(--md-p, #d0bcff) !important;
+  color: var(--md-op, #381e72) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  flex: none !important;
+  font-size: 13px !important;
+}
+.hg-tg-wave {
+  position: relative;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  cursor: pointer;
+  user-select: none;
+}
+.hg-tg-bar {
+  flex: 1;
+  min-width: 2.5px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--md-osc, #e8def8) 32%, transparent);
+  transition: background-color 0.14s ease, transform 0.18s ease;
+  transform-origin: center;
+}
+.hg-tg-bar.active {
+  background: var(--md-p, #d0bcff);
+}
+.hg-voice-card.is-playing .hg-tg-bar.active {
+  animation: tgPlayBarGlow 0.55s ease-in-out infinite;
+}
+
+  

@@ -35,6 +35,8 @@
       "main.js",
       "preload.js",
       "index.html",
+      "css/**/*",
+      "js/**/*",
       "icon.png"
     ],
     "win": {

@@ -603,7 +603,11 @@ ipcMain.handle('hg:api-request', async (_event, opts) => {
   // когда домен на хостинге ещё не привязан к SSL-сертификату)
   const doNodeReq = (urlStr, family, useSni, redirects = 0) => new Promise((resolve, reject) => {
     const u = new URL(urlStr);
-    const lib = u.protocol === 'https:' ? https : http;
+    // пароли и токены уходят только по HTTPS и только на свой сервер
+    if (u.protocol !== 'https:' || !['hypermes.space', 'www.hypermes.space'].includes(u.hostname)) {
+      return reject(new Error('Blocked address: ' + u.host));
+    }
+    const lib = https;
     const incomingHeaders = (opts && typeof opts.headers === 'object' && opts.headers) ? opts.headers : {};
     const headers = {
       'Accept': 'application/json',
@@ -621,7 +625,7 @@ ipcMain.handle('hg:api-request', async (_event, opts) => {
       path: u.pathname + u.search,
       method,
       headers,
-      rejectUnauthorized: false
+      rejectUnauthorized: true
     };
     if (u.protocol === 'https:') reqOpts.servername = useSni ? u.hostname : '';
     if (family) reqOpts.family = family;
@@ -647,7 +651,7 @@ ipcMain.handle('hg:api-request', async (_event, opts) => {
     req.end();
   });
 
-  const attempts = [[4, true], [0, true], [4, false], [0, false]];
+  const attempts = [[4, true], [0, true]];
   let lastErr = null;
   for (const [family, useSni] of attempts) {
     try {

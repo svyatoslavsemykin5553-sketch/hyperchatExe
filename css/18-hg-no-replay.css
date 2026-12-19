@@ -1,0 +1,35 @@
+/* HYPERMES Phase 3L: prevent entrance animations from replaying when keyed
+   rows are moved/reconciled during filters, chat updates, or settings changes.
+   Hover/active transitions remain available. */
+#chatList > *,
+#settingsTabs button,
+#settingsBody > *,
+#adminModalBody > *,
+#createChatBody > *,
+#rightInfoContent > *,
+#feedPostsList > article,
+#feedPostsList > article.hgx-post,
+#feedPostsList > article.msg-animate,
+#feedPostsList .hgx-post,
+html body:not(.hg-no-anim) #feedPostsList > article.hgx-post,
+html body:not(.hg-no-anim) #feedPostsList > article.hgx-post:nth-child(n),
+#feedTabAll,
+#feedTabMine,
+#hgFeedTopicTagBar,
+#hgFeedTopicTagBar button,
+#hgFeedTopicTagBar .hg-pill-chip {
+  animation: none !important;
+  animation-delay: 0s !important;
+}
+
+/* Keep interaction feedback without replaying entrance effects. */
+#chatList > *,
+#feedPostsList > article.hgx-post {
+  transition: background-color .18s ease, border-color .18s ease !important;
+}
+
+/* The selection marker is updated synchronously by m3Set(). */
+#settingsBody .m3chip,
+#settingsBody .m3sw {
+  transition: background-color .16s ease, color .16s ease, border-color .16s ease, box-shadow .16s ease !important;
+}

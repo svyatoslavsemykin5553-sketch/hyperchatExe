@@ -1,0 +1,12 @@
+/* Phase 3M: selected feed topic/tag chips always follow the active Material theme. */
+#hgFeedTopicTagBar .hg-pill-chip.active,
+#hgFeedTopicTagBar .hg-pill-chip.active:hover,
+#hgFeedTopicTagBar .hg-pill-chip[aria-pressed="true"] {
+  background-color: var(--md-p, var(--hg-accent, #6750a4)) !important;
+  border-color: var(--md-p, var(--hg-accent, #6750a4)) !important;
+  color: var(--md-op, #ffffff) !important;
+}
+#hgFeedTopicTagBar .hg-pill-chip.active .hg-ff-n,
+#hgFeedTopicTagBar .hg-pill-chip[aria-pressed="true"] .hg-ff-n {
+  color: inherit !important;
+}

@@ -1,0 +1,35 @@
+/* HYPERMES Phase 3O: tidy admin navigation and theme-aware feed reset action. */
+#adminTabs {
+  display: flex !important;
+  flex: 0 0 auto;
+  flex-wrap: nowrap !important;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  overflow-x: auto !important;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+}
+#adminTabs::-webkit-scrollbar { display: none; }
+#adminTabs > [id^="adminTab"] {
+  flex: 0 0 auto !important;
+  white-space: nowrap;
+  min-height: 38px;
+  scroll-snap-align: start;
+}
+#adminModal > div { min-width: 0; }
+#adminModalBody { min-height: 0; overscroll-behavior: contain; }
+#hgFeedTopicTagBar .hg-ff-reset,
+#hgFeedTopicTagBar .hg-ff-reset:hover,
+#hgFeedTopicTagBar .hg-ff-reset:focus-visible {
+  border-color: var(--md-p, var(--hg-accent, #6750a4)) !important;
+  color: var(--md-p, var(--hg-accent, #6750a4)) !important;
+  background: color-mix(in srgb, var(--md-p, var(--hg-accent, #6750a4)) 10%, transparent) !important;
+  outline-color: var(--md-p, var(--hg-accent, #6750a4));
+}
+#hgFeedTopicTagBar .hg-ff-reset:active {
+  background: color-mix(in srgb, var(--md-p, var(--hg-accent, #6750a4)) 18%, transparent) !important;
+}

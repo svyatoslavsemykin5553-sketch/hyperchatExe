@@ -18,7 +18,8 @@ const IC={
  search:'M21 21l-4.3-4.3M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z',
  download:'M12 4v11M7 11l5 5 5-5M5 20h14',
  text:'M4 6h16M4 12h16M4 18h10',
- badge:'M12 2.8l2.3 1.9 3-.1 1 2.8 2.5 1.7-.8 2.9.8 2.9-2.5 1.7-1 2.8-3-.1L12 21.2l-2.3-1.9-3 .1-1-2.8-2.5-1.7.8-2.9-.8-2.9 2.5-1.7 1-2.8 3 .1zM8.5 12.2l2.5 2.5 4.5-4.7'
+ badge:'M12 2.8l2.3 1.9 3-.1 1 2.8 2.5 1.7-.8 2.9.8 2.9-2.5 1.7-1 2.8-3-.1L12 21.2l-2.3-1.9-3 .1-1-2.8-2.5-1.7.8-2.9-.8-2.9 2.5-1.7 1-2.8 3 .1zM8.5 12.2l2.5 2.5 4.5-4.7',
+ chart:'M4 19V5M4 19h17M8 16v-5M13 16V7M18 16v-8'
 };
 const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[k]}"/></svg>`;
 
@@ -72,6 +73,7 @@ function features(f,p){
    ['image','Анимированные аватар и баннер','GIF, анимированный WebP и APNG вместо статичных картинок.',0,''],
    ['card','Карточка профиля','Тема карточки и собственная надпись-бейдж в профиле.',0,''],
    ['folder','Папки и закрепы','Разложите чаты по папкам и закрепите нужные наверху списка.',0,`${f.folders}→${p.folders} папок`],
+   ['chart','Creator Studio','Статистика ваших каналов: подписчики, публикации, просмотры и реакции в одном месте.',0,''],
    ['search','Поиск по всем чатам','Находите сообщения сразу во всех переписках, а не только в открытом чате.',0,''],
    ['download','Сохранение переписки','Выгрузка любого чата в текстовый файл в один клик.',0,''],
    ['text','Длинное «О себе»','Расскажите о себе подробнее: 500 символов вместо 160.',1,'500 симв.'],
@@ -96,7 +98,7 @@ function view(){
   const ghost=!!(X()&&X().settings().ghostTyping);
   const tune=on?`<div class="pm2-sec"><div class="pm2-h">Настройки Premium</div>
     <div class="pm2-card"><div class="pm2-row"><div><b>Режим призрака</b><div style="color:var(--md-osv);font-size:12.5px">Не показывать, что вы печатаете</div></div><button type="button" class="pm2-sw" role="switch" aria-checked="${ghost}" aria-label="Режим призрака" data-act="ghost"></button></div></div>
-    <div class="pm2-card">${window.hgStyleControls?window.hgStyleControls(true):''}<button type="button" class="pm2-ghost" data-act="search">Поиск по всем чатам</button>
+    <div class="pm2-card"><button type="button" class="pm2-ghost" data-act="creator">Открыть Creator Studio</button>${window.hgStyleControls?window.hgStyleControls(true):''}<button type="button" class="pm2-ghost" data-act="search">Поиск по всем чатам</button>
     <div style="margin-top:10px;color:var(--md-osv);font-size:12.5px">Закрепить чат или добавить в папку: правый клик по чату, на телефоне — долгое нажатие. Сохранить переписку: то же меню.</div></div></div>`:'';
   const cta=(!info||pending)?'':`<button type="button" class="pm2-cta" data-act="send" ${busy?'disabled':''}>${on?'Продлить Premium':'Оформить Premium'}</button><div class="pm2-note">Оплата подтверждается администратором вручную, обычно быстро</div>`;
   return `<div class="pm2"><button type="button" class="pm2-x" data-act="close" aria-label="Закрыть"></button>
@@ -116,6 +118,42 @@ async function load(){
   catch(e){error='Не удалось загрузить тарифы. Проверьте сеть и откройте окно снова.'}
   draw();
 }
+window.hgOpenCreatorStudio=function(){
+  if(!prem()){window.showToast('Creator Studio доступна в HYPERMES Premium','error');return window.openPremium()}
+  const bridge=window.__hgx||{},uid=String(bridge.uid||'');
+  const chats=Object.values(bridge.chats||{}).filter(c=>c&&c.type==='channel'&&(String(c.ownerId)===uid||(Array.isArray(c.admins)&&c.admins.map(String).includes(uid))));
+  const posts=Array.isArray(bridge.postsList)?bridge.postsList:[];
+  const countReactions=value=>{
+    if(!value||typeof value!=='object')return 0;
+    return Object.values(value).reduce((sum,v)=>sum+(Array.isArray(v)?v.length:(v&&typeof v==='object'?Object.keys(v).length:(v?1:0))),0);
+  };
+  const rows=chats.map(c=>{
+    const ownPosts=posts.filter(p=>p&&String(p.channelId)===String(c.id));
+    const views=ownPosts.reduce((n,p)=>n+(Array.isArray(p.views)?p.views.length:(Number(p.views)||0)),0);
+    const reactions=ownPosts.reduce((n,p)=>n+countReactions(p.reactions),0);
+    const members=Array.isArray(c.members)?c.members.length:0;
+    return {name:c.title||'Канал без названия',id:c.id,members,posts:ownPosts.length,views,reactions};
+  }).sort((a,b)=>b.views-a.views);
+  const total=rows.reduce((a,r)=>({members:a.members+r.members,posts:a.posts+r.posts,views:a.views+r.views,reactions:a.reactions+r.reactions}),{members:0,posts:0,views:0,reactions:0});
+  const modal=document.createElement('div');modal.id='hgCreatorStudio';
+  const fmt=n=>Number(n||0).toLocaleString('ru-RU');
+  modal.innerHTML=`<section class="hgc-box" role="dialog" aria-modal="true" aria-label="Creator Studio">
+    <header class="hgc-head"><div><div class="hgc-kicker">HYPERMES PREMIUM</div><h2>Creator Studio</h2><p>Статистика ваших каналов</p></div><button type="button" data-close aria-label="Закрыть">×</button></header>
+    <div class="hgc-body">
+      <div class="hgc-stats"><div><b>${fmt(total.members)}</b><span>Подписчики</span></div><div><b>${fmt(total.posts)}</b><span>Публикации</span></div><div><b>${fmt(total.views)}</b><span>Просмотры</span></div><div><b>${fmt(total.reactions)}</b><span>Реакции</span></div></div>
+      <div class="hgc-label">МОИ КАНАЛЫ</div>
+      ${rows.length?rows.map(r=>`<article class="hgc-channel"><div class="hgc-channel-name">${esc(r.name)}</div><div class="hgc-channel-meta"><span>${fmt(r.members)} подписч.</span><span>${fmt(r.posts)} постов</span><span>${fmt(r.views)} просмотров</span><span>${fmt(r.reactions)} реакций</span></div><button type="button" data-open-channel="${esc(r.id)}">Открыть канал</button></article>`).join(''):'<div class="hgc-empty">Пока нет каналов, которыми вы владеете или управляете. Создайте канал или получите права администратора — статистика появится здесь.</div>'}
+      <p class="hgc-footnote">Показатели рассчитаны по данным, доступным веб-версии. Просмотры суммируются по счётчикам публикаций; уникальный охват и динамика по дням пока не рассчитываются.</p>
+    </div></section>`;
+  document.body.appendChild(modal);
+  modal.addEventListener('click',e=>{
+    if(e.target===modal||e.target.closest('[data-close]'))return modal.remove();
+    const b=e.target.closest('[data-open-channel]');if(b){const id=b.dataset.openChannel;modal.remove();bridge.openChat&&bridge.openChat(id)}
+  });
+  const key=e=>{if(e.key==='Escape'){modal.remove();document.removeEventListener('keydown',key)}};
+  document.addEventListener('keydown',key);
+};
+
 window.openPremium=function(){
   const old=$('pmModal');if(old)old.remove();
   const m=document.createElement('div');m.id='pmModal';document.body.appendChild(m);draw();load();
@@ -127,6 +165,7 @@ window.openPremium=function(){
     if(t&&t.dataset.st){await H().saveStyle({[t.dataset.st]:t.dataset.v});return window.showToast('Сохранено','success')}
     if(act==='ghost'){const S=X().settings();S.ghostTyping=!S.ghostTyping;X().save();window.showToast(S.ghostTyping?'Режим призрака включён':'Режим призрака выключен','success');return draw()}
     if(act==='search')return window.hgSearchAll();
+    if(act==='creator')return window.hgOpenCreatorStudio();
     if(!act||t.disabled)return;
     const note=(($('pmNote')||{}).value||'').trim();
     if(act==='send'&&note.length<3){const n=$('pmNote');if(n){n.scrollIntoView({block:'center',behavior:'smooth'});n.focus()}return window.showToast('Напишите, как вы оплатили (минимум 3 символа)','error')}

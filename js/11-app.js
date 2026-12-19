@@ -2039,7 +2039,6 @@
     var hgOutbox, hgSync;
     function hgCore() {
       if (hgSync) return;
-      try { localStorage.removeItem('hg_outbox_v1'); } catch (e) {}
       hgOutbox = HG.createOutbox({ request: apiRequest, uid: () => currentUserId,
         onReject: e => console.warn('Outbox:', e) });
       hgSync = HG.createSync({ request: apiRequest, token: getAuthToken, apply: applyServerSnapshot,
@@ -2142,9 +2141,23 @@
       renderIfLoggedIn();
     }
 
+    let __hgProfileRefreshRaf = null;
+    function refreshOpenProfileSettings() {
+      const modal = document.getElementById('settingsModal');
+      if (settingsTab !== 'profile' || !modal || modal.classList.contains('hidden') || __hgProfileRefreshRaf) return;
+      __hgProfileRefreshRaf = requestAnimationFrame(() => {
+        __hgProfileRefreshRaf = null;
+        const current = document.getElementById('settingsModal');
+        if (settingsTab === 'profile' && current && !current.classList.contains('hidden')) renderSettingsModal();
+      });
+    }
+
     window.dbUpdate = dbUpdate;
     async function dbUpdate(colName, docId, patch) {
       applyLocalMutation('update', colName, docId, patch);
+      const profileUiFields = ['displayName', 'initials', 'bio', 'customStatusText', 'status', 'avatarColor', 'avatarUrl', 'bannerUrl', 'bannerColor', 'premiumStyle', 'badges'];
+      const refreshProfileTab = colName === 'hg_users' && String(docId) === String(currentUserId) && Object.keys(patch || {}).some(key => profileUiFields.includes(key));
+      if (refreshProfileTab) refreshOpenProfileSettings();
       if (useCloud) {
         renderIfLoggedIn();
         try { await apiRequest({ action: 'update', collection: colName, id: docId, patch }); }
@@ -4267,18 +4280,40 @@
       showToast('Пост опубликован!', 'success');
     };
 
-    window.togglePostLike = async function(postId, btnEl) {
-      const post = postsList.find(p => p.id === postId);
+    window.togglePostLike = async function(postId, button) {
+      const post = postsList.find(p => String(p.id) === String(postId));
       if (!post || !currentUserId) return;
       const likes = Array.isArray(post.likes) ? [...post.likes] : [];
       const idx = likes.indexOf(currentUserId);
-      const willLike = idx === -1;
-      if (willLike) likes.push(currentUserId);
-      else likes.splice(idx, 1);
-      if (window.triggerFeedLikeAnim && btnEl) {
-        window.triggerFeedLikeAnim(btnEl, willLike);
+      if (idx > -1) likes.splice(idx, 1);
+      else likes.push(currentUserId);
+      post.likes = likes;
+      const liked = likes.includes(currentUserId);
+      if (window.triggerFeedLikeAnim && button && !liked) {
+        window.triggerFeedLikeAnim(button, true);
+      } else if (window.triggerFeedLikeAnim && button && liked) {
+        window.triggerFeedLikeAnim(button, false);
       }
-      await dbUpdate('hg_posts', postId, { likes });
+      const buttons = new Set();
+      if (button && button.matches?.('[data-like-post]')) buttons.add(button);
+      document.querySelectorAll('[data-like-post]').forEach(el => {
+        if (String(el.getAttribute('data-like-post')) === String(postId)) buttons.add(el);
+      });
+      buttons.forEach(el => {
+        el.classList.toggle('is-liked', liked);
+        el.classList.toggle('text-rose-500', liked);
+        el.setAttribute('aria-pressed', String(liked));
+        const heart = el.querySelector('.hg-like-heart');
+        if (heart) heart.setAttribute('fill', liked ? 'currentColor' : 'none');
+        const count = el.querySelector('.hg-like-count');
+        if (count) count.textContent = String(likes.length);
+      });
+      try {
+        await dbUpdate('hg_posts', postId, { likes });
+      } catch (error) {
+        console.warn('[HGFeed] like save failed:', error);
+        showToast('Не удалось сохранить отметку «Нравится». Проверьте соединение.', 'error');
+      }
     };
 
     window.togglePostComments = function(postId) {
@@ -4857,6 +4892,7 @@ function renderFeedView() {
       setHtmlIfChanged(listEl, nextFeedHtml);
       hgObservePostViews();
       hgHandlePostDeepLink();
+      try { window.HGPerformance?.record('feed-dom', 0, { rendered: listEl.querySelectorAll('article[data-post-id]').length, matched: filtered.length, loaded: Math.min(filtered.length, feedLimit), strategy: 'progressive-page' }); } catch (_) {}
     }
 
     window.selectChat = function(chatId) {
@@ -5230,11 +5266,46 @@ function renderFeedView() {
           </div>
         `;
       }).join('');
-      const didChangeMsgs = setHtmlIfChanged(container, nextMsgsHtml);
+      // Convert the already-rendered message markup into stable keyed entries.
+      // This preserves the Desktop-specific message HTML and delegates only the
+      // visible DOM window to the shared chat virtualizer.
+      window.__hgActiveChatId = String(chat.id);
+      window.__hgRenderActiveChat = renderActiveChat;
+      let renderEntries = [];
+      try {
+        const template = document.createElement('template');
+        template.innerHTML = nextMsgsHtml;
+        let pendingHtml = '';
+        template.content.childNodes.forEach(node => {
+          if (node.nodeType === Node.ELEMENT_NODE && /^msg_/.test(node.id || '')) {
+            const messageId = String(node.id).slice(4);
+            node.setAttribute('data-hg-chat-key', 'msg:' + messageId);
+            renderEntries.push({ key: 'msg:' + messageId, html: pendingHtml + node.outerHTML });
+            pendingHtml = '';
+          } else {
+            pendingHtml += node.nodeType === Node.ELEMENT_NODE ? node.outerHTML : (node.textContent || '');
+          }
+        });
+        if (pendingHtml && renderEntries.length) renderEntries[renderEntries.length - 1].html += pendingHtml;
+      } catch (e) { renderEntries = []; }
+      const virtualChat = renderEntries.length && window.HGChatVirtualizer?.configure
+        ? window.HGChatVirtualizer.configure(container, chat.id, renderEntries, {
+            initialBottom: switched,
+            keepDistance,
+            threshold: 100,
+            overscan: 900
+          })
+        : null;
+      const visibleEntries = virtualChat?.entries || renderEntries;
+      const finalMsgsHtml = visibleEntries.length
+        ? visibleEntries.map(entry => entry.html).join('')
+        : nextMsgsHtml;
+      const didChangeMsgs = setHtmlIfChanged(container, finalMsgsHtml);
       msgs.forEach(m => animatedMsgIds.add(m.id));
       if (didChangeMsgs || switched) {
         container.scrollTop = keepDistance != null ? Math.max(0, container.scrollHeight - keepDistance) : ((switched || nearBottom || mineNew) ? container.scrollHeight : prevTop);
       }
+      if (virtualChat?.enabled) window.HGChatVirtualizer.afterRender(container, chat.id);
       markActiveChatAsRead();
       markChannelPostsViewed(chat, msgs);
     }
@@ -5242,6 +5313,7 @@ function renderFeedView() {
     let editingMsgId = null;
     let forwardingMsgId = null;
     const chatDraftsMap = {};
+    let chatDraftsLoadedForUid = '';
     let mediaRecorderRef = null;
     let voiceChunks = [];
     let isRecordingVoice = false;
@@ -5328,20 +5400,62 @@ function renderFeedView() {
       saveSettings();
     };
 
+    function ensureChatDraftsLoaded() {
+      const uid = String(currentUserId || '');
+      if (chatDraftsLoadedForUid === uid) return;
+      Object.keys(chatDraftsMap).forEach(id => delete chatDraftsMap[id]);
+      chatDraftsLoadedForUid = uid;
+      if (!uid) return;
+      try {
+        const raw = localStorage.getItem(`hg_chat_drafts_v1:${uid}`);
+        const parsed = raw ? JSON.parse(raw) : {};
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return;
+        Object.entries(parsed).slice(-100).forEach(([chatId, value]) => {
+          if (typeof chatId === 'string' && typeof value === 'string' && value.trim()) chatDraftsMap[chatId] = value.slice(0, 10000);
+        });
+      } catch (error) { console.warn('[HYPERMES] Could not restore local chat drafts:', error); }
+    }
+
+    function persistChatDrafts() {
+      const uid = String(currentUserId || '');
+      if (!uid) return;
+      try {
+        const safeDrafts = Object.create(null);
+        Object.entries(chatDraftsMap).slice(-100).forEach(([chatId, value]) => {
+          if (typeof value === 'string' && value.trim()) safeDrafts[chatId] = value.slice(0, 10000);
+        });
+        const key = `hg_chat_drafts_v1:${uid}`;
+        if (Object.keys(safeDrafts).length) localStorage.setItem(key, JSON.stringify(safeDrafts));
+        else localStorage.removeItem(key);
+      } catch (error) { console.warn('[HYPERMES] Could not persist local chat drafts:', error); }
+    }
+
     function saveCurrentComposerDraft() {
       const inp = document.getElementById('messageInput');
       if (!inp || !activeChatId || editingMsgId) return;
+      ensureChatDraftsLoaded();
       const val = inp.value.trim();
-      if (val) chatDraftsMap[activeChatId] = val;
+      if (val) chatDraftsMap[activeChatId] = val.slice(0, 10000);
       else delete chatDraftsMap[activeChatId];
+      persistChatDrafts();
     }
 
     function restoreComposerDraft(chatId) {
       const inp = document.getElementById('messageInput');
       if (!inp) return;
+      ensureChatDraftsLoaded();
       if (!editingMsgId) {
         inp.value = chatDraftsMap[chatId] || '';
+        inp.style.height = 'auto';
+        inp.style.height = `${Math.min(inp.scrollHeight || 0, 128)}px`;
       }
+    }
+
+    const __hgDraftInput = document.getElementById('messageInput');
+    if (__hgDraftInput && !__hgDraftInput.dataset.hgDraftPersistBound) {
+      __hgDraftInput.dataset.hgDraftPersistBound = '1';
+      __hgDraftInput.addEventListener('input', () => { if (!editingMsgId) saveCurrentComposerDraft(); });
+      __hgDraftInput.addEventListener('blur', saveCurrentComposerDraft);
     }
 
     window.ctxEdit = function() {
@@ -5792,6 +5906,18 @@ window.__hgSeekVoice = function(e, msgId) {
     };
 
     let __hgSendLock = false;
+    window.togglePinFeedPost = async function(postId) {
+      const post = postsList.find(p => String(p.id) === String(postId));
+      if (!post) return;
+      const nextPin = !post.pinned;
+      try {
+        await dbUpdate('hg_posts', postId, { pinned: nextPin, pinnedAt: nextPin ? Date.now() : 0 });
+        showToast(nextPin ? 'Пост закреплён вверху ленты' : 'Пост откреплён', 'success');
+      } catch (error) {
+        showToast('Не удалось изменить закрепление поста', 'error');
+      }
+    };
+
     window.sendMessage = async function() {
       if (mediaUploading || __hgSendLock) return;
       const input = document.getElementById('messageInput');
@@ -5866,6 +5992,7 @@ window.__hgSeekVoice = function(e, msgId) {
       const targetChatId = activeChatId;
       const backupInputText = input.value;
       delete chatDraftsMap[targetChatId];
+      persistChatDrafts();
       notifyTyping(false);
       input.value = '';
       input.style.height = 'auto';
@@ -7554,6 +7681,7 @@ window.__hgSeekVoice = function(e, msgId) {
     Object.defineProperties(window.__hgx, {
       users: { configurable: true, get: () => usersMap },
       messagesList: { configurable: true, get: () => messagesList },
+      postsList: { configurable: true, get: () => postsList },
       activeChatId: { configurable: true, get: () => activeChatId },
       openChat: { configurable: true, value: (id) => {
         if (!id || !chatsMap[id]) return false;

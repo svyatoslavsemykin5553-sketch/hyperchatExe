@@ -1,0 +1,12 @@
+HYPERMES Desktop — Feature migration update (2026-12-19)
+
+- Ported HYPERMES Premium Creator Studio from the Web Premium UI, using the platform bridge for current account, channels, posts and channel navigation.
+- Added per-account local chat draft persistence (up to 100 chats, 10,000 characters per draft), restored on chat open and saved while typing/when leaving the composer.
+- Added missing feed-post pin/unpin handler used by the post context menu.
+- Explicit profile edits now refresh the currently open Profile settings tab without refreshing it during background sync.
+- Android topic/tag chips now have a working search-filter fallback.
+- Added optimistic post-like updates: local model and all matching like controls update immediately; server persistence remains asynchronous and failures show an error.
+- Preserved queued offline sends during initialization instead of clearing the persisted outbox.
+- Preserved existing platform bridges, chat rendering and native integrations.
+
+Validation: source syntax and static integration checks are run during packaging. Real Electron/Android runtime tests are not claimed.

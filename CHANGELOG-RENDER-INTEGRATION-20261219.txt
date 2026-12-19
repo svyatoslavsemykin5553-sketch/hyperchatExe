@@ -1,0 +1,14 @@
+HYPERMES Desktop — Render integration update (2026-12-19)
+
+- Integrated the shared variable-height chat virtualizer into the actual Desktop message renderer.
+- Existing Desktop message HTML is retained; generated message rows receive stable virtualizer keys.
+- Off-screen message rows are represented by measured-height spacers while the virtualizer is active.
+- Added spacer geometry rules to the render-stability stylesheet.
+- Added feed render performance instrumentation for the existing progressive page renderer.
+- Preserved the existing Electron bridge and platform-specific UI.
+
+Validation:
+- Main application JavaScript passes `node --check`.
+- Shared Web virtualizer and stability test suite: 52/52 tests pass.
+- Static integration assertions pass.
+- Electron runtime/device testing has not been performed in this environment.

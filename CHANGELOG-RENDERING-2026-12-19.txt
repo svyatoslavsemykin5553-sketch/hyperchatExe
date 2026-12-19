@@ -1,0 +1,8 @@
+HYPERMES Desktop — rendering stability update (2026-12-19)
+
+- Feed reconciliation now reports actual DOM changes, keeps stable post nodes, and only morphs a card when its generated HTML changed.
+- Feed images receive lazy loading and async decoding hints.
+- Message rendering continues to use the Web-aligned keyed DOM reconciliation and variable-height chat virtualizer.
+- Existing message nodes are not replaced solely because renderActiveChat was called again (for example after a theme/settings refresh).
+
+Validation: JavaScript syntax check passed; source Web test suite passed (35/35). Electron packaging and live multi-device call tests were not run.

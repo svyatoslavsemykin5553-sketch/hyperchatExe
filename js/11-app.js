@@ -2334,6 +2334,71 @@
       HG.morph(el, nextHtml);
       return true;
     }
+
+    // Keyed child reconciliation: keep message DOM nodes mounted across theme,
+    // receipt and call-state updates. Only changed message rows are morphed.
+    function hgParseSingleElement(rawHtml) {
+      const tpl = document.createElement('template');
+      tpl.innerHTML = String(rawHtml || '').trim();
+      return tpl.content.firstElementChild;
+    }
+    function hgReconcileKeyedList(container, entries, opts = {}) {
+      if (!container) return false;
+      const unique = new Map();
+      for (const entry of (entries || [])) {
+        const key = String(entry?.key ?? '');
+        if (key) unique.set(key, entry);
+      }
+      entries = Array.from(unique.values());
+      if (!entries.length) {
+        const emptyHtml = opts.emptyHtml || '';
+        if (container.__hgEmptyStateHtml === emptyHtml && container.children.length === (emptyHtml ? 1 : 0)) return false;
+        container.__hgEmptyStateHtml = emptyHtml;
+        container.innerHTML = emptyHtml;
+        return true;
+      }
+      if (container.__hgEmptyStateHtml !== undefined) {
+        container.__hgEmptyStateHtml = undefined;
+        container.innerHTML = '';
+      }
+      const existing = new Map();
+      Array.from(container.children).forEach(node => {
+        const key = node.getAttribute('data-hg-key');
+        if (key) existing.set(key, node); else node.remove();
+      });
+      const nextKeys = new Set(entries.map(entry => entry.key));
+      let changed = false;
+      for (const [key, node] of existing) if (!nextKeys.has(key)) { node.remove(); existing.delete(key); changed = true; }
+      let cursor = container.firstElementChild;
+      for (const entry of entries) {
+        let node = existing.get(entry.key);
+        if (node) {
+          if (node.__hgItemHtml !== entry.html) {
+            const parsed = hgParseSingleElement(entry.html);
+            if (parsed) {
+              Array.from(parsed.attributes).forEach(attr => { if (node.getAttribute(attr.name) !== attr.value) node.setAttribute(attr.name, attr.value); });
+              Array.from(node.attributes).forEach(attr => { if (attr.name !== 'data-hg-key' && !parsed.hasAttribute(attr.name)) node.removeAttribute(attr.name); });
+              if (window.HG?.morph) window.HG.morph(node, parsed.innerHTML);
+              else if (window.HGDom?.morph) window.HGDom.morph(node, parsed.innerHTML);
+              else node.innerHTML = parsed.innerHTML;
+              node.__hgItemHtml = entry.html;
+              changed = true;
+            }
+          }
+          if (node !== cursor) { container.insertBefore(node, cursor); changed = true; }
+          else cursor = cursor ? cursor.nextElementSibling : null;
+        } else {
+          node = hgParseSingleElement(entry.html);
+          if (!node) continue;
+          node.setAttribute('data-hg-key', entry.key);
+          node.__hgItemHtml = entry.html;
+          if (entry.isNew && !document.body.classList.contains('hg-no-anim')) node.classList.add('msg-animate');
+          container.insertBefore(node, cursor);
+          changed = true;
+        }
+      }
+      return changed;
+    }
     const __domAttrCache = new WeakMap();
     function applyAvatarElStable(el, entity, baseClasses) {
       if (!el) return;
@@ -4800,21 +4865,27 @@ function hgHandlePostDeepLink() {
 function hgFeedReconcileKeyed(container, entries, emptyHtml = '') {
       if (!container) return false;
       if (!entries || !entries.length) {
-        if (container.__hgFeedEmptyHtml === emptyHtml) return false;
+        if (container.__hgFeedEmptyHtml === emptyHtml && container.children.length === (emptyHtml ? 1 : 0)) return false;
         container.__hgFeedEmptyHtml = emptyHtml;
         container.innerHTML = emptyHtml;
         return true;
       }
-      container.__hgFeedEmptyHtml = null;
+      let changed = false;
+      if (container.__hgFeedEmptyHtml !== null && container.__hgFeedEmptyHtml !== undefined) {
+        container.__hgFeedEmptyHtml = null;
+        container.replaceChildren();
+        changed = true;
+      }
       const unique = new Map();
-      entries.forEach(entry => { if (entry && entry.key) unique.set(String(entry.key), entry); });
+      entries.forEach(entry => { if (entry && entry.key != null) unique.set(String(entry.key), entry); });
       const current = new Map();
       Array.from(container.children).forEach(node => {
         const key = node.getAttribute('data-hg-key');
-        if (key) current.set(key, node); else node.remove();
+        if (key) current.set(key, node);
+        else { node.remove(); changed = true; }
       });
       const keys = new Set(unique.keys());
-      current.forEach((node, key) => { if (!keys.has(key)) { node.remove(); current.delete(key); } });
+      current.forEach((node, key) => { if (!keys.has(key)) { node.remove(); current.delete(key); changed = true; } });
       let cursor = container.firstElementChild;
       for (const [key, entry] of unique) {
         let node = current.get(key);
@@ -4829,9 +4900,10 @@ function hgFeedReconcileKeyed(container, entries, emptyHtml = '') {
               if (window.HGDom && typeof window.HGDom.morph === 'function') window.HGDom.morph(node, fresh.innerHTML);
               else if (node.innerHTML !== fresh.innerHTML) node.innerHTML = fresh.innerHTML;
               node.__hgFeedHtml = entry.html;
+              changed = true;
             }
           }
-          if (node !== cursor) container.insertBefore(node, cursor);
+          if (node !== cursor) { container.insertBefore(node, cursor); changed = true; }
           else cursor = cursor ? cursor.nextElementSibling : null;
         } else {
           const tpl = document.createElement('template');
@@ -4841,9 +4913,10 @@ function hgFeedReconcileKeyed(container, entries, emptyHtml = '') {
           node.setAttribute('data-hg-key', key);
           node.__hgFeedHtml = entry.html;
           container.insertBefore(node, cursor);
+          changed = true;
         }
       }
-      return true;
+      return changed;
     }
 
     function renderFeedView() {
@@ -4945,7 +5018,7 @@ function hgFeedReconcileKeyed(container, entries, emptyHtml = '') {
         const commentsExpanded = openCommentsPosts.has(post.id);
         const canDelete = post.authorId === currentUserId || isAdmin();
 
-        return { key: String(post.id), html: hgPostCardHtml(post, author) };
+        return { key: String(post.id), html: hgPostCardHtml(post, author).replace(/<img /g, '<img loading=\"lazy\" decoding=\"async\" ') };
       });
       hgFeedReconcileKeyed(listEl, feedEntries);
       hgObservePostViews();
@@ -5113,7 +5186,7 @@ function hgFeedReconcileKeyed(container, entries, emptyHtml = '') {
         const showDateDivider = !!msg.timestamp && curDateStr !== prevDateStr;
 
         const dateDividerHtml = showDateDivider ? `
-          <div class="flex items-center gap-3 my-4 px-2 select-none">
+          <div data-hg-chat-key="div:${escapeHtml(curDateStr)}" class="flex items-center gap-3 my-4 px-2 select-none">
             <div class="flex-1 h-px bg-slate-300/60 dark:bg-white/10"></div>
             <span class="text-[11px] font-bold text-slate-500 dark:text-[#938f99] whitespace-nowrap">${formatDayDivider(msg.timestamp)}</span>
             <div class="flex-1 h-px bg-slate-300/60 dark:bg-white/10"></div>
@@ -5338,13 +5411,22 @@ function hgFeedReconcileKeyed(container, entries, emptyHtml = '') {
         template.innerHTML = nextMsgsHtml;
         let pendingHtml = '';
         template.content.childNodes.forEach(node => {
-          if (node.nodeType === Node.ELEMENT_NODE && /^msg_/.test(node.id || '')) {
+          if (node.nodeType !== Node.ELEMENT_NODE) return;
+          const dateKey = node.getAttribute('data-hg-chat-key');
+          if (dateKey) {
+            const key = String(dateKey);
+            node.setAttribute('data-hg-key', key);
+            renderEntries.push({ key, html: node.outerHTML, isNew: false });
+            return;
+          }
+          if (/^msg_/.test(node.id || '')) {
             const messageId = String(node.id).slice(4);
-            node.setAttribute('data-hg-chat-key', 'msg:' + messageId);
-            renderEntries.push({ key: 'msg:' + messageId, html: pendingHtml + node.outerHTML });
+            const key = 'msg:' + messageId;
+            node.setAttribute('data-hg-key', key);
+            renderEntries.push({ key, html: pendingHtml + node.outerHTML, isNew: !animatedMsgIds.has(messageId) });
             pendingHtml = '';
           } else {
-            pendingHtml += node.nodeType === Node.ELEMENT_NODE ? node.outerHTML : (node.textContent || '');
+            pendingHtml += node.outerHTML;
           }
         });
         if (pendingHtml && renderEntries.length) renderEntries[renderEntries.length - 1].html += pendingHtml;
@@ -5361,7 +5443,9 @@ function hgFeedReconcileKeyed(container, entries, emptyHtml = '') {
       const finalMsgsHtml = visibleEntries.length
         ? visibleEntries.map(entry => entry.html).join('')
         : nextMsgsHtml;
-      const didChangeMsgs = setHtmlIfChanged(container, finalMsgsHtml);
+      const didChangeMsgs = hgReconcileKeyedList(container, visibleEntries, {
+        emptyHtml: `<div class="h-full flex items-center justify-center"><div class="px-4 py-2 rounded-2xl bg-white/80 dark:bg-[#141318]/80 text-xs">Сообщений пока нет. Напишите первым!</div></div>`
+      });
       msgs.forEach(m => animatedMsgIds.add(m.id));
       if (didChangeMsgs || switched) {
         container.scrollTop = keepDistance != null ? Math.max(0, container.scrollHeight - keepDistance) : ((switched || nearBottom || mineNew) ? container.scrollHeight : prevTop);

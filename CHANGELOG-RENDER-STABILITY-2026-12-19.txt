@@ -1,0 +1,11 @@
+HYPERMES Desktop — render stability update (2026-12-19)
+
+- Chat message rows now use keyed DOM reconciliation rather than replacing the complete messages container HTML.
+- Date separators have stable keys and remain independent DOM nodes.
+- Unchanged message rows remain mounted when a theme or message setting causes a render pass.
+- Changed rows are morphed in place; deleted rows are removed and new rows are inserted individually.
+- Legacy call-card decoration no longer forces the chat scroll position to the bottom.
+- Call-card entrance animation was removed from the legacy mutation-based styling path to avoid replay/flicker.
+
+Validation performed: JavaScript syntax checks for modified files; ZIP integrity check; selected upstream Web chat/feed virtualizer and render-stability tests.
+Not performed: Electron runtime build, live backend integration, multi-device WebRTC test, or full UI automation.

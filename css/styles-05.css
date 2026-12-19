@@ -365,7 +365,7 @@ select option{background:#1d1b20;color:#e6e0e9}
 .hgch-b{grid-template-columns:1fr 1fr}.hgch-main:not(:disabled):active,.hgch-sec:active{transform:scale(.96)}
 .hgc-chips{display:flex;gap:8px}.hgc-chips button{flex:1;padding:8px;border-radius:12px;background:var(--md-s3,#2b2930);font-weight:700;font-size:12px;transition:background .2s,transform .15s}
 .hgc-chips button:hover{background:var(--md-sc,#4a4458)}
-.hg-callmsg{display:inline-flex!important;align-items:center;gap:8px;margin:4px 0;padding:10px 16px;border-radius:16px;font-weight:600;font-size:14px;background:linear-gradient(135deg,color-mix(in srgb,var(--md-p,#d0bcff) 16%,var(--md-s3,#2b2930)),var(--md-s3,#2b2930));border:1px solid color-mix(in srgb,var(--md-p,#d0bcff) 25%,transparent);animation:hgPostIn .3s both}
+.hg-callmsg{display:inline-flex!important;align-items:center;gap:8px;margin:4px 0;padding:10px 16px;border-radius:16px;font-weight:600;font-size:14px;background:linear-gradient(135deg,color-mix(in srgb,var(--md-p,#d0bcff) 16%,var(--md-s3,#2b2930)),var(--md-s3,#2b2930));border:1px solid color-mix(in srgb,var(--md-p,#d0bcff) 25%,transparent)}
 .hg-callmsg.bad{background:linear-gradient(135deg,rgba(242,63,67,.2),var(--md-s3,#2b2930));border-color:rgba(242,63,67,.4);color:#ffb4b6}
 #btnCall{display:flex!important;align-items:center;gap:2px;padding:8px 10px!important;border-radius:12px!important;background:transparent!important;border:0!important;box-shadow:none!important;transition:background .2s,transform .15s}
 #btnCall:hover{background:var(--md-s3,#2b2930)!important}#btnCall:active{transform:scale(.92)}

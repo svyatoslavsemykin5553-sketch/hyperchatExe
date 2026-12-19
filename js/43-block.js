@@ -27,7 +27,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')document.getElementB
 const CM=/^[↗↙↖↘✕✖↩]?\s*(Исходящий|Входящий|Пропущенный|Отклонённый|Отклоненный|Заблокированный)[^\n]{0,40}(звонок|вызов)/i;
 setInterval(()=>{const c=document.getElementById('messagesContainer');if(!c)return;const sc=[c,c.parentElement].find(x=>x&&x.scrollHeight>x.clientHeight+5)||c,nb=sc.scrollHeight-sc.scrollTop-sc.clientHeight<120;let ch=0;[...c.children].slice(-40).forEach(r=>r.querySelectorAll('span,div,p').forEach(e=>{if(e.closest('.hg-callmsg,.hg-call'))return;if([...e.children].some(x=>!/^(svg|i|path)$/i.test(x.tagName)))return;const t=e.textContent.trim();if(t.length>=90||!CM.test(t))return;
 let h=e;while(h.parentElement&&h.parentElement!==c&&h.parentElement.textContent.trim()===t&&!/^msg_/.test(h.parentElement.id||'')&&!h.parentElement.classList.contains('dc-msg-row'))h=h.parentElement;
-h.classList.add('hg-callmsg');ch=1;if(/без ответа|пропущ|отклон/i.test(t))h.classList.add('bad')}));if(ch&&nb)sc.scrollTop=sc.scrollHeight},1200);
+h.classList.add('hg-callmsg');ch=1;if(/без ответа|пропущ|отклон/i.test(t))h.classList.add('bad')}));/* Keep the user's scroll position; decorating a call row must never jump the chat. */},1200);
 /* свои выпадающие списки вместо системных и листа на весь экран */
 let M=null;const closeM=()=>{if(M){M.m.remove();M=null}};
 window.hgSelectMenu=el=>{if(Date.now()-(window.__hgShut||0)<400)return;if(M&&M.el===el&&Date.now()-M.t<400)return;closeM();

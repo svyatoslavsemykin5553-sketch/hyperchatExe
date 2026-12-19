@@ -1,0 +1,19 @@
+HYPERMES Desktop — Full Unification delivery
+
+Included:
+- Shared Material 3 dark-surface tokens and refreshed call-stage layout.
+- Creator Studio entry is available in Settings for Premium users; removed the duplicate entry from the Premium purchase window.
+- Remote video track visibility now reacts to live/muted/ended states.
+- Screen-share termination now uses the common video-track cleanup path and clears stale local/remote preview state.
+- Removed a duplicate camera-off call.
+- Web progressive feed/chat rendering modules and platform renderer integration from the previous migration pass remain included.
+
+Validation performed:
+- node --check on every JavaScript file: passed.
+- All local JS/CSS references from index.html: resolved.
+- Web regression suite: 52/52 passed (tests run against the Web source, not Electron runtime).
+
+Not validated in this environment:
+- Electron packaged build and live Electron runtime.
+- Real WebRTC calls, camera permissions, screen capture, and remote-client behavior.
+- Live backend/Jino integration.

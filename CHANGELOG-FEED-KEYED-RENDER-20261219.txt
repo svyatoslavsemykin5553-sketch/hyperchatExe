@@ -1,0 +1,9 @@
+HYPERMES Desktop — Feed keyed DOM reconciliation
+
+- Replaced whole-feed HTML replacement with stable post-key reconciliation.
+- Existing post article nodes are reused by post ID; unchanged cards are not morphed.
+- Changed cards are morphed in place through the existing HGDom implementation.
+- Removed posts are removed, newly loaded posts are inserted in order, and empty states are reconciled.
+- Existing post view observation and deep-link handling remain in place.
+
+Validation: all JavaScript files passed `node --check`. No Electron runtime/build or live backend/two-device test was run in this environment.

@@ -1,0 +1,39 @@
+/* HYPERMES unified Material 3 surfaces — shared tokens for desktop and Android */
+:root {
+  color-scheme: dark;
+  --hg-m3-bg: #111318;
+  --hg-m3-surface: #191b22;
+  --hg-m3-surface-2: #20232b;
+  --hg-m3-surface-3: #292d36;
+  --hg-m3-outline: #3a3f4a;
+  --hg-m3-text: #e6e1e9;
+  --hg-m3-muted: #a6a1ad;
+  --hg-m3-accent: #a99bff;
+  --hg-m3-accent-container: #39305f;
+  --hg-m3-radius: 20px;
+}
+html.dark, body:not(.dc-light) {
+  background: var(--hg-m3-bg);
+  color: var(--hg-m3-text);
+  --hg-surface: var(--hg-m3-surface);
+  --hg-surface-container: var(--hg-m3-surface-2);
+  --hg-outline: var(--hg-m3-outline);
+}
+#callOverlay { background:var(--hg-m3-bg)!important; color:var(--hg-m3-text)!important; }
+#callOverlay > div:first-child, #callOverlay > div:last-of-type { background:var(--hg-m3-surface)!important; border-color:var(--hg-m3-outline)!important; }
+#callVideoStage { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:stretch; gap:16px; padding:clamp(12px,2.4vw,28px); }
+#callVideoStage > div { width:100%; min-width:0; min-height:240px; max-height:calc(100dvh - 190px); background:var(--hg-m3-surface-2)!important; border:1px solid var(--hg-m3-outline)!important; border-radius:24px!important; overflow:hidden; }
+#callVideoStage video { width:100%; height:100%; object-fit:contain; }
+#callOverlay button { min-width:48px; min-height:48px; border-radius:999px; transition:background-color .18s ease, transform .18s ease; }
+#callOverlay button:active { transform:scale(.94); }
+#callOverlay button.hg-accent-bg { background:var(--hg-m3-accent-container)!important; color:var(--hg-m3-text)!important; }
+#settingsModal > div { background:var(--hg-m3-surface)!important; border-color:var(--hg-m3-outline)!important; }
+#settingsTabs .hg-settings-creator { color:var(--hg-m3-accent)!important; background:var(--hg-m3-accent-container)!important; }
+#settingsTabs .hg-settings-creator:hover { filter:brightness(1.12); }
+@media(max-width:700px) {
+  #callVideoStage { grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto; gap:10px; padding:10px; }
+  #callVideoStage > div { min-height:0; max-height:none; }
+  #callVideoStage > #localVideoBox { max-height:26dvh; }
+  #callOverlay > div:last-of-type { padding-bottom:calc(12px + env(safe-area-inset-bottom))!important; gap:10px!important; }
+}
+@media(prefers-reduced-motion:reduce) { #callOverlay button { transition:none!important; } }

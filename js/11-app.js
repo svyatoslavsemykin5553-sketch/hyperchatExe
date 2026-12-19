@@ -3089,8 +3089,8 @@
       const vid = document.getElementById('remoteVideoEl');
       const ph = document.getElementById('remoteVideoPlaceholder');
       if (!vid || !ph) return;
-      const hasLiveVideo = stream && stream.getVideoTracks().some(t => t.readyState === 'live' && !t.muted);
-      if (stream && stream.getVideoTracks().length > 0) {
+      const hasLiveVideo = !!(stream && stream.getVideoTracks().some(t => t.readyState === 'live' && !t.muted && t.enabled !== false));
+      if (hasLiveVideo) {
         vid.srcObject = stream;
         vid.play().catch(() => {});
         vid.classList.remove('hidden');
@@ -3211,20 +3211,19 @@
         a.play().catch(() => {});
         if (track.kind === 'video') {
           updateRemoteVideoBox(call.remoteStream);
+          const refreshRemoteVideo = () => {
+            if (!call || !call.remoteStream) return;
+            const live = call.remoteStream.getVideoTracks().some(t => t.readyState === 'live' && !t.muted && t.enabled !== false);
+            updateRemoteVideoBox(live ? call.remoteStream : null);
+          };
           track.onended = () => {
             if (call && call.remoteStream) {
               call.remoteStream.removeTrack(track);
-              updateRemoteVideoBox(call.remoteStream);
+              refreshRemoteVideo();
             }
           };
-          track.onmute = () => {
-            if (call && call.remoteStream && !call.remoteStream.getVideoTracks().some(t => !t.muted)) {
-              updateRemoteVideoBox(null);
-            }
-          };
-          track.onunmute = () => {
-            if (call && call.remoteStream) updateRemoteVideoBox(call.remoteStream);
-          };
+          track.onmute = refreshRemoteVideo;
+          track.onunmute = refreshRemoteVideo;
         }
       };
       pc.onconnectionstatechange = () => {
@@ -3359,9 +3358,19 @@
         btnScr?.classList.add('hg-accent-bg');
         sTrack.onended = () => {
           if (call && call.screenStream) {
+            const activeCall = call;
             call.screenStream = null;
             btnScr?.classList.remove('hg-accent-bg');
-            setCallVideoTrack(null);
+            // Stop the sender track through the same path used by the camera toggle.
+            // replaceTrack(null) causes the remote receiver to mute; its onmute handler
+            // then swaps the stale video frame for the call placeholder.
+            setCallVideoTrack(null).catch(() => {
+              if (activeCall.videoSender) activeCall.videoSender.replaceTrack(null).catch(() => {});
+              updateLocalVideoBox(null);
+            });
+            const remoteHasLiveVideo = !!activeCall.remoteStream && activeCall.remoteStream
+              .getVideoTracks().some(t => t.readyState === 'live' && !t.muted && t.enabled !== false);
+            updateRemoteVideoBox(remoteHasLiveVideo ? activeCall.remoteStream : null);
           }
         };
         await setCallVideoTrack(sTrack, 'Вы (демонстрация экрана)');
@@ -4788,7 +4797,56 @@ function hgHandlePostDeepLink() {
       }, 100);
     }
 
-function renderFeedView() {
+function hgFeedReconcileKeyed(container, entries, emptyHtml = '') {
+      if (!container) return false;
+      if (!entries || !entries.length) {
+        if (container.__hgFeedEmptyHtml === emptyHtml) return false;
+        container.__hgFeedEmptyHtml = emptyHtml;
+        container.innerHTML = emptyHtml;
+        return true;
+      }
+      container.__hgFeedEmptyHtml = null;
+      const unique = new Map();
+      entries.forEach(entry => { if (entry && entry.key) unique.set(String(entry.key), entry); });
+      const current = new Map();
+      Array.from(container.children).forEach(node => {
+        const key = node.getAttribute('data-hg-key');
+        if (key) current.set(key, node); else node.remove();
+      });
+      const keys = new Set(unique.keys());
+      current.forEach((node, key) => { if (!keys.has(key)) { node.remove(); current.delete(key); } });
+      let cursor = container.firstElementChild;
+      for (const [key, entry] of unique) {
+        let node = current.get(key);
+        if (node) {
+          if (node.__hgFeedHtml !== entry.html) {
+            const tpl = document.createElement('template');
+            tpl.innerHTML = String(entry.html || '').trim();
+            const fresh = tpl.content.firstElementChild;
+            if (fresh) {
+              Array.from(fresh.attributes).forEach(a => { if (node.getAttribute(a.name) !== a.value) node.setAttribute(a.name, a.value); });
+              Array.from(node.attributes).forEach(a => { if (a.name !== 'data-hg-key' && !fresh.hasAttribute(a.name)) node.removeAttribute(a.name); });
+              if (window.HGDom && typeof window.HGDom.morph === 'function') window.HGDom.morph(node, fresh.innerHTML);
+              else if (node.innerHTML !== fresh.innerHTML) node.innerHTML = fresh.innerHTML;
+              node.__hgFeedHtml = entry.html;
+            }
+          }
+          if (node !== cursor) container.insertBefore(node, cursor);
+          else cursor = cursor ? cursor.nextElementSibling : null;
+        } else {
+          const tpl = document.createElement('template');
+          tpl.innerHTML = String(entry.html || '').trim();
+          node = tpl.content.firstElementChild;
+          if (!node) continue;
+          node.setAttribute('data-hg-key', key);
+          node.__hgFeedHtml = entry.html;
+          container.insertBefore(node, cursor);
+        }
+      }
+      return true;
+    }
+
+    function renderFeedView() {
       const cur = getCurrentUser();
       if (!cur) return;
       hgResolvePublicProfileRoute();
@@ -4855,7 +4913,7 @@ function renderFeedView() {
 
       if (!filtered.length) {
         const hgFiltered = (window.HGFeed && window.HGFeed.isActive()) || !!fq;
-        listEl.innerHTML = hgFiltered ? `
+        hgFeedReconcileKeyed(listEl, [], hgFiltered ? `
           <div class="p-8 rounded-2xl bg-white dark:bg-[#141318] border border-slate-200 dark:border-[#2e2b28] text-center space-y-3">
             <div class="text-sm font-bold">По этим фильтрам ничего не найдено</div>
             <div class="text-xs text-slate-500 dark:text-[#8d887c]">Попробуйте выбрать другие темы или теги.</div>
@@ -4866,12 +4924,12 @@ function renderFeedView() {
             <div class="text-sm font-bold">Постов пока нет</div>
             <div class="text-xs text-slate-500 dark:text-[#8d887c]">Станьте первым, кто опубликует запись в ленте!</div>
           </div>
-        `;
+        `);
         return;
       }
 
       const feedLimit = Math.max(8, Number(window.__hgFeedN) || 8);
-      const nextFeedHtml = filtered.slice(0, feedLimit).map(post => {
+      const feedEntries = filtered.slice(0, feedLimit).map(post => {
         const ch = post.channelId && chatsMap[post.channelId];
         const author = ch && hgCanPostAs(ch, post.authorId) ? { id: 'ch:' + ch.id, displayName: ch.title || 'Канал', username: 'канал', initials: (ch.title || 'К').slice(0, 2), avatarUrl: ch.avatarUrl, avatarColor: ch.avatarColor, badges: {} } : usersMap[post.authorId] || {
           id: post.authorId,
@@ -4887,13 +4945,16 @@ function renderFeedView() {
         const commentsExpanded = openCommentsPosts.has(post.id);
         const canDelete = post.authorId === currentUserId || isAdmin();
 
-        return hgPostCardHtml(post, author);
-      }).join('');
-      setHtmlIfChanged(listEl, nextFeedHtml);
+        return { key: String(post.id), html: hgPostCardHtml(post, author) };
+      });
+      hgFeedReconcileKeyed(listEl, feedEntries);
       hgObservePostViews();
       hgHandlePostDeepLink();
       try { window.HGPerformance?.record('feed-dom', 0, { rendered: listEl.querySelectorAll('article[data-post-id]').length, matched: filtered.length, loaded: Math.min(filtered.length, feedLimit), strategy: 'progressive-page' }); } catch (_) {}
     }
+
+    // Narrow render entrypoint used by progressive feed pagination.
+    window.__hgRenderFeedView = renderFeedView;
 
     window.selectChat = function(chatId) {
       if (document.getElementById('hgPostCommentsModal')) window.closePostComments?.();
@@ -6555,16 +6616,32 @@ window.__hgSeekVoice = function(e, msgId) {
       renderSettingsModal(true);
     };
 
+    function syncSettingsSwitch(key) {
+      const body = document.getElementById('settingsBody');
+      if (!body) return;
+      const checked = !!settings[key];
+      body.querySelectorAll(`[data-hg-setting-switch="${CSS.escape(String(key))}"]`).forEach(el => el.setAttribute('aria-checked', String(checked)));
+    }
+    let __hgSettingsRenderFrame = 0;
+    function scheduleSettingsRender() {
+      if (__hgSettingsRenderFrame) return;
+      __hgSettingsRenderFrame = requestAnimationFrame(() => {
+        __hgSettingsRenderFrame = 0;
+        const modal = document.getElementById('settingsModal');
+        if (modal && !modal.classList.contains('hidden')) renderSettingsModal(true);
+      });
+    }
     window.toggleSetting = function(key) {
       settings[key] = !settings[key];
       saveSettings();
-      renderSettingsModal(true);
+      syncSettingsSwitch(key);
     };
 
     window.setSetting = function(key, val) {
       settings[key] = val;
       saveSettings();
-      renderSettingsModal(true);
+      syncSettingsSwitch(key);
+      scheduleSettingsRender();
     };
 
     function switchRow(key, title, desc) {
@@ -6575,7 +6652,7 @@ window.__hgSeekVoice = function(e, msgId) {
             <div class="text-sm font-semibold">${title}</div>
             ${desc ? `<div class="text-xs text-slate-500 dark:text-[#8d887c] mt-0.5">${desc}</div>` : ''}
           </div>
-          <button type="button" role="switch" aria-checked="${checked}" onclick="toggleSetting('${key}')" class="hg-switch"></button>
+          <button type="button" role="switch" data-hg-setting-switch="${key}" aria-checked="${checked}" onclick="toggleSetting('${key}')" class="hg-switch"></button>
         </div>
       `;
     }
@@ -6608,7 +6685,7 @@ window.__hgSeekVoice = function(e, msgId) {
       __lastSettingsRenderSig = snapSig;
 
       const tabsEl = document.getElementById('settingsTabs');
-      tabsEl.innerHTML = SETTINGS_TABS.map(t => {
+      const settingsTabsMarkup = SETTINGS_TABS.map(t => {
         const active = t.id === settingsTab;
         return `
           <button onclick="setSettingsTab('${t.id}')" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap transition text-left ${active ? 'hg-accent-bg text-white' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-[#2b2930]'}">
@@ -6617,6 +6694,12 @@ window.__hgSeekVoice = function(e, msgId) {
           </button>
         `;
       }).join('');
+      const currentSettingsUser = getCurrentUser();
+      if (currentSettingsUser && typeof hgIsPremium === 'function' && hgIsPremium(currentSettingsUser.badges)) {
+        tabsEl.innerHTML = settingsTabsMarkup + `<button type="button" onclick="window.hgOpenCreatorStudio && window.hgOpenCreatorStudio()" class="hg-settings-creator flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap transition text-left"><span aria-hidden="true">✦</span><span>Creator Studio</span></button>`;
+      } else {
+        tabsEl.innerHTML = settingsTabsMarkup;
+      }
 
       const supportsCssMask = typeof CSS !== 'undefined' && CSS.supports && CSS.supports('-webkit-text-security', 'disc');
       const secretInputType = supportsCssMask ? 'text' : 'password';
@@ -6624,7 +6707,7 @@ window.__hgSeekVoice = function(e, msgId) {
 
       if (settingsTab === 'profile') {
         const curStatus = u.status || 'online';
-        const bannerColors = ['#7965e8', '#7965e8', '#eb459e', '#23a559', '#f0b132', '#00a8fc', '#9b59b6', '#18181b'];
+        const bannerColors = ['#7965e8', '#eb459e', '#23a559', '#f0b132', '#00a8fc', '#9b59b6', '#18181b'];
         const isPremUser = hgIsPremium(u.badges);
         settingsBodyEl.innerHTML = `
           <div class="space-y-5">

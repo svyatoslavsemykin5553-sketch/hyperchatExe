@@ -1,0 +1,21 @@
+/* Chat history virtual spacers: reserve the measured height of off-screen messages. */
+#messagesContainer.hg-chat-virtual-active > .hg-chat-virtual-spacer {
+  display: block !important;
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  pointer-events: none !important;
+  overflow: hidden !important;
+  visibility: hidden !important;
+  content-visibility: visible !important;
+  animation: none !important;
+}
+
+/* Virtual rows must expose their real layout size; content-visibility estimates can shift scroll anchors. */
+#messagesContainer.hg-chat-virtual-active > :not(.hg-chat-virtual-spacer) {
+  content-visibility: visible !important;
+  contain-intrinsic-size: none !important;
+}

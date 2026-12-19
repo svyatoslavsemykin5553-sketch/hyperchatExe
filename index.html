@@ -35,6 +35,8 @@
 <link rel="stylesheet" href="css/18-hg-no-replay.css?v=20261219-migrate-1">
 <link rel="stylesheet" href="css/19-hg-feed-accent.css?v=20261219-migrate-1">
 <link rel="stylesheet" href="css/20-hg-phase3o-polish.css?v=20261219-migrate-1">
+<link rel="stylesheet" href="css/22-hg-chat-virtual.css?v=20261219-finalize-1">
+  <link rel="stylesheet" href="css/27-hg-unified-material.css">
 </head>
 
 <body class="bg-[#121110] text-slate-100 select-none">
@@ -1238,5 +1240,25 @@
 .hg-chat-poll .space-y-1\.5>button{display:flex!important;justify-content:space-between!important;border-radius:12px!important;padding:8px 12px!important}
 button[title="Меню"][onclick="openDrawer()"]{display:none!important}
 </style><script src="js/61-hg-progressive-render.js"></script>
+
+<style id="hg-ui-unification-phase1">
+:root{color-scheme:dark;--hg-surface:#191a20;--hg-surface-container:#202127;--hg-outline:#343640;--hg-on-surface:#e6e1e9;--hg-m3-ease:cubic-bezier(.2,0,0,1)}
+html.dark,body:not(.dc-light){--hg-m3-bg:#111318;--hg-m3-panel:#191b22;--hg-m3-panel-2:#20232b;--hg-m3-line:#30343e;--hg-m3-text:#e5e1e9;--hg-m3-muted:#a6a1ad}
+body:not(.hg-no-anim) #settingsModal:not(.hidden){animation:hgM3Fade .2s var(--hg-m3-ease) both}
+body:not(.hg-no-anim) #settingsModal:not(.hidden)>div{animation:hgM3Dialog .28s var(--hg-m3-ease) both}
+#settingsModal>div{border:1px solid var(--hg-m3-line)!important;box-shadow:0 24px 80px #0008!important}
+#settingsModal button:focus-visible,#settingsModal input:focus-visible,#settingsModal select:focus-visible,#settingsModal textarea:focus-visible{outline:2px solid var(--hg-accent,#9b8cff)!important;outline-offset:2px}
+#callOverlay{background:var(--hg-m3-bg,#111318)!important;color:var(--hg-m3-text,#e5e1e9)}
+#callOverlay>div:first-child{background:var(--hg-m3-panel,#191b22)!important;border-color:var(--hg-m3-line,#30343e)!important}
+#callOverlay>div:last-of-type{background:var(--hg-m3-panel,#191b22)!important;border-color:var(--hg-m3-line,#30343e)!important}
+#callDiagBadge,#callOverlay button[onclick="openTurnPromptModal()"]{display:none!important}
+#callVideoStage>div{background:var(--hg-m3-panel-2,#20232b)!important;border:1px solid var(--hg-m3-line,#30343e)!important;border-radius:24px!important}
+#callOverlay button{transition:background-color .18s ease,transform .18s ease,box-shadow .18s ease}
+#callOverlay button:active{transform:scale(.94)}
+@keyframes hgM3Fade{from{opacity:0}to{opacity:1}}
+@keyframes hgM3Dialog{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){body:not(.hg-no-anim) #settingsModal:not(.hidden),body:not(.hg-no-anim) #settingsModal:not(.hidden)>div{animation:none!important}#callOverlay button{transition:none!important}}
+</style>
+
 </body>
 </html>

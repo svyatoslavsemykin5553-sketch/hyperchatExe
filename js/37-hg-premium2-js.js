@@ -98,7 +98,7 @@ function view(){
   const ghost=!!(X()&&X().settings().ghostTyping);
   const tune=on?`<div class="pm2-sec"><div class="pm2-h">Настройки Premium</div>
     <div class="pm2-card"><div class="pm2-row"><div><b>Режим призрака</b><div style="color:var(--md-osv);font-size:12.5px">Не показывать, что вы печатаете</div></div><button type="button" class="pm2-sw" role="switch" aria-checked="${ghost}" aria-label="Режим призрака" data-act="ghost"></button></div></div>
-    <div class="pm2-card"><button type="button" class="pm2-ghost" data-act="creator">Открыть Creator Studio</button>${window.hgStyleControls?window.hgStyleControls(true):''}<button type="button" class="pm2-ghost" data-act="search">Поиск по всем чатам</button>
+    <div class="pm2-card">${window.hgStyleControls?window.hgStyleControls(true):''}<button type="button" class="pm2-ghost" data-act="search">Поиск по всем чатам</button>
     <div style="margin-top:10px;color:var(--md-osv);font-size:12.5px">Закрепить чат или добавить в папку: правый клик по чату, на телефоне — долгое нажатие. Сохранить переписку: то же меню.</div></div></div>`:'';
   const cta=(!info||pending)?'':`<button type="button" class="pm2-cta" data-act="send" ${busy?'disabled':''}>${on?'Продлить Premium':'Оформить Premium'}</button><div class="pm2-note">Оплата подтверждается администратором вручную, обычно быстро</div>`;
   return `<div class="pm2"><button type="button" class="pm2-x" data-act="close" aria-label="Закрыть"></button>
@@ -165,7 +165,6 @@ window.openPremium=function(){
     if(t&&t.dataset.st){await H().saveStyle({[t.dataset.st]:t.dataset.v});return window.showToast('Сохранено','success')}
     if(act==='ghost'){const S=X().settings();S.ghostTyping=!S.ghostTyping;X().save();window.showToast(S.ghostTyping?'Режим призрака включён':'Режим призрака выключен','success');return draw()}
     if(act==='search')return window.hgSearchAll();
-    if(act==='creator')return window.hgOpenCreatorStudio();
     if(!act||t.disabled)return;
     const note=(($('pmNote')||{}).value||'').trim();
     if(act==='send'&&note.length<3){const n=$('pmNote');if(n){n.scrollIntoView({block:'center',behavior:'smooth'});n.focus()}return window.showToast('Напишите, как вы оплатили (минимум 3 символа)','error')}

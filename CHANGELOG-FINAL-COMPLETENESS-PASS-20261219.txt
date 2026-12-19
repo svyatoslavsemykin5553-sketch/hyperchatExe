@@ -1,0 +1,8 @@
+HYPERMES Desktop — final completeness pass (2026-12-19)
+
+- Added the Web progressive feed/chat pagination module to the platform client.
+- Exposed the existing platform feed renderer through a narrow entrypoint so pagination updates the feed only instead of triggering a whole-app render.
+- Preserved the platform-specific message renderer and existing virtualizer integration.
+- Added the chat virtual spacer CSS required by variable-height chat virtualization.
+
+Validation is source-level only. Browser/Electron/Android runtime and backend integration still require testing.

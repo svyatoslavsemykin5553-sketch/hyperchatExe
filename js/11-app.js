@@ -1720,7 +1720,11 @@
       const lockBtn = document.getElementById('drawerBtnLock');
       if (lockBtn) lockBtn.classList.toggle('hidden', !settings.pinCode);
 
-      if (currentUserId) renderIfLoggedIn();
+      if (currentUserId) {
+        // Theme/appearance changes are CSS-only: never rebuild the active chat DOM.
+        // Refresh only the sidebar list so visibility-related preferences still apply.
+        try { renderChatList(); } catch (e) { console.warn('chat list refresh after settings:', e); }
+      }
     }
 
     let audioCtx = null;

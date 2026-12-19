@@ -258,9 +258,11 @@
     }
 
     let useCloud = false;
-    let usersMap = {};
-    let chatsMap = {};
+    const hgReactiveStore = window.HGReactiveStore?.create(['hg_users', 'hg_chats', 'hg_messages', 'hg_posts']) || null;
+    let usersMap = hgReactiveStore ? hgReactiveStore.collection('hg_users') : {};
+    let chatsMap = hgReactiveStore ? hgReactiveStore.collection('hg_chats') : {};
     let messagesList = [];
+    let rawMessagesList = [];
     let postsList = [];
     let isFeedOpen = false;
     let feedFilter = 'all';
@@ -1946,94 +1948,146 @@
       return json;
     }
 
-    function applyServerSnapshot(data, isInitial = false) {
-      Object.values(data.hg_messages || {}).forEach(x => window.hgCallText(x, currentUserId, settings.blockedUsers));
-      if (!data) return;
+    function hgUpsertSorted(list, row, descending = false) {
+      if (!row || row.id == null) return;
+      const id = String(row.id);
+      const oldIndex = list.findIndex(item => String(item.id) === id);
+      if (oldIndex >= 0) list.splice(oldIndex, 1);
+      const stamp = Number(row.timestamp || 0);
+      let low = 0, high = list.length;
+      while (low < high) {
+        const mid = (low + high) >>> 1;
+        const other = Number(list[mid]?.timestamp || 0);
+        const before = descending ? other > stamp : other < stamp;
+        if (before) low = mid + 1; else high = mid;
+      }
+      list.splice(low, 0, row);
+    }
 
-      const nextUsers = data.hg_users || {};
-      Object.entries(nextUsers).forEach(([id, row]) => {
+    function hgRemoveById(list, id) {
+      const key = String(id);
+      const index = list.findIndex(item => String(item.id) === key);
+      if (index >= 0) list.splice(index, 1);
+    }
+
+    function hgReplaceArray(target, rows) {
+      target.length = 0;
+      for (const row of rows) target.push(row);
+    }
+
+    function applyServerSnapshot(data, isInitial = false, changeSet = null) {
+      if (!data) return;
+      let storeChangeSet = changeSet;
+      if (hgReactiveStore && data.hg_messages) {
+        const pendingIds = Object.entries(data.hg_messages)
+          .filter(([id, row]) => row?.pending && !hgReactiveStore.has('hg_messages', id))
+          .map(([id]) => String(id));
+        if (pendingIds.length) {
+          storeChangeSet = {
+            ...(changeSet || {}),
+            collections: Array.from(new Set([...(changeSet?.collections || []), 'hg_messages'])),
+            ids: { ...(changeSet?.ids || {}), hg_messages: Array.from(new Set([...(changeSet?.ids?.hg_messages || []), ...pendingIds])) }
+          };
+        }
+      }
+      const storeResult = hgReactiveStore
+        ? hgReactiveStore.applySnapshot(data, storeChangeSet, isInitial)
+        : null;
+      const full = !storeResult || storeResult.full;
+      const changedIds = storeResult?.changed || {};
+      const removedIds = storeResult?.removed || {};
+
+      const nextUsers = storeResult ? usersMap : (data.hg_users || {});
+      const userIds = full ? Object.keys(nextUsers) : (changedIds.hg_users || []);
+      for (const id of userIds) {
+        const row = nextUsers[id];
+        if (!row) continue;
         if (!row.premiumStyle && id === currentUserId) {
           try {
             const cachedSt = JSON.parse(localStorage.getItem('hg_prem_style_' + id) || 'null');
             if (cachedSt) row.premiumStyle = cachedSt;
           } catch (e) {}
         }
-      });
+      }
       usersMap = nextUsers;
       syncPresenceSeen(nextUsers);
       syncTypingSeen(nextUsers);
 
-      const incomingChats = data.hg_chats || {};
-      Object.keys(incomingChats).forEach(cid => {
+      const incomingChats = storeResult ? chatsMap : (data.hg_chats || {});
+      // Validate only changed chats during delta sync; never scan the full chat map per event.
+      const chatIdsToValidate = full ? Object.keys(incomingChats) : (changedIds.hg_chats || []);
+      chatIdsToValidate.forEach(cid => {
         const c = incomingChats[cid];
         if (c && (c.isSavedChat || c.privateSaved || String(cid).startsWith('saved_only_')) && !isSavedChatForUser(c, currentUserId)) {
           delete incomingChats[cid];
         }
       });
       chatsMap = incomingChats;
-      if (currentUserId) {
-        ensureSavedMessagesChat();
+      if (currentUserId) ensureSavedMessagesChat();
+
+      const nextMessages = storeResult ? hgReactiveStore.collection('hg_messages') : (data.hg_messages || {});
+      const messageIds = full
+        ? Object.keys(nextMessages)
+        : Array.from(new Set([...(changedIds.hg_messages || []), ...(removedIds.hg_messages || [])]));
+      for (const id of messageIds) {
+        const message = nextMessages[id];
+        if (message) window.hgCallText(message, currentUserId, settings.blockedUsers);
       }
 
-      const rawMsgsObj = { ...(data.hg_messages || {}) };
-      if (window.__hgPendingMsgs) {
-        const nowTs = Date.now();
-        window.__hgPendingMsgs.forEach((entry, pid) => {
-          if (nowTs - entry.ts > 25000) {
-            window.__hgPendingMsgs.delete(pid);
-          } else if (!rawMsgsObj[pid]) {
-            rawMsgsObj[pid] = { ...entry.data, pending: true };
-          }
-        });
-      }
-      const nextMsgs = Object.values(rawMsgsObj);
-      nextMsgs.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
-      window.__rawMsgs = nextMsgs;
+      const previousCount = lastKnownMsgCount;
+      const nextCount = storeResult?.sizes?.hg_messages ?? Object.keys(nextMessages).length;
+      const hadMore = !isInitial && nextCount > previousCount;
+      const latest = messageIds.map(id => nextMessages[id]).filter(Boolean)
+        .sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0)).at(-1) || null;
+
       const mySavedId = currentUserId ? getSavedChatId(currentUserId) : '';
-      messagesList = nextMsgs.filter(m => {
-        if (m.deliverAt && m.deliverAt > Date.now() && m.senderId !== currentUserId) return false;
-        const mChat = String(m.chatId || '');
-        if (mChat.startsWith('saved_only_') && mChat !== mySavedId) return false;
-        return true;
-      });
+      const eligibleMessage = m => !!m && !(m.deliverAt && m.deliverAt > Date.now() && m.senderId !== currentUserId)
+        && !(String(m.chatId || '').startsWith('saved_only_') && String(m.chatId) !== mySavedId);
 
-      const seenIds = window.__hgSeenMsgIds || (window.__hgSeenMsgIds = new Set());
-      if (isInitial || !window.__hgInitialMsgsLoaded) {
-        nextMsgs.forEach(m => { if (m && m.id) seenIds.add(m.id); });
-        window.__hgInitialMsgsLoaded = true;
+      if (full) {
+        const allRaw = Object.values(nextMessages);
+        allRaw.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+        hgReplaceArray(rawMessagesList, allRaw);
+        const visible = allRaw.filter(eligibleMessage);
+        hgReplaceArray(messagesList, visible);
       } else {
-        const newlyAdded = nextMsgs.filter(m => m && m.id && !seenIds.has(m.id));
-        newlyAdded.forEach(m => seenIds.add(m.id));
-        newlyAdded.forEach(latest => {
-          if (latest.chatId && (settings.hiddenChats || []).includes(latest.chatId)) {
-            persistHiddenChats((settings.hiddenChats || []).filter(id => id !== latest.chatId));
-          }
-          if (!latest.quiet && Date.now() - (latest.deliverAt || latest.timestamp || Date.now()) < 120000 && !(latest.deliverAt && latest.deliverAt > Date.now()) && latest.senderId !== currentUserId && !settings.blockedUsers.includes(latest.senderId) && !isChatMutedByUser(latest.chatId)) {
-            playSound('receive');
-            const sName = usersMap[latest.senderId]?.displayName || latest.senderId;
-            const previewTxt = getMessagePreviewText(latest) || 'Новое сообщение';
-            if (window.triggerDesktopQuickReplyToast) {
-              window.triggerDesktopQuickReplyToast({
-                avatarUrl: usersMap[latest.senderId]?.avatarUrl || '',
-                initials: usersMap[latest.senderId]?.initials || '',
-                chatId: latest.chatId,
-                senderId: latest.senderId,
-                senderName: sName,
-                text: previewTxt
-              });
-            }
-            if ((latest.chatId !== activeChatId || document.hidden) && !(window.hgDesktop && window.hgDesktop.isDesktop) && !(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())) {
-              showToast(`${sName}: ${previewTxt}`, 'info');
-            }
-          }
-        });
+        for (const id of messageIds) {
+          hgRemoveById(rawMessagesList, id);
+          hgRemoveById(messagesList, id);
+          const row = nextMessages[id];
+          if (row) hgUpsertSorted(rawMessagesList, row, false);
+          if (eligibleMessage(row)) hgUpsertSorted(messagesList, row, false);
+        }
       }
-      lastKnownMsgCount = nextMsgs.length;
+      lastKnownMsgCount = nextCount;
+      if (full || messageIds.length) window.__rawMsgs = rawMessagesList;
 
-      const nextPosts = Object.values(data.hg_posts || {});
-      nextPosts.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
-      postsList = nextPosts;
-      window.__hgPostsRef = nextPosts;
+      if (hadMore && latest && latest.chatId && (settings.hiddenChats || []).includes(latest.chatId)) {
+        persistHiddenChats((settings.hiddenChats || []).filter(id => id !== latest.chatId));
+      }
+      if (hadMore && latest && !latest.quiet && !(latest.deliverAt && latest.deliverAt > Date.now()) && latest.senderId !== currentUserId && !settings.blockedUsers.includes(latest.senderId) && !isChatMutedByUser(latest.chatId)) {
+        playSound('receive');
+        if ((latest.chatId !== activeChatId || document.hidden) && !(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())) {
+          const sName = usersMap[latest.senderId]?.displayName || latest.senderId;
+          showToast(`${sName}: ${getMessagePreviewText(latest) || 'Новое сообщение'}`, 'info');
+        }
+      }
+
+      const nextPosts = storeResult ? hgReactiveStore.collection('hg_posts') : (data.hg_posts || {});
+      const postIds = full
+        ? Object.keys(nextPosts)
+        : Array.from(new Set([...(changedIds.hg_posts || []), ...(removedIds.hg_posts || [])]));
+      if (full) {
+        const allPosts = Object.values(nextPosts);
+        allPosts.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+        hgReplaceArray(postsList, allPosts);
+      } else {
+        for (const id of postIds) {
+          hgRemoveById(postsList, id);
+          const row = nextPosts[id];
+          if (row) hgUpsertSorted(postsList, row, true);
+        }
+      }
     }
 
     var hgOutbox, hgSync;
@@ -4865,27 +4919,21 @@ function hgHandlePostDeepLink() {
 function hgFeedReconcileKeyed(container, entries, emptyHtml = '') {
       if (!container) return false;
       if (!entries || !entries.length) {
-        if (container.__hgFeedEmptyHtml === emptyHtml && container.children.length === (emptyHtml ? 1 : 0)) return false;
+        if (container.__hgFeedEmptyHtml === emptyHtml) return false;
         container.__hgFeedEmptyHtml = emptyHtml;
         container.innerHTML = emptyHtml;
         return true;
       }
-      let changed = false;
-      if (container.__hgFeedEmptyHtml !== null && container.__hgFeedEmptyHtml !== undefined) {
-        container.__hgFeedEmptyHtml = null;
-        container.replaceChildren();
-        changed = true;
-      }
+      container.__hgFeedEmptyHtml = null;
       const unique = new Map();
-      entries.forEach(entry => { if (entry && entry.key != null) unique.set(String(entry.key), entry); });
+      entries.forEach(entry => { if (entry && entry.key) unique.set(String(entry.key), entry); });
       const current = new Map();
       Array.from(container.children).forEach(node => {
         const key = node.getAttribute('data-hg-key');
-        if (key) current.set(key, node);
-        else { node.remove(); changed = true; }
+        if (key) current.set(key, node); else node.remove();
       });
       const keys = new Set(unique.keys());
-      current.forEach((node, key) => { if (!keys.has(key)) { node.remove(); current.delete(key); changed = true; } });
+      current.forEach((node, key) => { if (!keys.has(key)) { node.remove(); current.delete(key); } });
       let cursor = container.firstElementChild;
       for (const [key, entry] of unique) {
         let node = current.get(key);
@@ -4900,10 +4948,9 @@ function hgFeedReconcileKeyed(container, entries, emptyHtml = '') {
               if (window.HGDom && typeof window.HGDom.morph === 'function') window.HGDom.morph(node, fresh.innerHTML);
               else if (node.innerHTML !== fresh.innerHTML) node.innerHTML = fresh.innerHTML;
               node.__hgFeedHtml = entry.html;
-              changed = true;
             }
           }
-          if (node !== cursor) { container.insertBefore(node, cursor); changed = true; }
+          if (node !== cursor) container.insertBefore(node, cursor);
           else cursor = cursor ? cursor.nextElementSibling : null;
         } else {
           const tpl = document.createElement('template');
@@ -4913,10 +4960,9 @@ function hgFeedReconcileKeyed(container, entries, emptyHtml = '') {
           node.setAttribute('data-hg-key', key);
           node.__hgFeedHtml = entry.html;
           container.insertBefore(node, cursor);
-          changed = true;
         }
       }
-      return changed;
+      return true;
     }
 
     function renderFeedView() {
@@ -5018,7 +5064,7 @@ function hgFeedReconcileKeyed(container, entries, emptyHtml = '') {
         const commentsExpanded = openCommentsPosts.has(post.id);
         const canDelete = post.authorId === currentUserId || isAdmin();
 
-        return { key: String(post.id), html: hgPostCardHtml(post, author).replace(/<img /g, '<img loading=\"lazy\" decoding=\"async\" ') };
+        return { key: String(post.id), html: hgPostCardHtml(post, author) };
       });
       hgFeedReconcileKeyed(listEl, feedEntries);
       hgObservePostViews();

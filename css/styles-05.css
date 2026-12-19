@@ -1153,3 +1153,5 @@ body.hg-desktop-mini #leftSidebar>button[onclick="openCreateChatModal()"]{margin
 #hgCreatorStudio .hgc-footnote{margin:16px 2px 0;color:var(--md-osv);font-size:11px;line-height:1.5}
 @media(max-width:600px){#hgCreatorStudio{padding:0;align-items:flex-end}#hgCreatorStudio .hgc-box{width:100%;max-height:96dvh;border-radius:24px 24px 0 0;padding-bottom:env(safe-area-inset-bottom)}#hgCreatorStudio .hgc-head{padding:18px 18px 14px}#hgCreatorStudio .hgc-body{padding:16px 16px 22px}#hgCreatorStudio .hgc-stats{grid-template-columns:repeat(2,minmax(0,1fr))}#hgCreatorStudio .hgc-stats b{font-size:21px}}
 @media(prefers-reduced-motion:reduce){#hgCreatorStudio *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+/* === 67-hg-fix4.css === */

@@ -1,0 +1,9 @@
+HYPERMES synchronization/render update
+
+- Ported Web reactive entity-store snapshot application into this client.
+- Full snapshots replace stable collection contents; delta snapshots update only changed/deleted IDs.
+- Message and post arrays are updated in place and sorted by timestamp.
+- Pending outgoing messages are retained during sync.
+- Web mini-composer behavior and animation script copied exactly.
+- Server full sync limit of 150 messages per chat removed in companion api.php.
+- Deploy server patch only after backing up and verifying live configuration.

@@ -1,0 +1,20 @@
+HYPERMES DESKTOP — SHARED WEB STABILITY FOUNDATION
+
+Imported from the supplied Web Phase 4C source:
+- Reactive entity store runtime
+- Feed sorting/filtering worker helper
+- Performance diagnostics
+- Feed virtualizer calculations
+- Chat history virtualizer
+- Stable-render, no-replay, feed-accent and Phase 3O polish styles
+
+Platform-native Electron/Capacitor code and existing application entrypoints were preserved.
+This is a compatibility foundation, not a claim that every Web feature has been ported.
+The imported runtimes are loaded before the platform app script; their public APIs are
+available globally. Existing app code is not automatically rewritten to consume them.
+
+Still requires:
+- Integration of the Web Phase 4C offline outbox into each platform's actual send pipeline.
+- Porting and adapting Creator Studio and any missing Premium UI/business logic.
+- Comparing the current Jino api.php, hg-core.js and hg-config against the Web archive.
+- Runtime smoke tests on Windows and Android devices.
